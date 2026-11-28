@@ -1019,6 +1019,14 @@
       g.clearRect(0, 0, mm.S, mm.S); g.drawImage(this.mmBg, 0, 0);
       const dot = (e, col, r) => { const q = e.model.group.position; g.beginPath(); g.arc(mm.S / 2 + (q.x - mm.cx) * mm.sc, mm.S / 2 + (q.z - mm.cz) * mm.sc, r, 0, Math.PI * 2); g.fillStyle = col; g.fill(); g.lineWidth = 3; g.strokeStyle = '#000'; g.stroke(); };
       for (const a of this.ai) dot(a, a.frozen > 0 ? '#5fe1ff' : '#ff1f5a', 8);
+      // friends in an online race: green dots with their initial
+      for (const r of this.remotes) {
+        if (!r.model || !r.model.group.visible) continue;
+        dot(r, r.frozenFx > 0 ? '#5fe1ff' : '#37e07a', 10);
+        const q = r.model.group.position, x = mm.S / 2 + (q.x - mm.cx) * mm.sc, y = mm.S / 2 + (q.z - mm.cz) * mm.sc;
+        g.font = 'bold 22px Archivo, Arial'; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#000'; g.fillStyle = '#fff';
+        const t = (r.name || '?').slice(0, 1).toUpperCase(); g.strokeText(t, x, y - 16); g.fillText(t, x, y - 16);
+      }
       dot(p, '#ffc21a', 11);
     }
     questHud(force) {
