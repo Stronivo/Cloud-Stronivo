@@ -364,7 +364,7 @@ grant execute on function public.ah_get_profile(), public.ah_set_nickname(text),
 
 -- ---------------------------------------------------------------- Realtime: private party channels
 -- Only members of a party may send to / receive from the channel topic "party:<code>" (broadcast + presence).
-alter table if exists realtime.messages enable row level security;
+-- (RLS on realtime.messages is enabled by Supabase itself; the table belongs to supabase_realtime_admin)
 drop policy if exists "ah party members receive" on realtime.messages;
 create policy "ah party members receive" on realtime.messages for select to authenticated
   using (realtime.topic() like 'party:%' and public.ah_is_member(split_part(realtime.topic(), ':', 2)));
