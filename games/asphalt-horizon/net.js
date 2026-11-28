@@ -61,6 +61,11 @@ AH.Net = (() => {
     return N.user;
   };
   N.signInGoogle = async () => {
+    // ask the project first, so a provider that is still switched off shows a clear message instead of a JSON error page
+    try {
+      const r = await fetch(AH_CONFIG.supabaseUrl + '/auth/v1/settings', { headers: { apikey: AH_CONFIG.supabaseKey } });
+      if (r.ok) { const st = await r.json(); if (st.external && st.external.google === false) throw new Error('Logowanie przez Google nie jest jeszcze włączone na serwerze. Użyj e-maila i hasła.'); }
+    } catch (e) { if (/Google/.test(e.message)) throw e; }
     const redirectTo = location.origin + location.pathname;
     const { error } = await N.sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
     if (error) throw new Error(msg(error));
