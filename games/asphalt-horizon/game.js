@@ -596,7 +596,7 @@
         e.alt = damp(e.alt, 0, 12, dt);
       } else {
         e.vy -= 26 * dt; e.alt += e.vy * dt;
-        if (e.isPlayer && e.alt > 0.5) { e.nitro = Math.min(100, e.nitro + 16 * dt); if (this.state === 'race') this.stats.airT += dt; }
+        if (e.isPlayer && e.alt > 0.5) { if (!e.nitroOn) e.nitro = Math.min(100, e.nitro + 16 * dt); if (this.state === 'race') this.stats.airT += dt; }
         if (e.alt <= 0) {
           if (e.isPlayer && e.vy < -7) { Snd.sfx('land'); this.shake = Math.max(this.shake, 0.35); }
           e.alt = 0; e.air = false; e.vy = 0;
@@ -611,10 +611,12 @@
       if (this.state === 'finished') steer = clamp((3 - p.x) * 0.15, -1, 1);
       p.steerVis = damp(p.steerVis, steer, 10, dt);
       const brake = racing && inp.brake;
-      const wantN = racing && inp.nitro && p.nitro > 0;
+      // an empty tank locks nitro until the key is released and at least 20% has refilled
+      if (!inp.nitro && p.nitro >= 20) p.nitroLock = false;
+      const wantN = racing && inp.nitro && p.nitro > 0 && !p.nitroLock;
       if (wantN && !p.nitroOn && p.superT <= 0) Snd.sfx('nitro');
       p.nitroOn = wantN || p.superT > 0 || p.startBoost > 0;
-      if (wantN && p.superT <= 0) p.nitro = Math.max(0, p.nitro - st.nitroUse * dt);
+      if (wantN && p.superT <= 0) { p.nitro = Math.max(0, p.nitro - st.nitroUse * dt); if (p.nitro <= 0) p.nitroLock = true; }
       if (p.superT > 0) p.superT -= dt;
       if (p.startBoost > 0) p.startBoost -= dt;
       p.drift = brake && Math.abs(steer) > 0.3 && p.v > 18;
@@ -624,9 +626,9 @@
       if (this.state === 'count') { p.v = 0; }
       else {
         if (brake && !p.drift) p.v -= 32 * dt;
-        else if (p.drift) { p.v -= 5 * dt; p.nitro = Math.min(100, p.nitro + 26 * dt); }
+        else if (p.drift) { p.v -= 5 * dt; if (!p.nitroOn) p.nitro = Math.min(100, p.nitro + 26 * dt); }
         // the tank also refills slowly on its own while not boosting
-        if (racing && !p.nitroOn) p.nitro = Math.min(100, p.nitro + 3.5 * dt);
+        if (racing && !p.nitroOn && !inp.nitro) p.nitro = Math.min(100, p.nitro + 3.5 * dt);
         if (!inp.gas && !brake) p.v = Math.max(0, p.v - 5 * dt);
         else if (!brake || p.drift) {
           if (p.v < top) p.v += st.accel * clamp(1.12 - p.v / top, 0.12, 1) * (p.nitroOn ? 1.8 : 1) * dt;
