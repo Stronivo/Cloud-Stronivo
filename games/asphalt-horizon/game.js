@@ -903,8 +903,11 @@
     update(dt) {
       this.dtLast = dt;
       this.t += this.state === 'count' ? 0 : dt;
-      if (this.state === 'count') {
-        this.count -= dt;
+      if (this.state === 'count' && this.netWait) {
+        const cd = $('countdown'), txt = `<span class="wait">Czekam na graczy… ${this.netLoadedN || 1}/${this.online.roster.length}</span>`;
+        if (cd.innerHTML !== txt) cd.innerHTML = txt;
+      } else if (this.state === 'count') {
+        if (this.countStart) this.count = 4.2 - (performance.now() - this.countStart) / 1000; else this.count -= dt;
         const n = Math.ceil(this.count - 1);
         if (n !== this.lastCount && this.count < 4) {
           this.lastCount = n;
@@ -1058,7 +1061,7 @@
       } catch (e) {
         console.error(e); $('loadtext').textContent = 'Błąd ładowania trasy: ' + e.message; return;
       }
-      if (net) race.count = 1 + Math.max(0.4, (net.at - Date.now()) / 1000);
+      if (net) netLoadedLocal(net);
       $('touch').hidden = !isTouch;
       $('p-restart').hidden = !!net;
       race.hudBoosts();
@@ -1067,7 +1070,36 @@
   }
   // online events → current race / lobby
   for (const ev of ['state', 'finish', 'freeze']) AH.Net.on('net:' + ev, (p) => { if (race && race.online) race.onNet(ev, p); });
-  AH.Net.on('net:start', (p) => { if (!AH.Net.party || !p || !Array.isArray(p.roster)) return; const idx = clamp(p.city | 0, 0, AH.CITIES.length - 1); startRace(idx, { roster: p.roster.slice(0, 6), at: +p.at || Date.now() + 3000, selfId: AH.Net.user.id }); });
+  AH.Net.on('net:start', (p) => { if (!AH.Net.party || !p || !Array.isArray(p.roster)) return; const idx = clamp(p.city | 0, 0, AH.CITIES.length - 1); startRace(idx, { roster: p.roster.slice(0, 6), at: +p.at || Date.now(), key: String(p.key || p.at), host: p.host || null, selfId: AH.Net.user.id }); });
+  // ---- synchronised start: everyone loads the track, then the host releases one shared countdown
+  const netLoaded = new Map(), netGoKeys = new Set(); let netTimer = null;
+  const loadedSet = (key) => { if (!netLoaded.has(key)) netLoaded.set(key, new Set()); return netLoaded.get(key); };
+  const netRelease = (key) => {
+    if (!race || !race.online || race.online.key !== key || !race.netWait) return;
+    race.netWait = false; race.count = 4.2; race.countStart = performance.now(); $('countdown').innerHTML = '';
+  };
+  const netCount = () => { if (race && race.online) race.netLoadedN = race.online.roster.filter(m => loadedSet(race.online.key).has(m.id)).length; };
+  const netGo = (key) => {
+    if (netGoKeys.has(key)) return; netGoKeys.add(key); clearTimeout(netTimer);
+    AH.Net.send('go', { key });
+    setTimeout(() => netRelease(key), 120); // the broadcast needs a moment to reach the others
+  };
+  const netCheckAll = () => {
+    if (!race || !race.online || race.online.host !== race.online.selfId) return;
+    const key = race.online.key, set = loadedSet(key);
+    if (race.online.roster.every(m => set.has(m.id))) netGo(key);
+  };
+  function netLoadedLocal(net) {
+    clearTimeout(netTimer);
+    race.netWait = true; race.count = 4.2;
+    loadedSet(net.key).add(net.selfId); netCount();
+    AH.Net.send('loaded', { key: net.key, id: net.selfId });
+    if (netGoKeys.has(net.key)) return netRelease(net.key);
+    if (net.host === net.selfId) { netCheckAll(); netTimer = setTimeout(() => netGo(net.key), 30000); } // someone left: don't wait forever
+    else netTimer = setTimeout(() => { netGoKeys.add(net.key); netRelease(net.key); }, 40000);      // host vanished
+  }
+  AH.Net.on('net:loaded', (p) => { if (!p || !p.key || !p.id) return; loadedSet(String(p.key)).add(String(p.id)); netCount(); netCheckAll(); });
+  AH.Net.on('net:go', (p) => { if (!p || !p.key) return; const key = String(p.key); netGoKeys.add(key); if (race && race.online && race.online.key === key) { clearTimeout(netTimer); netRelease(key); } });
   AH.Net.on('party', () => { if (mode === 'party') renderParty(); });
   function pause() { if (!race || race.state === 'finished') return; show('pause', true); $('p-mute').textContent = 'Dźwięk: ' + (AH.save.muted ? 'wył.' : 'wł.'); Snd.engine(false, 0, false, 0); }
   function resume() { show('hud'); last = performance.now(); }
@@ -1304,9 +1336,9 @@
     box.querySelectorAll('[data-pc]').forEach(b => b.onclick = () => { partyCity = +b.dataset.pc; renderParty(); });
     if ($('pt-start')) $('pt-start').onclick = () => {
       const roster = [...P.members.values()].sort((a, b) => a.t - b.t).slice(0, 6).map(m => ({ id: m.id, name: m.name, car: m.car, color: m.color, finish: m.finish, rim: m.rim, neon: m.neon }));
-      const payload = { city: partyCity, at: Date.now() + 4500, roster };
+      const payload = { city: partyCity, at: Date.now(), key: N.user.id.slice(0, 8) + Date.now().toString(36), host: N.user.id, roster };
       N.send('start', payload);
-      startRace(partyCity, { roster, at: payload.at, selfId: N.user.id });
+      startRace(partyCity, { roster, at: payload.at, key: payload.key, host: payload.host, selfId: N.user.id });
     };
   }
 

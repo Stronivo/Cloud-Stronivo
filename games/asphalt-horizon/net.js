@@ -151,7 +151,7 @@ AH.Net = (() => {
       emit('party', party);
     };
     ch.on('presence', { event: 'sync' }, sync);
-    for (const ev of ['start', 'state', 'finish', 'freeze', 'lobby']) ch.on('broadcast', { event: ev }, ({ payload }) => emit('net:' + ev, payload));
+    for (const ev of ['start', 'state', 'finish', 'freeze', 'lobby', 'loaded', 'go']) ch.on('broadcast', { event: ev }, ({ payload }) => emit('net:' + ev, payload));
     await new Promise((res, rej) => {
       const to = setTimeout(() => rej(new Error('Nie udało się połączyć z party.')), 10000);
       ch.subscribe(async (status) => {
