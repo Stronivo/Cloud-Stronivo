@@ -29,7 +29,7 @@ const organization = {
   name: 'Stronivo',
   url: `${SITE_URL}/`,
   email: CONTACT.email,
-  logo: `${SITE_URL}/favicon.svg`,
+  logo: `${SITE_URL}/icon-512.png`,
   image: OG_IMAGE,
   slogan: 'Podłączamy Twoją firmę do internetu.',
   description:
@@ -97,7 +97,7 @@ export const ROUTES: RouteMeta[] = [
     canonical: `${SITE_URL}/`,
     jsonLd: {
       '@context': 'https://schema.org',
-      '@graph': [organization, website, page('/', 'Strony internetowe i strony WWW – Żory, Śląsk | Stronivo', { about: { '@id': `${SITE_URL}/#organization` } })],
+      '@graph': [organization, website, page('/', 'Strony internetowe i strony WWW – Żory, Śląsk | Stronivo', { about: { '@id': `${SITE_URL}/#organization` }, primaryImageOfPage: { '@type': 'ImageObject', url: OG_IMAGE, width: 1200, height: 630 } })],
     },
   },
   {
@@ -151,7 +151,7 @@ export function headTags(r: RouteMeta): string {
     `<meta property="og:image" content="${OG_IMAGE}" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
-    `<meta property="og:image:alt" content="Logo Stronivo z limonkowym przewodem i hasłem: Podłączamy Twoją firmę do internetu." />`,
+    `<meta property="og:image:alt" content="Kod HTML na ekranie monitora – tworzenie stron internetowych Stronivo." />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     r.jsonLd ? `<script type="application/ld+json">${JSON.stringify(r.jsonLd).replace(/</g, '\\u003c')}</script>` : '',
   ]
