@@ -7,6 +7,7 @@ import { Process } from './sections/Process'
 import { About } from './sections/About'
 import { Marquee } from './sections/Marquee'
 import { Contact } from './sections/Contact'
+import { Stats } from './sections/Stats'
 import { Footer } from './sections/Footer'
 import { isLegalPath } from './pages/legalPaths'
 import { LegalPage } from './lazy'
@@ -59,6 +60,9 @@ export default function App({ path }: { path: string }) {
             </Lazy>
             <Lazy>
               <Work />
+            </Lazy>
+            <Lazy>
+              <Stats />
             </Lazy>
             <Lazy>
               <Process />

@@ -1,8 +1,11 @@
 import { STEPS } from '../data/site'
+import type { CSSProperties } from 'react'
 import { Reveal, SplitText } from '../components/Reveal'
+import { useInView } from '../hooks/useInView'
 
 /** Four steps side by side, joined by a thin cable. */
 export function Process() {
+  const [listRef, listIn] = useInView<HTMLOListElement>({ threshold: 0.2 })
   return (
     <section aria-labelledby="process-title" className="relative border-t border-line/60 py-20 md:py-28">
       <div className="container-x">
@@ -24,12 +27,14 @@ export function Process() {
           </Reveal>
         </div>
 
-        <ol className="relative mt-8 grid sm:mt-12 sm:grid-cols-2 sm:gap-4 md:mt-16 lg:grid-cols-4 lg:gap-5">
+        <ol ref={listRef} className={`${listIn ? 'is-in' : ''} relative mt-8 grid sm:mt-12 sm:grid-cols-2 sm:gap-4 md:mt-16 lg:grid-cols-4 lg:gap-5`}>
           {/* cable behind the step numbers (desktop) */}
-          <span aria-hidden className="absolute left-8 right-8 top-[3.1rem] hidden h-[3px] rounded-full bg-lime/25 lg:block" />
+          <span aria-hidden className="draw-x absolute left-8 right-8 top-[3.1rem] hidden h-[3px] rounded-full bg-lime/40 lg:block" />
+          {/* vertical cable through the badges (phones) */}
+          <span aria-hidden className="draw-y absolute bottom-10 left-[1.3rem] top-10 w-[2px] rounded-full bg-lime/30 sm:hidden" />
           {STEPS.map((s, i) => (
             <Reveal as="li" key={s.no} delay={i * 60} className="relative flex gap-5 border-t border-line py-7 last:border-b sm:block sm:rounded-[22px] sm:border sm:bg-ink sm:p-7">
-              <span className="relative flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-lime bg-ink font-display text-sm font-semibold tabular-nums text-lime">
+              <span style={{ '--d': 250 + i * 280 } as CSSProperties} className="pop relative z-[1] flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-lime bg-ink font-display text-sm font-semibold tabular-nums text-lime">
                 {s.no}
               </span>
               <div>

@@ -404,3 +404,91 @@
   }
 }
 
+
+/* ---------- Extra motion ---------- */
+/* Hero search bubbles: pop in after the intro, then float gently */
+@keyframes float-y {
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+.search-pill {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0) scale(0.92);
+  transition:
+    opacity 0.8s var(--ease-out-expo),
+    transform 0.9s var(--ease-out-expo);
+  transition-delay: calc(var(--d, 0) * 1ms);
+}
+.intro-done .search-pill {
+  opacity: 1;
+  transform: none;
+}
+.search-pill > span {
+  animation: float-y var(--dur, 6s) ease-in-out infinite;
+  animation-delay: calc(var(--d, 0) * -3ms);
+}
+@keyframes ping-dot {
+  0% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+.ping::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: ping-dot 2s ease-out infinite;
+}
+
+/* Cable that draws itself between the process steps */
+.draw-x {
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 1.6s var(--ease-in-out-quart) 0.2s;
+}
+.draw-y {
+  transform: scaleY(0);
+  transform-origin: 50% 0;
+  transition: transform 1.6s var(--ease-in-out-quart) 0.2s;
+}
+.is-in .draw-x,
+.is-in .draw-y {
+  transform: none;
+}
+/* step badges pop in one after another */
+.pop {
+  transform: scale(0.4);
+  opacity: 0;
+  transition:
+    transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.4s ease;
+  transition-delay: calc(var(--d, 0) * 1ms);
+}
+.is-in .pop,
+.pop.is-in {
+  transform: none;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search-pill,
+  .pop {
+    opacity: 1;
+    transform: none;
+  }
+  .search-pill > span,
+  .ping::after {
+    animation: none;
+  }
+  .draw-x,
+  .draw-y {
+    transform: none;
+  }
+}

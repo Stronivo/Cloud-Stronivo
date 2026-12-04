@@ -6,6 +6,14 @@ import { CONTACT } from '../data/site'
 
 const delay = (ms: number) => ({ '--d': ms }) as CSSProperties
 
+/** What people around here type into Google — floats around the hero on wide screens. */
+const SEARCHES = [
+  { q: 'strony internetowe Żory', pos: 'left-[5%] top-[40%]', d: 200, dur: '6.5s' },
+  { q: 'strona dla restauracji', pos: 'right-[4%] top-[36%]', d: 420, dur: '7.5s' },
+  { q: 'landing page Rybnik', pos: 'left-[7%] bottom-[20%]', d: 640, dur: '7s' },
+  { q: 'strona www Katowice', pos: 'right-[6%] bottom-[26%]', d: 860, dur: '6s' },
+]
+
 /**
  * Centered, compact hero: the plug-in animation runs in a band at the top,
  * then the brand, what we do, and how to reach us — all within the first screen.
@@ -28,6 +36,25 @@ export function Hero() {
       />
 
       <HeroCable />
+
+      {/* floating search bubbles (decorative, wide screens only) */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 z-[5] hidden xl:block">
+        {SEARCHES.map((p) => (
+          <span key={p.q} className={`search-pill absolute ${p.pos}`} style={{ '--d': p.d, '--dur': p.dur } as CSSProperties}>
+            <span className="flex items-center gap-2.5 rounded-full border border-line bg-ink/85 py-2 pl-3 pr-4 text-sm text-paper shadow-[0_18px_40px_-22px_rgb(36_17_15/0.45)] backdrop-blur">
+              <span className="ping relative size-2 rounded-full bg-lime text-lime" />
+              {p.q}
+              <span className="flex items-center gap-1 text-mist">
+                <svg viewBox="0 0 24 24" className="size-3.5 text-lime" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                  <circle cx="11" cy="11" r="6.5" />
+                  <path d="m16 16 4 4" />
+                </svg>
+                szukane w Google
+              </span>
+            </span>
+          </span>
+        ))}
+      </div>
 
       <div className="container-x relative z-10 flex flex-1 flex-col items-center justify-center pb-14 pt-24 text-center md:pb-20 md:pt-28">
         {/* the plug connects inside this band (positioned by the intro engine) */}

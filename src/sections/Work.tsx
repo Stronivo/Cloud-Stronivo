@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties } from 'react'
+import { useEffect, useRef, type CSSProperties } from 'react'
 import { PROJECTS, type Project } from '../data/site'
 import { Reveal, SplitText } from '../components/Reveal'
 import { Arrow, MagneticLink } from '../components/Magnetic'
@@ -63,6 +63,30 @@ function ProjectRow({ project: p, index }: { project: Project; index: number }) 
 
   const titleId = `project-${p.slug}`
 
+  // Parallax: the phone drifts against the scroll, so it seems to float in front of the desktop mockup.
+  const phone = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = phone.current
+    const box = stage.current
+    if (!el || !box || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let raf = 0
+    const update = () => {
+      raf = 0
+      const r = box.getBoundingClientRect()
+      const off = (r.top + r.height / 2 - window.innerHeight / 2) / window.innerHeight // ~ -1..1
+      el.style.transform = `translate3d(0, ${(Math.max(-1, Math.min(1, off)) * 48).toFixed(1)}px, 0)`
+    }
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      cancelAnimationFrame(raf)
+    }
+  }, [])
+
   return (
     <li className="grid items-center gap-10 md:grid-cols-12 md:gap-8" aria-labelledby={titleId}>
       {/* Mockups */}
@@ -119,6 +143,7 @@ function ProjectRow({ project: p, index }: { project: Project; index: number }) 
                 flip ? 'left-0 md:left-[-3%]' : 'right-0 md:right-[-3%]'
               }`}
             >
+              <div ref={phone} className="will-change-transform">
               <Reveal delay={450}>
                 <div className="rounded-[1.6rem] border border-[#3a414c] bg-[#0b0d11] p-[5%] shadow-[0_40px_80px_-20px_rgb(36_17_15/0.28)] md:rounded-[2.2rem]">
                   <div className="relative aspect-[9/19.5] overflow-hidden rounded-[1.15rem] bg-ink md:rounded-[1.7rem]">
@@ -140,6 +165,7 @@ function ProjectRow({ project: p, index }: { project: Project; index: number }) 
                   </div>
                 </div>
               </Reveal>
+              </div>
             </div>
           </div>
         </a>
