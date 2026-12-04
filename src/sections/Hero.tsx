@@ -1,4 +1,4 @@
-import { useEffect, type CSSProperties } from 'react'
+import { useEffect, useRef, type CSSProperties } from 'react'
 import { HeroCable } from '../components/cable/HeroCable'
 import { MagneticLink } from '../components/Magnetic'
 import { startHeroIntro } from '../intro/heroIntro'
@@ -23,6 +23,40 @@ export function Hero() {
   // then, and the start path for the dev server or if the inline copy failed.
   useEffect(() => startHeroIntro(), [])
 
+  // Scroll-out: the text drifts up, shrinks and fades; search bubbles fly off at their own speeds.
+  const content = useRef<HTMLDivElement>(null)
+  const pills = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let raf = 0
+    const update = () => {
+      raf = 0
+      const y = window.scrollY
+      const vh = window.innerHeight
+      if (y > vh * 1.2) return
+      const p = Math.min(1, y / (vh * 0.9))
+      const c = content.current
+      if (c) {
+        c.style.translate = `0 ${(y * 0.35).toFixed(1)}px`
+        c.style.scale = String(1 - p * 0.08)
+        c.style.opacity = String(1 - p * 0.9)
+        c.style.filter = p > 0.02 ? `blur(${(p * 6).toFixed(2)}px)` : ''
+      }
+      pills.current?.querySelectorAll<HTMLElement>('.search-pill').forEach((el, i) => {
+        const speed = [-0.55, -0.9, -0.35, -0.7][i % 4]
+        el.style.translate = `0 ${(y * speed).toFixed(1)}px`
+      })
+    }
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      cancelAnimationFrame(raf)
+    }
+  }, [])
+
   return (
     <section
       id="start"
@@ -38,7 +72,7 @@ export function Hero() {
       <HeroCable />
 
       {/* floating search bubbles (decorative, wide screens only) */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 z-[5] hidden xl:block">
+      <div ref={pills} aria-hidden className="pointer-events-none absolute inset-0 z-[5] hidden xl:block">
         {SEARCHES.map((p) => (
           <span key={p.q} className={`search-pill absolute ${p.pos}`} style={{ '--d': p.d, '--dur': p.dur } as CSSProperties}>
             <span className="flex items-center gap-2.5 rounded-full border border-line bg-ink/85 py-2 pl-3 pr-4 text-sm text-paper shadow-[0_18px_40px_-22px_rgb(36_17_15/0.45)] backdrop-blur">
@@ -60,6 +94,7 @@ export function Hero() {
         {/* the plug connects inside this band (positioned by the intro engine) */}
         <div data-hero-anchor="" aria-hidden className="h-[7.5rem] w-full md:h-[10rem]" />
 
+        <div ref={content} className="flex flex-col items-center will-change-transform">
         <p className="eyebrow intro-fade mt-4 flex items-center justify-center gap-3 md:mt-6" style={delay(0)}>
           <span className="relative inline-flex size-2">
             <span className="absolute inset-0 rounded-full bg-lime blink" />
@@ -69,7 +104,14 @@ export function Hero() {
 
         <h1 id="hero-title" className="intro-fade mt-5 font-display text-paper md:mt-6" style={delay(80)}>
           <span className="block text-[clamp(3.4rem,16vw,5.2rem)] font-bold leading-[0.9] tracking-[-0.055em] md:text-[clamp(5.5rem,10vw,9.5rem)]">
-            Stronivo<span className="text-lime">.</span>
+            {'Stronivo'.split('').map((ch, i) => (
+              <span key={i} className="hero-letter" style={{ '--i': i } as CSSProperties}>
+                <span>{ch}</span>
+              </span>
+            ))}
+            <span className="hero-letter text-lime" style={{ '--i': 8 } as CSSProperties}>
+              <span>.</span>
+            </span>
           </span>{' '}
           <span className="mt-4 block text-[clamp(1.25rem,5.4vw,1.7rem)] font-medium leading-[1.15] tracking-[-0.025em] md:mt-5 md:text-[clamp(1.7rem,2.6vw,2.4rem)]">
             Strony internetowe dla firm z Żor i Śląska
@@ -100,6 +142,7 @@ export function Hero() {
           <MagneticLink href="#realizacje" variant="ghost" className="w-full sm:w-auto">
             Zobacz realizacje
           </MagneticLink>
+        </div>
         </div>
 
       </div>

@@ -73,8 +73,13 @@ function ProjectRow({ project: p, index }: { project: Project; index: number }) 
     const update = () => {
       raf = 0
       const r = box.getBoundingClientRect()
-      const off = (r.top + r.height / 2 - window.innerHeight / 2) / window.innerHeight // ~ -1..1
-      el.style.transform = `translate3d(0, ${(Math.max(-1, Math.min(1, off)) * 48).toFixed(1)}px, 0)`
+      const vh = window.innerHeight
+      const off = (r.top + r.height / 2 - vh / 2) / vh // ~ -1..1
+      el.style.transform = `translate3d(0, ${(Math.max(-1, Math.min(1, off)) * 90).toFixed(1)}px, 0)`
+      // the whole mockup tips up from lying flat and grows to full size as it scrolls in
+      const e = Math.min(1, Math.max(0, (vh - r.top) / (vh * 0.75)))
+      box.style.setProperty('--rx', `${((1 - e) * 24).toFixed(2)}deg`)
+      box.style.scale = String(0.86 + e * 0.14)
     }
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update)

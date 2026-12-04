@@ -39,13 +39,13 @@ export function Marquee() {
       lastY = y
       if (dy !== 0) {
         dir = dy > 0 ? 1 : -1
-        boost = Math.min(14, boost + Math.abs(dy) * 0.06)
+        boost = Math.min(18, boost + Math.abs(dy) * 0.08)
       }
       boost *= 0.92
       const half = el.scrollWidth / 2
       x -= dir * (0.045 * dt + boost)
       if (half > 0) x = ((x % half) - half) % half // keep within [-half, 0)
-      el.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`
+      el.style.transform = `translate3d(${x.toFixed(1)}px,0,0) skewX(${(-dir * boost * 0.9).toFixed(2)}deg)`
       raf = requestAnimationFrame(frame)
     }
     raf = requestAnimationFrame(frame)

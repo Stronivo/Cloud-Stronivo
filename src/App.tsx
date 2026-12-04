@@ -9,6 +9,7 @@ import { About } from './sections/About'
 import { Marquee } from './sections/Marquee'
 import { Contact } from './sections/Contact'
 import { Stats } from './sections/Stats'
+import { BigType } from './sections/BigType'
 import { Footer } from './sections/Footer'
 import { isLegalPath } from './pages/legalPaths'
 import { LegalPage } from './lazy'
@@ -71,6 +72,9 @@ export default function App({ path }: { path: string }) {
             </Lazy>
             <Lazy>
               <About />
+            </Lazy>
+            <Lazy>
+              <BigType />
             </Lazy>
             <Lazy>
               <Contact />

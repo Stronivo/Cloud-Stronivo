@@ -127,15 +127,18 @@
 /* ---------- Reveal system ---------- */
 .reveal {
   opacity: 0;
-  transform: translate3d(0, 12px, 0);
+  transform: translate3d(0, 48px, 0) scale(0.97);
+  filter: blur(6px);
   transition:
-    opacity 0.6s var(--ease-out-expo),
-    transform 0.7s var(--ease-out-expo);
+    opacity 0.9s var(--ease-out-expo),
+    filter 0.9s var(--ease-out-expo),
+    transform 1.1s var(--ease-out-expo);
   transition-delay: calc(var(--d, 0) * 1ms);
 }
 .reveal.is-in {
   opacity: 1;
   transform: none;
+  filter: none;
 }
 
 /* Masked line reveal: each heading line slides up out of its own clip */
@@ -147,8 +150,9 @@
 }
 .mask-line > span {
   display: block;
-  transform: translate3d(0, 110%, 0);
-  transition: transform 1s var(--ease-out-expo);
+  transform: translate3d(0, 115%, 0) rotate(5deg);
+  transform-origin: 0 0;
+  transition: transform 1.2s var(--ease-out-expo);
   transition-delay: calc(var(--d, 0) * 1ms + var(--i, 0) * 110ms);
 }
 .is-in .mask-line > span {
@@ -489,6 +493,39 @@
   }
   .draw-x,
   .draw-y {
+    transform: none;
+  }
+}
+
+/* Hero brand: letters jump up one by one once the plug connects */
+.hero-letter {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0.06em 0 0.12em;
+  margin: -0.06em 0 -0.12em;
+}
+.hero-letter > span {
+  display: inline-block;
+  transform: translate3d(0, 105%, 0) rotate(8deg);
+  transition: transform 1.1s cubic-bezier(0.22, 1.3, 0.36, 1);
+  transition-delay: calc(120ms + var(--i, 0) * 55ms);
+}
+.intro-done .hero-letter > span {
+  transform: none;
+}
+
+/* Giant scroll-linked text rows */
+.outline-text {
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1.5px currentColor;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    filter: none;
+  }
+  .hero-letter > span {
     transform: none;
   }
 }
