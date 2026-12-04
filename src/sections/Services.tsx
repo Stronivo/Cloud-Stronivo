@@ -1,3 +1,4 @@
+import { useEffect, useRef, type CSSProperties } from 'react'
 import { SERVICES } from '../data/site'
 import { Reveal, SplitText } from '../components/Reveal'
 
@@ -12,8 +13,51 @@ const ICONS = [
   <path key="s" d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.2 15.2 20 20M8 10.5l2 2 3.5-3.5" />,
 ]
 
-/** Four plain service cards — everything visible at once, no interaction needed. */
+/** Colour scheme per card — light, dark, accent, light — so each one clearly covers the previous. */
+const THEMES = [
+  { card: 'bg-ink-2 text-paper border-line', muted: 'text-mist', pill: 'border-lime/60 text-lime', panel: 'bg-ink text-lime', tag: 'border-line text-mist' },
+  { card: 'bg-paper text-ink border-paper', muted: 'text-ink/70', pill: 'border-gold/70 text-gold', panel: 'bg-ink/[0.06] text-gold', tag: 'border-ink/20 text-ink/70' },
+  { card: 'bg-lime text-ink border-lime', muted: 'text-ink/80', pill: 'border-ink/60 text-ink', panel: 'bg-ink/10 text-ink', tag: 'border-ink/30 text-ink/80' },
+  { card: 'bg-surface text-paper border-line', muted: 'text-mist', pill: 'border-lime/60 text-lime', panel: 'bg-ink-2 text-lime', tag: 'border-line text-mist' },
+]
+
+const TOTAL = String(SERVICES.length).padStart(2, '0')
+
+/**
+ * Service cards that stick under the navbar and stack on top of each other while scrolling.
+ * Each covered card shrinks and dims a little (progress is written to --p on scroll).
+ */
 export function Services() {
+  const listRef = useRef<HTMLUListElement>(null)
+
+  useEffect(() => {
+    const list = listRef.current
+    if (!list || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const cards = Array.from(list.children) as HTMLElement[]
+    let raf = 0
+    const update = () => {
+      raf = 0
+      for (let i = 0; i < cards.length - 1; i++) {
+        const cur = cards[i].getBoundingClientRect()
+        const next = cards[i + 1].getBoundingClientRect()
+        // 0 while the next card is still below this one, 1 once it has slid fully over it
+        const p = Math.min(1, Math.max(0, (cur.bottom - next.top) / cur.height))
+        cards[i].style.setProperty('--p', p.toFixed(3))
+      }
+    }
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      cancelAnimationFrame(raf)
+    }
+  }, [])
+
   return (
     <section id="uslugi" aria-labelledby="services-title" className="relative py-20 md:py-28">
       <div className="container-x">
@@ -40,35 +84,52 @@ export function Services() {
           </Reveal>
         </div>
 
-        <ul className="mt-10 grid gap-5 sm:grid-cols-2 md:mt-16">
-          {SERVICES.map((s, i) => (
-            <Reveal
-              as="li"
-              key={s.no}
-              delay={i * 60}
-              className="rounded-[22px] border border-line bg-ink-2/60 p-7 transition-colors hover:border-lime/40 md:p-9"
-            >
-              <article>
-                <div className="flex items-center justify-between">
-                  <span className="flex size-12 items-center justify-center rounded-2xl bg-lime/10 text-lime">
-                    <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+        <ul ref={listRef} className="mt-10 md:mt-16">
+          {SERVICES.map((s, i) => {
+            const t = THEMES[i % THEMES.length]
+            return (
+              <li
+                key={s.no}
+                className="stack-card sticky mb-6 last:mb-0 md:mb-10"
+                style={{ top: `calc(5.5rem + ${i} * 0.9rem)`, zIndex: i + 1 } as CSSProperties}
+              >
+                <article
+                  className={`stack-inner grid gap-8 overflow-hidden rounded-[26px] border p-6 shadow-[0_-18px_40px_-24px_rgba(36,17,15,0.35)] sm:p-8 md:min-h-[26rem] md:grid-cols-2 md:gap-10 md:p-10 ${t.card}`}
+                >
+                  <div className="flex flex-col">
+                    <div className="flex items-start justify-between gap-4 border-b border-current/15 pb-5 md:pb-7">
+                      <p className="flex items-start font-display font-bold leading-none tracking-[-0.04em]" aria-hidden>
+                        <span className="num-outline text-[3.4rem] md:text-[5rem]">{s.no}</span>
+                        <span className="ml-1 mt-1 text-base opacity-70 md:text-xl">/{TOTAL}</span>
+                      </p>
+                      <span className={`mt-1 rounded-full border px-3.5 py-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.18em] ${t.pill}`}>
+                        {s.short}
+                      </span>
+                    </div>
+                    <h3 className="mt-6 text-[clamp(1.9rem,4vw,3.2rem)] font-bold leading-[1] tracking-[-0.045em] md:mt-auto md:pt-10">
+                      {s.title}
+                    </h3>
+                    <p className={`mt-4 max-w-[30rem] leading-relaxed md:text-lg ${t.muted}`}>{s.body}</p>
+                    <ul className="mt-6 hidden flex-wrap gap-2 md:flex" aria-label="Zakres">
+                      {s.tags.map((tag) => (
+                        <li key={tag} className={`rounded-full border px-3 py-1 text-xs ${t.tag}`}>
+                          {tag}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {/* decorative panel with the service icon (desktop) */}
+                  <div aria-hidden className={`relative hidden items-center justify-center overflow-hidden rounded-[20px] md:flex ${t.panel}`}>
+                    <div className="absolute inset-0 opacity-[0.18] [background-image:linear-gradient(to_right,currentColor_1px,transparent_1px),linear-gradient(to_bottom,currentColor_1px,transparent_1px)] [background-size:48px_48px] [mask-image:radial-gradient(circle_at_50%_50%,#000_10%,transparent_70%)]" />
+                    <svg viewBox="0 0 24 24" className="relative size-40 lg:size-48" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round">
                       {ICONS[i]}
                     </svg>
-                  </span>
-                  <span className="font-display text-sm tabular-nums text-mist">{s.no}</span>
-                </div>
-                <h3 className="mt-6 text-[clamp(1.5rem,2.4vw,2rem)] font-semibold leading-[1.05] tracking-[-0.03em]">{s.title}</h3>
-                <p className="mt-3 leading-relaxed text-mist md:text-lg">{s.body}</p>
-                <ul className="mt-5 hidden flex-wrap gap-2 md:flex" aria-label="Zakres">
-                  {s.tags.map((t) => (
-                    <li key={t} className="rounded-full border border-line px-3 py-1 text-xs text-mist">
-                      {t}
-                    </li>
-                  ))}
-                </ul>
-              </article>
-            </Reveal>
-          ))}
+                  </div>
+                </article>
+              </li>
+            )
+          })}
         </ul>
       </div>
     </section>

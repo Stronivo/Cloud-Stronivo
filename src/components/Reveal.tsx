@@ -28,17 +28,19 @@ type SplitProps = {
   id?: string
 }
 
-/** Heading that fades in as a whole. Pass an array to force line breaks. */
+/** Heading whose lines slide up one after another out of a clip. Pass an array to force line breaks. */
 export function SplitText({ as = 'h2', text, className = '', lineClassName = '', delay = 0, id }: SplitProps) {
   const [ref, inView] = useInView<HTMLElement>()
   const lines = Array.isArray(text) ? text : [text]
   return createElement(
     as,
-    { ref, id, className: `reveal ${inView ? 'is-in' : ''} ${className}`, style: { '--d': delay } as CSSProperties },
+    { ref, id, className: `${inView ? 'is-in' : ''} ${className}`, style: { '--d': delay } as CSSProperties },
     lines.map((line, li) => (
-      <span key={li} className={`block ${lineClassName}`}>
-        {line}
-        {li < lines.length - 1 ? ' ' : ''}
+      <span key={li} className={`mask-line ${lineClassName}`}>
+        <span style={{ '--i': li } as CSSProperties}>
+          {line}
+          {li < lines.length - 1 ? ' ' : ''}
+        </span>
       </span>
     )),
   )

@@ -138,6 +138,37 @@
   transform: none;
 }
 
+/* Masked line reveal: each heading line slides up out of its own clip */
+.mask-line {
+  display: block;
+  overflow: hidden;
+  padding: 0.14em 0 0.12em;
+  margin: -0.14em 0 -0.12em;
+}
+.mask-line > span {
+  display: block;
+  transform: translate3d(0, 110%, 0);
+  transition: transform 1s var(--ease-out-expo);
+  transition-delay: calc(var(--d, 0) * 1ms + var(--i, 0) * 110ms);
+}
+.is-in .mask-line > span {
+  transform: none;
+}
+
+/* Outlined numbers on the stacked service cards */
+.num-outline {
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1.5px currentColor;
+}
+
+/* Stacked cards: shrink + dim slightly as the next card slides over (--p: 0..1, set from JS) */
+.stack-card > .stack-inner {
+  transform: scale(calc(1 - var(--p, 0) * 0.06));
+  transform-origin: 50% 0;
+  filter: brightness(calc(1 - var(--p, 0) * 0.18));
+  will-change: transform;
+}
+
 .split-line {
   display: block;
   overflow: hidden;
@@ -256,8 +287,13 @@
     opacity: 1;
     transform: none;
   }
-  .split-word > span {
+  .split-word > span,
+  .mask-line > span {
     transform: none;
+  }
+  .stack-card > .stack-inner {
+    transform: none;
+    filter: none;
   }
   .img-reveal {
     clip-path: none;
