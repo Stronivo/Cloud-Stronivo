@@ -1,17 +1,27 @@
-const ITEMS = ['Strony internetowe', 'Landing page', 'Odświeżanie stron', 'SEO i optymalizacja']
+const ITEMS = [
+  'Strony internetowe',
+  'Strony WWW',
+  'Landing page',
+  'Odświeżanie stron',
+  'SEO i szybkość',
+  'Strony pod telefon',
+  'Żory',
+  'Rybnik',
+  'Jastrzębie-Zdrój',
+  'Katowice',
+  'Śląsk',
+]
 
-/** Decorative band — the same words are already present as real content in the Services section. */
+/** Slow scrolling band of what we do and where — decorative, the same words are real content below. */
 export function Marquee() {
   const row = (
     <div className="flex shrink-0 items-center">
       {ITEMS.map((t) => (
         <span key={t} className="flex items-center">
-          {/* text lives in a pseudo-element: purely decorative outline lettering */}
-          <span
-            data-text={t}
-            className="px-6 font-display text-[clamp(2.6rem,7vw,6.5rem)] font-semibold tracking-[-0.04em] text-transparent [-webkit-text-stroke:1.5px_#cdbda4] before:content-[attr(data-text)] md:px-10"
-          />
-          <svg viewBox="0 0 40 24" className="h-6 w-10 shrink-0 md:h-9 md:w-14">
+          <span className="whitespace-nowrap px-5 font-display text-[clamp(1.15rem,2.4vw,1.6rem)] font-medium tracking-[-0.02em] text-paper md:px-7">
+            {t}
+          </span>
+          <svg viewBox="0 0 40 24" className="h-4 w-7 shrink-0 md:h-5 md:w-8">
             <path d="M0 12 H22" stroke="#9e1b32" strokeWidth="3" strokeLinecap="round" />
             <rect x="20" y="5" width="12" height="14" rx="3" fill="#9e1b32" />
             <path d="M32 9 h6 M32 15 h6" stroke="#9e1b32" strokeWidth="2" strokeLinecap="round" />
@@ -21,7 +31,7 @@ export function Marquee() {
     </div>
   )
   return (
-    <div aria-hidden className="overflow-hidden border-y border-line/60 py-8 md:py-12">
+    <div aria-hidden className="overflow-hidden border-y border-line/70 bg-ink-2 py-4 md:py-5">
       <div className="marquee flex w-max">
         {row}
         {row}

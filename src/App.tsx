@@ -3,16 +3,14 @@ import { Navbar } from './components/Navbar'
 import { Hero } from './sections/Hero'
 import { Work } from './sections/Work'
 import { Services } from './sections/Services'
-import { Connect } from './sections/Connect'
 import { Process } from './sections/Process'
 import { About } from './sections/About'
 import { Marquee } from './sections/Marquee'
 import { Contact } from './sections/Contact'
 import { Footer } from './sections/Footer'
 import { isLegalPath } from './pages/legalPaths'
-import { Cursor, LegalPage } from './lazy'
+import { LegalPage } from './lazy'
 import { ChatLauncher } from './chat/ChatLauncher'
-import { useFinePointer, useReducedMotion } from './hooks/useMedia'
 
 /** Suspense boundary: code-split parts (legal pages, cursor) and per-section hydration units. */
 const Lazy = ({ children }: { children: ReactNode }) => <Suspense fallback={null}>{children}</Suspense>
@@ -20,10 +18,6 @@ const Lazy = ({ children }: { children: ReactNode }) => <Suspense fallback={null
 export default function App({ path }: { path: string }) {
   const legal = isLegalPath(path) ? path : null
   const notFound = !legal && path !== '/'
-
-  // the custom cursor is only for mouse users: phones never download its chunk
-  const fine = useFinePointer()
-  const reduced = useReducedMotion()
 
   const introDone = useCallback(() => document.documentElement.classList.add('intro-done'), [])
 
@@ -39,11 +33,6 @@ export default function App({ path }: { path: string }) {
       >
         Przejdź do treści
       </a>
-      {fine && !reduced && (
-        <Lazy>
-          <Cursor />
-        </Lazy>
-      )}
       <Navbar home={!legal && !notFound} />
       <main id="main" tabIndex={-1} className="outline-none">
         {legal ? (
@@ -63,25 +52,20 @@ export default function App({ path }: { path: string }) {
         ) : (
           <>
             <Hero />
+            <Marquee />
             {/* Suspense boundaries (no lazy loading): React hydrates the hero and navigation first,
                 then each section in its own short task instead of one long one. */}
-            <Lazy>
-              <Work />
-            </Lazy>
             <Lazy>
               <Services />
             </Lazy>
             <Lazy>
-              <Connect />
+              <Work />
             </Lazy>
             <Lazy>
               <Process />
             </Lazy>
             <Lazy>
               <About />
-            </Lazy>
-            <Lazy>
-              <Marquee />
             </Lazy>
             <Lazy>
               <Contact />

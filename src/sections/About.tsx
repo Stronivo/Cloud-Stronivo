@@ -1,7 +1,4 @@
-import { useCallback, useRef } from 'react'
 import { Reveal, SplitText } from '../components/Reveal'
-import { useScrollProgress } from '../hooks/useScrollProgress'
-import { useReducedMotion } from '../hooks/useMedia'
 
 const TEXT =
   'W Stronivo wierzymy, że profesjonalna obecność w internecie nie musi być zarezerwowana dla największych firm. Tworzymy nowoczesne, przemyślane strony internetowe, które łączą estetykę z funkcjonalnością. Stawiamy na indywidualne podejście, kreatywność i rozwiązania dopasowane do potrzeb każdego biznesu.'
@@ -15,31 +12,12 @@ const PRINCIPLES = [
 ]
 
 export function About() {
-  const para = useRef<HTMLParagraphElement>(null)
-  const reduced = useReducedMotion()
-
-  // Words light up as the paragraph is read through the viewport
-  const onProgress = useCallback(
-    (p: number) => {
-      const words = para.current?.querySelectorAll<HTMLElement>('[data-w]')
-      if (!words) return
-      const n = words.length
-      words.forEach((w, i) => {
-        const lit = reduced || p * (n + 6) > i
-        // dimmed words keep WCAG AA contrast on the light background (accent words need a higher floor)
-        w.style.opacity = lit ? '1' : 'accent' in w.dataset ? '0.8' : '0.6'
-      })
-    },
-    [reduced],
-  )
-  useScrollProgress(para, onProgress, { start: 0.85, end: 0.55 })
-
   return (
-    <section id="o-nas" aria-labelledby="about-title" className="relative overflow-hidden border-t border-line/60 py-28 md:py-44">
+    <section id="o-nas" aria-labelledby="about-title" className="relative overflow-hidden border-t border-line/60 py-20 md:py-28">
       <div className="container-x grid gap-14 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <Reveal as="p" className="eyebrow mb-6">
-            <span className="text-lime">05</span> — O Stronivo
+            <span className="text-lime">04</span> — O Stronivo
           </Reveal>
           <SplitText
             id="about-title"
@@ -50,25 +28,15 @@ export function About() {
         </div>
 
         <div className="lg:col-span-8">
-          <p
-            ref={para}
-            className="font-display text-[clamp(1.45rem,2.8vw,2.6rem)] font-medium leading-[1.22] tracking-[-0.025em]"
-          >
+          <Reveal as="p" className="font-display text-[clamp(1.3rem,2.3vw,2rem)] font-medium leading-[1.3] tracking-[-0.02em]">
             {TEXT.split(' ').map((w, i) => (
-              <span key={i}>
-                <span
-                  data-w
-                  data-accent={HIGHLIGHT.has(w) ? '' : undefined}
-                  className={`transition-opacity duration-300 ${HIGHLIGHT.has(w) ? 'text-lime' : ''}`}
-                  style={{ opacity: HIGHLIGHT.has(w) ? 0.8 : 0.6 }}
-                >
-                  {w}
-                </span>{' '}
+              <span key={i} className={HIGHLIGHT.has(w) ? 'text-lime' : undefined}>
+                {w}{' '}
               </span>
             ))}
-          </p>
+          </Reveal>
 
-          <ul className="mt-16 grid gap-px overflow-hidden rounded-[22px] border border-line bg-line sm:grid-cols-3 md:mt-24">
+          <ul className="mt-12 grid gap-px overflow-hidden rounded-[22px] border border-line bg-line sm:grid-cols-3 md:mt-16">
             {PRINCIPLES.map((p, i) => (
               <Reveal as="li" key={p.k} delay={i * 100} className="bg-ink p-7 md:p-8">
                 <p className="font-display text-sm text-lime">0{i + 1}</p>
@@ -78,7 +46,7 @@ export function About() {
             ))}
           </ul>
 
-          <Reveal className="mt-16 md:mt-24">
+          <Reveal className="mt-16 md:mt-16">
             <h3 className="font-display text-[clamp(1.6rem,3vw,2.4rem)] font-semibold leading-[1.1] tracking-[-0.03em]">
               Strony internetowe i strony WWW — <span className="text-lime">Żory i Śląsk</span>
             </h3>

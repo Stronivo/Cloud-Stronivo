@@ -5,8 +5,8 @@
 
 export const NAV = [
   { id: 'start', label: 'Strona główna', href: '#start' },
-  { id: 'realizacje', label: 'Realizacje', href: '#realizacje' },
   { id: 'uslugi', label: 'Usługi', href: '#uslugi' },
+  { id: 'realizacje', label: 'Realizacje', href: '#realizacje' },
   { id: 'o-nas', label: 'O nas', href: '#o-nas' },
   { id: 'kontakt', label: 'Kontakt', href: '#kontakt' },
 ] as const

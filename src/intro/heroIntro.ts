@@ -24,7 +24,7 @@ export function startHeroIntro(): void {
 
   const PLUG_LEN = 150
   const PLUG_INSERT = 24
-  const TIMING = { delay: 250, approach: 1150, insert: 340 }
+  const TIMING = { delay: 150, approach: 950, insert: 320 }
   // Phones: same choreography, shorter — the headline appears sooner.
   const TIMING_MOBILE = { delay: 80, approach: 720, insert: 260 }
 
@@ -78,50 +78,19 @@ export function startHeroIntro(): void {
     const H = hr.height
     const mobile = W < 768
 
-    if (mobile) {
-      // Phones: the plug connects in a band right above the headline.
-      const s = 0.5
-      const top = ar ? ar.top - hr.top : H * 0.3
-      const Y = top - 58
-      const port = { x: W - 100, y: Y }
-      const conn: Pose = {
-        c1: { x: W * 0.16, y: Y + 34 },
-        c2: { x: W * 0.26, y: Y + 62 },
-        mid: { x: W * 0.43, y: Y + 26 },
-        tip: { x: port.x + PLUG_INSERT * s, y: port.y },
-        angle: 0,
-      }
-      return {
-        W,
-        H,
-        s,
-        mobile,
-        start: { x: -30, y: Y + 20 },
-        port,
-        conn,
-        appr: { ...conn, tip: { x: port.x - 46, y: port.y } },
-        disc: {
-          c1: { x: W * 0.15, y: Y + 44 },
-          c2: { x: W * 0.28, y: Y + 70 },
-          mid: { x: W * 0.42, y: Y + 46 },
-          tip: { x: port.x - 64, y: Y + 40 },
-          angle: 0.35,
-        },
-      }
-    }
-
-    const s = clamp(W / 1440, 0.72, 1.12)
-    let port = { x: W * 0.78, y: H * 0.34 }
-    if (ar) {
-      port = {
-        x: Math.min(ar.right - hr.left + (PLUG_LEN - PLUG_INSERT + 44) * s, W - 196 * s),
-        y: ar.top - hr.top + ar.height * 0.5,
-      }
-    }
+    // The plug connects in a band at the top of the hero, centred on the page:
+    // cable from the left edge, port in the middle, digital trace to the right edge.
+    const s = mobile ? 0.5 : clamp(W / 1440, 0.75, 1.05) * 0.78
+    const u = s / 0.5
+    const Y = ar ? ar.top - hr.top + ar.height * 0.5 : H * 0.25
+    const port = { x: W / 2 + 70 * s, y: Y }
+    // keep the sag well left of the plug's straight lead-in so the curve never kinks
+    const endX = port.x + (PLUG_INSERT - PLUG_LEN) * s
+    const mx = Math.min(W * 0.3, endX - 220 * s)
     const conn: Pose = {
-      c1: { x: W * 0.16, y: H * 0.8 },
-      c2: { x: W * 0.24, y: H * 1.06 },
-      mid: { x: W * 0.5, y: H * 0.9 },
+      c1: { x: mx * 0.4, y: Y + 58 * u },
+      c2: { x: mx * 0.7, y: Y + 22 * u },
+      mid: { x: mx, y: Y + 14 * u },
       tip: { x: port.x + PLUG_INSERT * s, y: port.y },
       angle: 0,
     }
@@ -130,16 +99,16 @@ export function startHeroIntro(): void {
       H,
       s,
       mobile,
-      start: { x: -60, y: H + 40 },
+      start: { x: -60, y: Y + 52 * u },
       port,
       conn,
-      appr: { ...conn, tip: { x: port.x - 74 * s, y: port.y } },
+      appr: { ...conn, tip: { x: port.x - 46 * u, y: port.y } },
       disc: {
-        c1: { x: W * 0.14, y: H * 0.9 },
-        c2: { x: W * 0.26, y: H * 1.12 },
-        mid: { x: W * 0.47, y: H * 1.0 },
-        tip: { x: port.x - 120 * s, y: H * 0.9 },
-        angle: 0.5,
+        c1: { x: mx * 0.4, y: Y + 66 * u },
+        c2: { x: mx * 0.7, y: Y + 44 * u },
+        mid: { x: mx, y: Y + 38 * u },
+        tip: { x: port.x - 64 * u, y: Y + 30 * u },
+        angle: 0.25,
       },
     }
   }
@@ -156,7 +125,7 @@ export function startHeroIntro(): void {
     flash.setAttribute('cx', `${L.port.x}`)
     flash.setAttribute('cy', `${L.port.y}`)
     shadow.setAttribute('stroke-width', `${wTube * 1.3}`)
-    shadow.setAttribute('stroke-opacity', L.mobile ? '0.3' : '0.55')
+    shadow.setAttribute('stroke-opacity', L.mobile ? '0' : '0.55')
     outer.setAttribute('stroke-width', `${wTube + 2}`)
     body.setAttribute('stroke-width', `${wTube - 1}`)
     sheen.setAttribute('stroke-width', `${Math.max(1.5, wTube * 0.22)}`)
@@ -223,10 +192,6 @@ export function startHeroIntro(): void {
   let running = false
   let t0 = -1
   let pulseAt = -1
-  let mx = 0,
-    my = 0,
-    smx = 0,
-    smy = 0
 
   const frame = (now: number) => {
     raf = 0
@@ -249,16 +214,14 @@ export function startHeroIntro(): void {
     } else {
       markConnected()
       if (pulseAt < 0) pulseAt = now + 60
-      smx += (mx - smx) * 0.06
-      smy += (my - smy) * 0.06
       const idle = now / 1000
       const settle = range(t, A + B, A + B + 900)
       const ring = Math.sin(t / 90) * 6 * L.s * (1 - settle) // small recoil after the click
       pose = {
         ...L.conn,
-        c1: { x: L.conn.c1.x + smx * 14, y: L.conn.c1.y + Math.cos(idle * 0.8) * 8 * L.s + smy * 10 },
-        c2: { x: L.conn.c2.x, y: L.conn.c2.y + Math.sin(idle * 0.6) * 10 * L.s },
-        mid: { x: L.conn.mid.x + smx * 22, y: L.conn.mid.y + Math.sin(idle * 0.9) * 10 * L.s + smy * 18 + ring },
+        c1: { x: L.conn.c1.x, y: L.conn.c1.y + Math.cos(idle * 0.8) * 6 * L.s },
+        c2: { x: L.conn.c2.x, y: L.conn.c2.y + Math.sin(idle * 0.6) * 7 * L.s },
+        mid: { x: L.conn.mid.x, y: L.conn.mid.y + Math.sin(idle * 0.9) * 7 * L.s + ring },
       }
     }
 
@@ -288,15 +251,6 @@ export function startHeroIntro(): void {
 
   new IntersectionObserver(([e]) => (e.isIntersecting && !document.hidden ? start() : stop())).observe(hero)
   document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()))
-  window.addEventListener(
-    'pointermove',
-    (e) => {
-      if (e.pointerType !== 'mouse') return
-      mx = (e.clientX / window.innerWidth) * 2 - 1
-      my = (e.clientY / window.innerHeight) * 2 - 1
-    },
-    { passive: true },
-  )
   // ResizeObserver callbacks run after layout, so reading here does not force a reflow.
   new ResizeObserver(relayout).observe(hero)
   // fonts change the heading width → re-anchor the port when they arrive

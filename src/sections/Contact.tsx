@@ -11,13 +11,13 @@ export function Contact() {
     <section id="kontakt" aria-labelledby="contact-title" className="relative overflow-hidden border-t border-line/60 pb-24 pt-36 md:pb-36 md:pt-56">
       <div className="container-x">
         <p className="eyebrow mb-8">
-          <span className="text-lime">06</span> — Kontakt
+          <span className="text-lime">05</span> — Kontakt
         </p>
 
         <h2
           ref={headRef}
           id="contact-title"
-          className={`group/h text-[clamp(2.9rem,9.6vw,10rem)] font-bold leading-[0.9] tracking-[-0.055em] ${headIn ? 'is-in' : ''}`}
+          className={`group/h text-[clamp(2.6rem,7.5vw,6.5rem)] font-bold leading-[0.9] tracking-[-0.055em] ${headIn ? 'is-in' : ''}`}
         >
           <span className="block">
             <span className="split-word">

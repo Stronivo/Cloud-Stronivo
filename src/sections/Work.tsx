@@ -3,7 +3,6 @@ import { PROJECTS, type Project } from '../data/site'
 import { Reveal, SplitText } from '../components/Reveal'
 import { Arrow, MagneticLink } from '../components/Magnetic'
 import { useInView } from '../hooks/useInView'
-import { useFinePointer, useReducedMotion } from '../hooks/useMedia'
 
 // Rendered widths: mockup ≈ 8/12 of the container on desktop, full width on phones; the phone is 24% of it.
 const DESKTOP_SIZES = '(min-width: 1440px) 860px, (min-width: 768px) 60vw, 92vw'
@@ -13,17 +12,17 @@ const srcset = (base: string, kind: 'desktop' | 'mobile', widths: number[], ext:
 
 export function Work() {
   return (
-    <section id="realizacje" aria-labelledby="work-title" className="relative py-28 md:py-44">
+    <section id="realizacje" aria-labelledby="work-title" className="relative border-t border-line/60 py-20 md:py-28">
       <div className="container-x">
         <div className="grid gap-10 md:grid-cols-12 md:items-end">
           <div className="md:col-span-8">
             <Reveal as="p" className="eyebrow mb-6">
-              <span className="text-lime">01</span> — Realizacje
+              <span className="text-lime">02</span> — Realizacje
             </Reveal>
             <SplitText
               id="work-title"
               text={['Nie tylko projektujemy.', 'Tworzymy wrażenie.']}
-              className="text-[clamp(2.5rem,7vw,6.5rem)] font-semibold leading-[0.95] tracking-[-0.045em]"
+              className="text-[clamp(2.1rem,4.6vw,4rem)] font-semibold leading-[0.95] tracking-[-0.045em]"
               lineClassName="last:text-mist"
             />
           </div>
@@ -45,7 +44,7 @@ export function Work() {
           </p>
         </Reveal>
 
-        <ol className="mt-20 flex flex-col gap-28 md:mt-28 md:gap-44">
+        <ol className="mt-14 flex flex-col gap-20 md:mt-20 md:gap-28">
           {PROJECTS.map((p, i) => (
             <ProjectRow key={p.slug} project={p} index={i} />
           ))}
@@ -60,22 +59,7 @@ export function Work() {
 function ProjectRow({ project: p, index }: { project: Project; index: number }) {
   const flip = index % 2 === 1
   const stage = useRef<HTMLDivElement>(null)
-  const fine = useFinePointer()
-  const reduced = useReducedMotion()
   const [imgRef, imgIn] = useInView<HTMLDivElement>({ threshold: 0.2 })
-
-  const onMove = (e: React.PointerEvent) => {
-    if (!fine || reduced || !stage.current) return
-    const r = stage.current.getBoundingClientRect()
-    const x = (e.clientX - r.left) / r.width - 0.5
-    const y = (e.clientY - r.top) / r.height - 0.5
-    stage.current.style.setProperty('--rx', `${(-y * 6).toFixed(2)}deg`)
-    stage.current.style.setProperty('--ry', `${(x * 8).toFixed(2)}deg`)
-  }
-  const onLeave = () => {
-    stage.current?.style.setProperty('--rx', '0deg')
-    stage.current?.style.setProperty('--ry', '0deg')
-  }
 
   const titleId = `project-${p.slug}`
 
@@ -90,8 +74,6 @@ function ProjectRow({ project: p, index }: { project: Project; index: number }) 
           data-cursor="view"
           data-cursor-label="Zobacz"
           className="group/m block [perspective:1600px]"
-          onPointerMove={onMove}
-          onPointerLeave={onLeave}
         >
           <div
             ref={stage}

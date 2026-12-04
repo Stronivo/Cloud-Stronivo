@@ -2,93 +2,77 @@ import { useEffect, type CSSProperties } from 'react'
 import { HeroCable } from '../components/cable/HeroCable'
 import { MagneticLink } from '../components/Magnetic'
 import { startHeroIntro } from '../intro/heroIntro'
+import { CONTACT } from '../data/site'
 
 const delay = (ms: number) => ({ '--d': ms }) as CSSProperties
 
+/**
+ * Centered, compact hero: the plug-in animation runs in a band at the top,
+ * then the brand, what we do, and how to reach us — all within the first screen.
+ */
 export function Hero() {
   // In production the engine is already running (inlined in the HTML); this is a no-op
   // then, and the start path for the dev server or if the inline copy failed.
   useEffect(() => startHeroIntro(), [])
 
-  const tail = 'Twoją firmę do internetu.'.split(' ')
-
   return (
     <section
       id="start"
       aria-labelledby="hero-title"
-      className="group relative isolate flex min-h-[100svh] flex-col overflow-hidden"
+      className="group relative isolate flex min-h-[88svh] flex-col overflow-hidden md:min-h-[92svh]"
     >
       {/* technical grid — fades towards the edges */}
       <div
         aria-hidden
-        className="absolute inset-0 -z-10 opacity-[0.35] [background-image:linear-gradient(to_right,#e6dac5_1px,transparent_1px),linear-gradient(to_bottom,#e6dac5_1px,transparent_1px)] [background-size:96px_96px] [mask-image:radial-gradient(ellipse_70%_60%_at_60%_40%,#000_20%,transparent_75%)]"
+        className="absolute inset-0 -z-10 opacity-[0.35] [background-image:linear-gradient(to_right,#e6dac5_1px,transparent_1px),linear-gradient(to_bottom,#e6dac5_1px,transparent_1px)] [background-size:96px_96px] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_45%,#000_20%,transparent_75%)]"
       />
 
       <HeroCable />
 
-      <div className="container-x relative z-10 flex flex-1 flex-col justify-center pb-16 pt-28 md:pb-40 md:pt-40">
-        <p className="eyebrow intro-fade mb-0 flex items-center gap-3 md:mb-10" style={delay(0)}>
+      <div className="container-x relative z-10 flex flex-1 flex-col items-center justify-center pb-14 pt-24 text-center md:pb-20 md:pt-28">
+        {/* the plug connects inside this band (positioned by the intro engine) */}
+        <div data-hero-anchor="" aria-hidden className="h-[7.5rem] w-full md:h-[10rem]" />
+
+        <p className="eyebrow intro-fade mt-4 flex items-center justify-center gap-3 md:mt-6" style={delay(0)}>
           <span className="relative inline-flex size-2">
             <span className="absolute inset-0 rounded-full bg-lime blink" />
           </span>
-          Tworzenie stron internetowych · Żory i Śląsk
+          Strony internetowe · Żory i Śląsk
         </p>
 
-        {/* phones: room for the plug-in animation right above the headline */}
-        <div aria-hidden className="h-[7.5rem] md:hidden" />
-
-        <h1 id="hero-title" className="hero-title font-display text-paper">
-          <span className="block text-[clamp(3.15rem,14.2vw,5rem)] font-bold leading-[0.92] tracking-[-0.055em] md:text-[clamp(5rem,10.6vw,12.25rem)]">
-            <span data-hero-anchor="" className="split-word !pb-[0.16em] !-mb-[0.16em]">
-              <span style={{ '--i': 0 } as CSSProperties}>
-                Podłączamy
-              </span>
-            </span>
-          </span>
-          {' '}
-          <span className="mt-3 block text-[clamp(1.6rem,7vw,2.4rem)] font-medium leading-[1.02] tracking-[-0.035em] md:mt-5 md:text-[clamp(2.4rem,4.4vw,4.6rem)]">
-            {tail.map((w, i) => (
-              <span key={w}>
-                <span className="split-word">
-                  <span style={{ '--i': i + 2 } as CSSProperties}>
-                    {i === tail.length - 1 ? (
-                      <>
-                        {w.slice(0, -1)}
-                        <span className="text-lime">.</span>
-                      </>
-                    ) : (
-                      w
-                    )}
-                  </span>
-                </span>
-                {i < tail.length - 1 ? ' ' : ''}
-              </span>
-            ))}
+        <h1 id="hero-title" className="intro-fade mt-5 font-display text-paper md:mt-6" style={delay(80)}>
+          <span className="block text-[clamp(3.4rem,16vw,5.2rem)] font-bold leading-[0.9] tracking-[-0.055em] md:text-[clamp(5.5rem,10vw,9.5rem)]">
+            Stronivo<span className="text-lime">.</span>
+          </span>{' '}
+          <span className="mt-4 block text-[clamp(1.25rem,5.4vw,1.7rem)] font-medium leading-[1.15] tracking-[-0.025em] md:mt-5 md:text-[clamp(1.7rem,2.6vw,2.4rem)]">
+            Strony internetowe dla firm z Żor i Śląska
           </span>
         </h1>
 
-        <p
-          className="intro-fade mt-8 max-w-[34rem] text-base leading-relaxed text-mist md:mt-10 md:text-lg"
-          style={delay(380)}
-        >
-          Projektujemy nowoczesne strony internetowe, które przyciągają uwagę, budują zaufanie i pomagają zdobywać
-          klientów.
+        <p className="intro-fade mt-5 max-w-[36rem] text-base leading-relaxed text-mist md:mt-6 md:text-lg" style={delay(200)}>
+          Podłączamy Twoją firmę do internetu. Projektujemy nowoczesne, szybkie strony, które dobrze wyglądają na telefonie
+          i pomagają zdobywać klientów.
         </p>
 
-        <div className="intro-fade mt-9 flex flex-wrap gap-3 md:mt-11 md:gap-4" style={delay(520)}>
-          <MagneticLink href="#realizacje">Zobacz realizacje</MagneticLink>
-          <MagneticLink href="#kontakt" variant="ghost">
-            Porozmawiajmy
+        <div className="intro-fade mt-8 flex flex-wrap justify-center gap-3 md:mt-9 md:gap-4" style={delay(320)}>
+          <MagneticLink href="#kontakt">Napisz do nas</MagneticLink>
+          <MagneticLink href="#realizacje" variant="ghost">
+            Zobacz realizacje
           </MagneticLink>
         </div>
-      </div>
 
-      <div className="intro-fade container-x absolute inset-x-0 bottom-6 z-10 hidden flex-col items-end gap-4 md:flex" style={delay(800)}>
-        <a data-chat-avoid href="#realizacje" className="group/s flex items-center gap-4 text-sm text-mist transition-colors hover:text-paper">
-          <span aria-hidden className="relative h-12 w-px overflow-hidden bg-line">
-            <span className="absolute inset-x-0 top-0 h-1/2 bg-lime motion-safe:animate-[scrollcue_2.2s_ease-in-out_infinite]" />
+        <a
+          href={`mailto:${CONTACT.email}`}
+          className="intro-fade group/m mt-6 inline-flex min-h-11 items-center gap-2.5 rounded-full px-3 text-paper transition-colors hover:text-lime md:mt-7"
+          style={delay(420)}
+        >
+          <svg aria-hidden viewBox="0 0 24 24" className="size-5 text-lime">
+            <rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" strokeWidth="1.8" />
+            <path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+          </svg>
+          <span className="font-display text-lg font-medium tracking-tight underline decoration-line underline-offset-[6px] transition-colors group-hover/m:decoration-lime">
+            {CONTACT.email}
           </span>
-          Przewiń, aby zobaczyć więcej
         </a>
       </div>
     </section>
