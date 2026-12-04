@@ -1,5 +1,6 @@
 import { Suspense, useCallback, useEffect, type ReactNode } from 'react'
 import { Navbar } from './components/Navbar'
+import { ScrollProgress } from './components/ScrollProgress'
 import { Hero } from './sections/Hero'
 import { Work } from './sections/Work'
 import { Services } from './sections/Services'
@@ -33,6 +34,7 @@ export default function App({ path }: { path: string }) {
       >
         Przejdź do treści
       </a>
+      {!legal && !notFound && <ScrollProgress />}
       <Navbar home={!legal && !notFound} />
       <main id="main" tabIndex={-1} className="outline-none">
         {legal ? (

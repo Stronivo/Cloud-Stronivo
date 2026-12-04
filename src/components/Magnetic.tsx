@@ -14,13 +14,12 @@ const variants: Record<Variant, string> = {
   dark: 'bg-ink text-paper hover:bg-surface',
 }
 
-function useMagnet(strength = 0.32) {
+function useMagnet(strength = 0.22) {
   const ref = useRef<HTMLElement | null>(null)
   const innerRef = useRef<HTMLSpanElement>(null)
   const fine = useFinePointer()
   const reduced = useReducedMotion()
-  // magnetic pull switched off: calmer buttons
-  const active = false && fine && !reduced
+  const active = fine && !reduced
 
   const onPointerMove = (e: React.PointerEvent) => {
     if (!active || !ref.current) return

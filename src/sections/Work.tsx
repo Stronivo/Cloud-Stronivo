@@ -201,8 +201,10 @@ function ProjectRow({ project: p, index }: { project: Project; index: number }) 
 
 /** An empty, waiting port — the honest alternative to inventing more projects. */
 function NextProject() {
+  const [ref, on] = useInView<HTMLDivElement>({ threshold: 0.6 })
   return (
     <Reveal className="mt-28 md:mt-44">
+      <div ref={ref}>
       <a
         href="#kontakt"
         data-cursor="link"
@@ -219,20 +221,21 @@ function NextProject() {
         <div className="flex items-center gap-6">
           <svg aria-hidden viewBox="0 0 220 80" className="h-16 w-44 md:h-20 md:w-56">
             <path d="M0 40 H80" stroke="#2f353f" strokeWidth="8" strokeLinecap="round" />
-            <g className="transition-transform duration-700 ease-out-expo group-hover/n:translate-x-[38px]">
+            <g className={`transition-transform delay-300 duration-1000 ease-out-expo ${on ? 'translate-x-[38px]' : ''}`}>
               <rect x="70" y="26" width="42" height="28" rx="7" fill="#353b45" />
               <rect x="112" y="32" width="18" height="16" rx="3" fill="#b6bcc5" />
               <path d="M0 40 H72" stroke="#2a3039" strokeWidth="7" strokeLinecap="round" />
             </g>
             <rect x="170" y="14" width="48" height="52" rx="12" fill="#252a32" />
             <rect x="164" y="28" width="12" height="24" rx="3" fill="#050608" />
-            <rect x="196" y="24" width="4" height="32" rx="2" className="fill-[#3a414c] transition-colors duration-500 group-hover/n:fill-lime" />
+            <rect x="196" y="24" width="4" height="32" rx="2" className={`transition-colors delay-1000 duration-500 ${on ? 'fill-lime' : 'fill-[#3a414c]'}`} />
           </svg>
           <span className="inline-flex size-14 items-center justify-center rounded-full bg-lime text-ink">
             <Arrow />
           </span>
         </div>
       </a>
+      </div>
     </Reveal>
   )
 }
