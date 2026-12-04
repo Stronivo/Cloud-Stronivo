@@ -11,7 +11,7 @@ export function Contact() {
     <section id="kontakt" aria-labelledby="contact-title" className="relative overflow-hidden border-t border-line/60 pb-20 pt-20 md:pb-36 md:pt-56">
       <div className="container-x">
         <p className="eyebrow mb-8">
-          <span className="text-lime">05</span> — Kontakt
+          <span className="text-lime">06</span> — Kontakt
         </p>
 
         <h2

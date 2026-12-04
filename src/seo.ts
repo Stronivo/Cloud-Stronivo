@@ -1,4 +1,4 @@
-import { COMPANY, CONTACT, SOCIALS } from './data/site'
+import { COMPANY, CONTACT, FAQ, SOCIALS } from './data/site'
 
 /**
  * Single source of truth for per-page metadata.
@@ -87,6 +87,12 @@ const page = (path: string, name: string, extra: object = {}) => ({
   ...extra,
 })
 
+const faqPage = {
+  '@type': 'FAQPage',
+  '@id': `${SITE_URL}/#faq`,
+  mainEntity: FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+}
+
 export const ROUTES: RouteMeta[] = [
   {
     path: '/',
@@ -97,7 +103,7 @@ export const ROUTES: RouteMeta[] = [
     canonical: `${SITE_URL}/`,
     jsonLd: {
       '@context': 'https://schema.org',
-      '@graph': [organization, website, page('/', 'Strony internetowe i strony WWW – Żory, Śląsk | Stronivo', { about: { '@id': `${SITE_URL}/#organization` }, primaryImageOfPage: { '@type': 'ImageObject', url: OG_IMAGE, width: 1200, height: 630 } })],
+      '@graph': [organization, website, page('/', 'Strony internetowe i strony WWW – Żory, Śląsk | Stronivo', { about: { '@id': `${SITE_URL}/#organization` }, primaryImageOfPage: { '@type': 'ImageObject', url: OG_IMAGE, width: 1200, height: 630 } }), faqPage],
     },
   },
   {

@@ -8,6 +8,7 @@ export const NAV = [
   { id: 'uslugi', label: 'Usługi', href: '#uslugi' },
   { id: 'realizacje', label: 'Realizacje', href: '#realizacje' },
   { id: 'o-nas', label: 'O nas', href: '#o-nas' },
+  { id: 'faq', label: 'FAQ', href: '#faq' },
   { id: 'kontakt', label: 'Kontakt', href: '#kontakt' },
 ] as const
 
@@ -116,5 +117,41 @@ export const STEPS = [
     no: '04',
     title: 'Publikacja',
     body: 'Uruchamiamy gotową witrynę i pomagamy rozpocząć jej funkcjonowanie w internecie.',
+  },
+] as const
+
+/** Frequently asked questions — shown in the FAQ section and as FAQPage structured data. */
+export const FAQ = [
+  {
+    q: 'Ile kosztuje strona internetowa?',
+    a: 'Cena zależy od zakresu: liczby podstron, treści i funkcji, których potrzebujesz. Napisz kilka zdań o swojej firmie, a przygotujemy wycenę dopasowaną do Twoich potrzeb, bez zobowiązań.',
+  },
+  {
+    q: 'Ile trwa wykonanie strony?',
+    a: 'Prosty landing page powstaje szybciej niż rozbudowana strona firmowa. Dokładny termin ustalamy na początku współpracy, zanim zaczniemy pracę, więc od razu wiesz, kiedy strona będzie gotowa.',
+  },
+  {
+    q: 'Czy strona będzie dobrze działać na telefonie?',
+    a: 'Tak. Każdą stronę projektujemy z myślą o telefonach, tabletach i komputerach. Większość klientów wchodzi dziś na strony z telefonu, dlatego to dla nas podstawa.',
+  },
+  {
+    q: 'Czy moja strona będzie widoczna w Google?',
+    a: 'Dbamy o techniczne podstawy SEO: szybkie ładowanie, poprawne nagłówki, opisy stron i dane dla wyszukiwarek. Nikt uczciwy nie zagwarantuje pierwszego miejsca w Google, ale dobra strona daje na to realną szansę.',
+  },
+  {
+    q: 'Czy możecie odświeżyć moją obecną stronę?',
+    a: 'Tak. Odświeżamy istniejące strony: nowoczesny wygląd, wygodniejsza obsługa, lepsze działanie na telefonie i szybsze ładowanie.',
+  },
+  {
+    q: 'Czy pracujecie tylko w Żorach?',
+    a: 'Najczęściej pracujemy dla firm z Żor, Rybnika, Jastrzębia-Zdroju, Katowic i całego Śląska. Wszystko możemy załatwić mailowo, więc odległość nie jest problemem.',
+  },
+  {
+    q: 'Pomożecie z domeną i uruchomieniem strony?',
+    a: 'Tak. Po zakończeniu prac uruchamiamy gotową stronę i pomagamy przy domenie oraz pierwszych krokach, żeby wszystko działało od pierwszego dnia.',
+  },
+  {
+    q: 'Jak zacząć współpracę?',
+    a: 'Napisz do nas na kontakt@stronivo.com albo przez formularz na dole strony. Odpiszemy, zadamy kilka pytań o Twoją firmę i zaproponujemy kolejne kroki.',
   },
 ] as const
