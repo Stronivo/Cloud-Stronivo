@@ -10,7 +10,6 @@ import { Contact } from './sections/Contact'
 import { Footer } from './sections/Footer'
 import { isLegalPath } from './pages/legalPaths'
 import { LegalPage } from './lazy'
-import { ChatLauncher } from './chat/ChatLauncher'
 
 /** Suspense boundary: code-split parts (legal pages, cursor) and per-section hydration units. */
 const Lazy = ({ children }: { children: ReactNode }) => <Suspense fallback={null}>{children}</Suspense>
@@ -74,7 +73,6 @@ export default function App({ path }: { path: string }) {
         )}
       </main>
       <Footer home={!legal && !notFound} />
-      <ChatLauncher />
     </div>
   )
 }
