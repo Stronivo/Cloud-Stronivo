@@ -25,11 +25,11 @@ export function Services() {
             <SplitText
               id="services-title"
               text={['Wszystko, czego potrzebuje', 'Twoja firma w sieci.']}
-              className="text-[clamp(2.1rem,4.6vw,4rem)] font-semibold leading-[1] tracking-[-0.04em]"
+              className="text-[2rem] leading-[1.08] md:text-[clamp(2.1rem,4.6vw,4rem)] font-semibold md:leading-[1] tracking-[-0.04em]"
             />
           </div>
           <Reveal className="md:col-span-5" delay={100}>
-            <p className="text-lg leading-relaxed text-mist">
+            <p className="text-base leading-[1.7] text-mist md:text-lg md:leading-relaxed">
               Tworzymy strony dla małych firm usługowych,{' '}
               <a href="#realizacje" className="text-paper underline decoration-line underline-offset-4 transition-colors hover:text-lime hover:decoration-lime">
                 restauracji i kawiarni
@@ -40,7 +40,7 @@ export function Services() {
           </Reveal>
         </div>
 
-        <ul className="mt-12 grid gap-4 sm:grid-cols-2 md:mt-16 md:gap-5">
+        <ul className="mt-10 grid gap-5 sm:grid-cols-2 md:mt-16">
           {SERVICES.map((s, i) => (
             <Reveal
               as="li"
@@ -59,7 +59,7 @@ export function Services() {
                 </div>
                 <h3 className="mt-6 text-[clamp(1.5rem,2.4vw,2rem)] font-semibold leading-[1.05] tracking-[-0.03em]">{s.title}</h3>
                 <p className="mt-3 leading-relaxed text-mist md:text-lg">{s.body}</p>
-                <ul className="mt-5 flex flex-wrap gap-2" aria-label="Zakres">
+                <ul className="mt-5 hidden flex-wrap gap-2 md:flex" aria-label="Zakres">
                   {s.tags.map((t) => (
                     <li key={t} className="rounded-full border border-line px-3 py-1 text-xs text-mist">
                       {t}

@@ -49,21 +49,21 @@ export function Hero() {
           </span>
         </h1>
 
-        <p className="intro-fade mt-5 max-w-[36rem] text-base leading-relaxed text-mist md:mt-6 md:text-lg" style={delay(200)}>
+        <p className="intro-fade mt-6 max-w-[36rem] text-base leading-[1.7] text-mist md:text-lg md:leading-relaxed" style={delay(200)}>
           Podłączamy Twoją firmę do internetu. Projektujemy nowoczesne, szybkie strony, które dobrze wyglądają na telefonie
           i pomagają zdobywać klientów.
         </p>
 
-        <div className="intro-fade mt-8 flex flex-wrap justify-center gap-3 md:mt-9 md:gap-4" style={delay(320)}>
-          <MagneticLink href="#kontakt">Napisz do nas</MagneticLink>
-          <MagneticLink href="#realizacje" variant="ghost">
+        <div className="intro-fade mt-9 flex w-full max-w-[20rem] flex-col gap-3 sm:w-auto sm:max-w-none sm:flex-row sm:flex-wrap sm:justify-center md:gap-4" style={delay(320)}>
+          <MagneticLink href="#kontakt" className="w-full sm:w-auto">Napisz do nas</MagneticLink>
+          <MagneticLink href="#realizacje" variant="ghost" className="w-full sm:w-auto">
             Zobacz realizacje
           </MagneticLink>
         </div>
 
         <a
           href={`mailto:${CONTACT.email}`}
-          className="intro-fade group/m mt-6 inline-flex min-h-11 items-center gap-2.5 rounded-full px-3 text-paper transition-colors hover:text-lime md:mt-7"
+          className="intro-fade group/m mt-7 inline-flex min-h-11 items-center gap-2.5 rounded-full px-3 text-paper transition-colors hover:text-lime md:mt-7"
           style={delay(420)}
         >
           <svg aria-hidden viewBox="0 0 24 24" className="size-5 text-lime">

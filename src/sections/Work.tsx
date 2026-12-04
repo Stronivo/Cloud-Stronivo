@@ -22,7 +22,7 @@ export function Work() {
             <SplitText
               id="work-title"
               text={['Nie tylko projektujemy.', 'Tworzymy wrażenie.']}
-              className="text-[clamp(2.1rem,4.6vw,4rem)] font-semibold leading-[0.95] tracking-[-0.045em]"
+              className="text-[2rem] leading-[1.08] md:text-[clamp(2.1rem,4.6vw,4rem)] font-semibold md:leading-[0.95] tracking-[-0.045em]"
               lineClassName="last:text-mist"
             />
           </div>

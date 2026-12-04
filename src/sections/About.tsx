@@ -22,13 +22,13 @@ export function About() {
           <SplitText
             id="about-title"
             text={['Małe studio.', 'Wielkie pomysły.']}
-            className="text-[clamp(2.4rem,4.6vw,4.4rem)] font-semibold leading-[0.98] tracking-[-0.045em]"
+            className="text-[2rem] leading-[1.08] font-semibold tracking-[-0.045em] md:text-[clamp(2.4rem,4.6vw,4.4rem)] md:leading-[0.98]"
             lineClassName="last:text-lime"
           />
         </div>
 
         <div className="lg:col-span-8">
-          <Reveal as="p" className="font-display text-[clamp(1.3rem,2.3vw,2rem)] font-medium leading-[1.3] tracking-[-0.02em]">
+          <Reveal as="p" className="font-display text-[1.15rem] font-medium leading-[1.55] tracking-[-0.01em] md:text-[clamp(1.3rem,2.3vw,2rem)] md:leading-[1.3] md:tracking-[-0.02em]">
             {TEXT.split(' ').map((w, i) => (
               <span key={i} className={HIGHLIGHT.has(w) ? 'text-lime' : undefined}>
                 {w}{' '}
@@ -47,7 +47,7 @@ export function About() {
           </ul>
 
           <Reveal className="mt-16 md:mt-16">
-            <h3 className="font-display text-[clamp(1.6rem,3vw,2.4rem)] font-semibold leading-[1.1] tracking-[-0.03em]">
+            <h3 className="font-display text-[1.5rem] font-semibold leading-[1.15] md:text-[clamp(1.6rem,3vw,2.4rem)] md:leading-[1.1] tracking-[-0.03em]">
               Strony internetowe i strony WWW — <span className="text-lime">Żory i Śląsk</span>
             </h3>
             <p className="mt-5 max-w-2xl text-lg leading-relaxed text-mist">

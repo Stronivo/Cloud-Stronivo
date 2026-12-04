@@ -8,7 +8,7 @@ export function Contact() {
   const [headRef, headIn] = useInView<HTMLHeadingElement>({ threshold: 0.6 })
 
   return (
-    <section id="kontakt" aria-labelledby="contact-title" className="relative overflow-hidden border-t border-line/60 pb-24 pt-36 md:pb-36 md:pt-56">
+    <section id="kontakt" aria-labelledby="contact-title" className="relative overflow-hidden border-t border-line/60 pb-20 pt-20 md:pb-36 md:pt-56">
       <div className="container-x">
         <p className="eyebrow mb-8">
           <span className="text-lime">05</span> — Kontakt
@@ -17,7 +17,7 @@ export function Contact() {
         <h2
           ref={headRef}
           id="contact-title"
-          className={`group/h text-[clamp(2.6rem,7.5vw,6.5rem)] font-bold leading-[0.9] tracking-[-0.055em] ${headIn ? 'is-in' : ''}`}
+          className={`group/h text-[clamp(2.6rem,7.5vw,6.5rem)] font-bold leading-[1] tracking-[-0.055em] md:leading-[0.9] ${headIn ? 'is-in' : ''}`}
         >
           <span className="block">
             <span className="split-word">
@@ -42,19 +42,19 @@ export function Contact() {
 
         <div className="mt-12 grid gap-10 md:mt-16 md:grid-cols-12 md:items-end">
           <Reveal className="md:col-span-6" delay={150}>
-            <p className="max-w-lg text-lg leading-relaxed text-mist md:text-xl">
+            <p className="max-w-lg text-base leading-[1.7] text-mist md:text-xl md:leading-relaxed">
               Opowiedz nam o swoim pomyśle. Razem stworzymy stronę, która zrobi różnicę.
             </p>
           </Reveal>
-          <Reveal className="flex flex-wrap gap-3 md:col-span-6 md:justify-end md:gap-4" delay={250}>
-            <MagneticLink href="#formularz">Napisz do nas</MagneticLink>
-            <MagneticLink href="#realizacje" variant="ghost">
+          <Reveal className="flex flex-col gap-3 sm:flex-row sm:flex-wrap md:col-span-6 md:justify-end md:gap-4" delay={250}>
+            <MagneticLink href="#formularz" className="w-full sm:w-auto">Napisz do nas</MagneticLink>
+            <MagneticLink href="#realizacje" variant="ghost" className="w-full sm:w-auto">
               Zobacz realizacje
             </MagneticLink>
           </Reveal>
         </div>
 
-        <div className="mt-24 grid gap-14 border-t border-line pt-14 md:mt-32 lg:grid-cols-12 lg:gap-10">
+        <div className="mt-16 grid gap-14 border-t border-line pt-12 md:mt-32 md:pt-14 lg:grid-cols-12 lg:gap-10">
           <Reveal className="lg:col-span-4">
             <dl className="space-y-8">
               <div>
@@ -114,7 +114,7 @@ export function Contact() {
 /** A socket set into the headline: a plug drops in from above when the heading comes into view. */
 function Socket({ on }: { on: boolean }) {
   return (
-    <span aria-hidden className="relative ml-[0.14em] inline-block h-[0.7em] w-[0.45em] align-baseline">
+    <span aria-hidden className="relative ml-[0.14em] hidden h-[0.7em] w-[0.45em] align-baseline md:inline-block">
       <svg aria-hidden viewBox="0 0 50 78" className="absolute inset-0 h-full w-full overflow-visible">
         {/* cable coming from above the section */}
         <g

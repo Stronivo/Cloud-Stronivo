@@ -14,26 +14,28 @@ export function Process() {
             <SplitText
               id="process-title"
               text="Od pierwszej rozmowy do gotowej strony."
-              className="text-[clamp(2.1rem,4.6vw,4rem)] font-semibold leading-[1] tracking-[-0.04em]"
+              className="text-[2rem] leading-[1.08] md:text-[clamp(2.1rem,4.6vw,4rem)] font-semibold md:leading-[1] tracking-[-0.04em]"
             />
           </div>
           <Reveal className="md:col-span-5" delay={100}>
-            <p className="text-lg leading-relaxed text-mist">
+            <p className="text-base leading-[1.7] text-mist md:text-lg md:leading-relaxed">
               Cztery proste etapy. Zawsze wiesz, na jakim jesteśmy etapie i co wydarzy się dalej.
             </p>
           </Reveal>
         </div>
 
-        <ol className="relative mt-12 grid gap-4 sm:grid-cols-2 md:mt-16 lg:grid-cols-4 lg:gap-5">
+        <ol className="relative mt-8 grid sm:mt-12 sm:grid-cols-2 sm:gap-4 md:mt-16 lg:grid-cols-4 lg:gap-5">
           {/* cable behind the step numbers (desktop) */}
           <span aria-hidden className="absolute left-8 right-8 top-[3.1rem] hidden h-[3px] rounded-full bg-lime/25 lg:block" />
           {STEPS.map((s, i) => (
-            <Reveal as="li" key={s.no} delay={i * 60} className="relative rounded-[22px] border border-line bg-ink p-7">
-              <span className="relative flex size-11 items-center justify-center rounded-full border-2 border-lime bg-ink font-display text-sm font-semibold tabular-nums text-lime">
+            <Reveal as="li" key={s.no} delay={i * 60} className="relative flex gap-5 border-t border-line py-7 last:border-b sm:block sm:rounded-[22px] sm:border sm:bg-ink sm:p-7">
+              <span className="relative flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-lime bg-ink font-display text-sm font-semibold tabular-nums text-lime">
                 {s.no}
               </span>
-              <h3 className="mt-6 text-2xl font-semibold tracking-[-0.03em]">{s.title}</h3>
-              <p className="mt-2 leading-relaxed text-mist">{s.body}</p>
+              <div>
+                <h3 className="mt-2 text-xl font-semibold tracking-[-0.03em] sm:mt-6 sm:text-2xl">{s.title}</h3>
+                <p className="mt-2 leading-relaxed text-mist">{s.body}</p>
+              </div>
             </Reveal>
           ))}
         </ol>
