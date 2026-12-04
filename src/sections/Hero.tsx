@@ -49,6 +49,20 @@ export function Hero() {
           </span>
         </h1>
 
+        <a
+          href={`mailto:${CONTACT.email}`}
+          className="intro-fade group/m mt-5 inline-flex min-h-11 items-center gap-2.5 rounded-full border border-line bg-ink-2/70 px-5 text-paper transition-colors hover:border-lime/50 hover:text-lime md:mt-6"
+          style={delay(140)}
+        >
+          <svg aria-hidden viewBox="0 0 24 24" className="size-5 text-lime">
+            <rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" strokeWidth="1.8" />
+            <path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+          </svg>
+          <span className="font-display text-lg font-medium tracking-tight">
+            {CONTACT.email}
+          </span>
+        </a>
+
         <p className="intro-fade mt-6 max-w-[36rem] text-base leading-[1.7] text-mist md:text-lg md:leading-relaxed" style={delay(200)}>
           Podłączamy Twoją firmę do internetu. Projektujemy nowoczesne, szybkie strony, które dobrze wyglądają na telefonie
           i pomagają zdobywać klientów.
@@ -61,19 +75,6 @@ export function Hero() {
           </MagneticLink>
         </div>
 
-        <a
-          href={`mailto:${CONTACT.email}`}
-          className="intro-fade group/m mt-7 inline-flex min-h-11 items-center gap-2.5 rounded-full px-3 text-paper transition-colors hover:text-lime md:mt-7"
-          style={delay(420)}
-        >
-          <svg aria-hidden viewBox="0 0 24 24" className="size-5 text-lime">
-            <rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" strokeWidth="1.8" />
-            <path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-          </svg>
-          <span className="font-display text-lg font-medium tracking-tight underline decoration-line underline-offset-[6px] transition-colors group-hover/m:decoration-lime">
-            {CONTACT.email}
-          </span>
-        </a>
       </div>
     </section>
   )
