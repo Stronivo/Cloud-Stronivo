@@ -90,7 +90,7 @@ export function Footer({ home = true }: { home?: boolean }) {
         <div className="space-y-1">
           <p suppressHydrationWarning>© {YEAR} Stronivo. Wszelkie prawa zastrzeżone.</p>
           <p className="text-xs">
-            Usługi świadczy {COMPANY.shortName}, NIP {COMPANY.nip}, {COMPANY.street}, {COMPANY.city}
+            Usługi świadczy {COMPANY.name} w ramach działalności nierejestrowanej.
           </p>
         </div>
         <a href="#start" className="transition-colors hover:text-paper">

@@ -8,8 +8,8 @@ export type Block =
 
 export type PolicySection = { no: string; title: string; blocks: Block[] }
 
-export const PRIVACY_UPDATED = '4 grudnia 2026 r.'
-export const PRIVACY_UPDATED_ISO = '2026-12-04'
+export const PRIVACY_UPDATED = '5 grudnia 2026 r.'
+export const PRIVACY_UPDATED_ISO = '2026-12-05'
 
 export const PRIVACY: PolicySection[] = [
   {
@@ -20,8 +20,8 @@ export const PRIVACY: PolicySection[] = [
         ol: [
           'Niniejsza Polityka Prywatności określa zasady zbierania, przetwarzania i ochrony danych osobowych użytkowników strony internetowej https://stronivo.com, działającej pod marką Stronivo.',
           'Stronivo jest marką specjalizującą się w projektowaniu, tworzeniu i wdrażaniu stron internetowych oraz świadczeniu powiązanych usług cyfrowych.',
-          'Usługi oferowane pod marką Stronivo są świadczone w ramach działalności gospodarczej prowadzonej przez EASY BUSY SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ, NIP: 8961591928, adres: ul. Hebanowa 43, 55-093 Kiełczów.',
-          'Administratorem danych osobowych jest wskazany powyżej przedsiębiorca, o ile faktycznie decyduje o celach i sposobach przetwarzania danych.',
+          'Usługi oferowane pod marką Stronivo są świadczone przez Olafa Kupskiego w ramach działalności nierejestrowanej, o której mowa w art. 5 ustawy z dnia 6 marca 2018 r. – Prawo przedsiębiorców.',
+          'Administratorem danych osobowych jest Olaf Kupski, prowadzący działalność pod marką Stronivo.',
           'Kontakt z administratorem możliwy jest pod adresem e-mail: kontakt@stronivo.com.',
           'Dane osobowe przetwarzane są zgodnie z obowiązującymi przepisami, w szczególności Rozporządzeniem Parlamentu Europejskiego i Rady (UE) 2016/679 (RODO).',
         ],

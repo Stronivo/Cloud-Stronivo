@@ -47,7 +47,7 @@ Formularz wymaga potwierdzenia zapoznania się z polityką prywatności (podstaw
 
 ## Do uzupełnienia przed publikacją
 
-- [x] Polityka prywatności (`/polityka-prywatnosci`) — treść w `src/data/privacy.ts`, dane firmy w `COMPANY` w `src/data/site.ts`.
+- [x] Polityka prywatności (`/polityka-prywatnosci`) — treść w `src/data/privacy.ts`, dane prowadzącego w `COMPANY` w `src/data/site.ts`.
 - [x] Informacje prawne (`/informacje-prawne`) i linki do profili społecznościowych.
 - [x] Formularz kontaktowy podłączony do Formspree. Po wdrożeniu wyślij jedną wiadomość testową.
 - [ ] **Projekty demonstracyjne** — gdy pojawią się realizacje dla klientów, dodaj je w `PROJECTS` (zrzuty do `public/work/`).

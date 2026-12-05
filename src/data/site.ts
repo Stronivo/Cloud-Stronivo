@@ -18,13 +18,14 @@ export const CONTACT = {
   siteUrl: 'https://www.stronivo.com',
 }
 
-/** The business that provides services under the Stronivo brand (data controller). */
+/**
+ * Who provides services under the Stronivo brand (and is the data controller):
+ * a natural person running an unregistered activity (art. 5 Prawo przedsiębiorców) — no NIP, no CEIDG entry.
+ */
 export const COMPANY = {
-  name: 'EASY BUSY SPÓŁKA Z OGRANICZONĄ ODPOWIEDZIALNOŚCIĄ',
-  shortName: 'EASY BUSY Sp. z o.o.',
-  nip: '8961591928',
-  street: 'ul. Hebanowa 43',
-  city: '55-093 Kiełczów',
+  name: 'Olaf Kupski',
+  form: 'działalność nierejestrowana',
+  formLong: 'działalność nierejestrowana (art. 5 ustawy – Prawo przedsiębiorców)',
 }
 
 export const SOCIALS = [

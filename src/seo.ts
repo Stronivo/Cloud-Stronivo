@@ -43,19 +43,8 @@ const organization = {
   ],
   knowsAbout: ['strony internetowe', 'strony WWW', 'tworzenie stron WWW', 'projektowanie stron internetowych dla firm', 'landing page', 'SEO'],
   sameAs: SOCIALS.map((s) => s.href),
-  // Stronivo is a brand; services are provided by this company (see /informacje-prawne).
-  parentOrganization: {
-    '@type': 'Organization',
-    legalName: COMPANY.name,
-    taxID: COMPANY.nip,
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: COMPANY.street.replace(/^ul\.\s*/, 'ul. '),
-      postalCode: COMPANY.city.split(' ')[0],
-      addressLocality: COMPANY.city.split(' ').slice(1).join(' '),
-      addressCountry: 'PL',
-    },
-  },
+  // Stronivo is a brand; services are provided by its founder as an unregistered activity (see /informacje-prawne).
+  founder: { '@type': 'Person', name: COMPANY.name },
   hasOfferCatalog: {
     '@type': 'OfferCatalog',
     name: 'Usługi Stronivo',
@@ -116,7 +105,7 @@ export const ROUTES: RouteMeta[] = [
     ogType: 'article',
     jsonLd: {
       '@context': 'https://schema.org',
-      ...page('/polityka-prywatnosci', 'Polityka prywatności | Stronivo', { dateModified: '2026-12-04' }),
+      ...page('/polityka-prywatnosci', 'Polityka prywatności | Stronivo', { dateModified: '2026-12-05' }),
     },
   },
   {

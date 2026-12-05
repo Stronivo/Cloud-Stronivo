@@ -144,9 +144,9 @@ function PolicyBlock({ block: b }: { block: Block }) {
 function CompanyCard() {
   const rows: [string, ReactNode][] = [
     ['Marka', 'Stronivo'],
-    ['Administrator', COMPANY.name],
-    ['NIP', COMPANY.nip],
-    ['Adres', `${COMPANY.street}, ${COMPANY.city}`],
+    ['Prowadzący i administrator danych', COMPANY.name],
+    ['Forma działalności', COMPANY.formLong],
+    ['Adres do korespondencji', 'udostępniany na prośbę przesłaną e-mailem'],
     [
       'Strona internetowa',
       <a key="w" href="/" className={link}>
@@ -163,7 +163,7 @@ function CompanyCard() {
   return (
     <dl className="mt-8 divide-y divide-line overflow-hidden rounded-2xl border border-line">
       {rows.map(([k, v]) => (
-        <div key={k} className="grid gap-1 px-5 py-4 sm:grid-cols-[11rem_1fr] sm:gap-6 md:px-6">
+        <div key={k} className="grid gap-1 px-5 py-4 sm:grid-cols-[14rem_1fr] sm:gap-6 md:px-6">
           <dt className="text-sm text-mist">{k}</dt>
           <dd className="break-words text-paper">{v}</dd>
         </div>
@@ -181,7 +181,7 @@ function LegalInfo({ title }: { title: string }) {
           <p className="text-lg leading-relaxed text-mist">
             Stronivo to marka specjalizująca się w projektowaniu, tworzeniu i wdrażaniu stron internetowych oraz świadczeniu
             powiązanych usług cyfrowych. Usługi oferowane pod marką Stronivo są świadczone w ramach działalności
-            gospodarczej prowadzonej przez:
+            nierejestrowanej prowadzonej przez:
           </p>
           <CompanyCard />
 
