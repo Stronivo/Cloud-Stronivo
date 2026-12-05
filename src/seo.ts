@@ -113,7 +113,7 @@ export const ROUTES: RouteMeta[] = [
     file: 'informacje-prawne.html',
     title: 'Informacje prawne | Stronivo',
     description:
-      'Informacje prawne Stronivo: dane przedsiębiorcy świadczącego usługi pod marką Stronivo, kontakt oraz linki do profili w mediach społecznościowych.',
+      'Informacje prawne Stronivo: kto świadczy usługi pod marką Stronivo (działalność nierejestrowana), kontakt oraz linki do profili w mediach społecznościowych.',
     canonical: `${SITE_URL}/informacje-prawne`,
     ogType: 'article',
     jsonLd: { '@context': 'https://schema.org', ...page('/informacje-prawne', 'Informacje prawne | Stronivo') },
