@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { useInView } from '../hooks/useInView'
 import { Reveal, SplitText } from '../components/Reveal'
 
 const TEXT =
@@ -80,26 +81,69 @@ export function About() {
             ))}
           </ul>
 
-          <Reveal className="mt-16 md:mt-16">
-            <h3 className="font-display text-[1.5rem] font-semibold leading-[1.15] md:text-[clamp(1.6rem,3vw,2.4rem)] md:leading-[1.1] tracking-[-0.03em]">
-              Strony internetowe i strony WWW — <span className="text-lime">Żory i Śląsk</span>
-            </h3>
-            <p className="mt-5 max-w-2xl text-lg leading-relaxed text-mist">
-              Świadczymy usługi na terenie Żor i całego Śląska — projektujemy strony internetowe i strony WWW dla firm z
-              Żor, Rybnika, Jastrzębia-Zdroju, Katowic i okolic. Pracujemy dla małych firm usługowych, restauracji, kawiarni i
-              wszystkich, którym zależy na tym, żeby klienci z okolicy łatwo znaleźli ich w internecie.
-            </p>
-            <p className="mt-4 max-w-2xl text-lg leading-relaxed text-mist">
-              Dbamy o to, czego szukają lokalni klienci: przejrzystą ofertę, aktualne dane kontaktowe i stronę, która
-              szybko działa na telefonie.{' '}
-              <a href="#kontakt" className="text-paper underline decoration-line underline-offset-4 transition-colors hover:text-lime hover:decoration-lime">
-                Porozmawiajmy o Twojej stronie
-              </a>
-              .
-            </p>
-          </Reveal>
         </div>
       </div>
+
+      {/* Local block: photo of Żory next to the local-services text */}
+      <div className="container-x mt-20 grid items-center gap-10 md:mt-28 lg:grid-cols-12 lg:gap-14">
+        <ZoryPhoto />
+        <Reveal className="lg:col-span-7" delay={120}>
+          <h3 className="font-display text-[1.5rem] font-semibold leading-[1.15] md:text-[clamp(1.6rem,3vw,2.4rem)] md:leading-[1.1] tracking-[-0.03em]">
+            Strony internetowe i strony WWW — <span className="text-lime">Żory i Śląsk</span>
+          </h3>
+          <p className="mt-5 max-w-2xl text-lg leading-relaxed text-mist">
+            Świadczymy usługi na terenie Żor i całego Śląska — projektujemy strony internetowe i strony WWW dla firm z
+            Żor, Rybnika, Jastrzębia-Zdroju, Katowic i okolic. Pracujemy dla małych firm usługowych, restauracji, kawiarni i
+            wszystkich, którym zależy na tym, żeby klienci z okolicy łatwo znaleźli ich w internecie.
+          </p>
+          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-mist">
+            Dbamy o to, czego szukają lokalni klienci: przejrzystą ofertę, aktualne dane kontaktowe i stronę, która
+            szybko działa na telefonie.{' '}
+            <a href="#kontakt" className="text-paper underline decoration-line underline-offset-4 transition-colors hover:text-lime hover:decoration-lime">
+              Porozmawiajmy o Twojej stronie
+            </a>
+            .
+          </p>
+        </Reveal>
+      </div>
     </section>
+  )
+}
+
+/** Photo of the Old Market Square in Żory (Wikimedia Commons, CC BY-SA 4.0 — attribution required, kept in the caption). */
+function ZoryPhoto() {
+  const [ref, inView] = useInView<HTMLDivElement>({ threshold: 0.25 })
+  return (
+    <figure className="lg:col-span-5">
+      {/* observe an unclipped wrapper: the clip-path on .img-reveal would hide it from IntersectionObserver */}
+      <div ref={ref}>
+      <div className={`img-reveal ${inView ? 'is-in' : ''}`}>
+        <div className="img-reveal-inner overflow-hidden rounded-[18px] border border-line bg-surface shadow-[0_40px_90px_-40px_rgb(36_17_15/0.35)]">
+          <picture>
+            <source type="image/webp" srcSet="/img/zory-stary-rynek-560.webp 560w, /img/zory-stary-rynek-828.webp 828w" sizes="(min-width: 1024px) 40vw, 92vw" />
+            <img
+              src="/img/zory-stary-rynek-828.jpg"
+              width={828}
+              height={619}
+              loading="lazy"
+              decoding="async"
+              alt="Wieczorna fontanna na Starym Rynku w Żorach, za nią kolorowe kamienice"
+              className="aspect-[828/619] h-full w-full object-cover"
+            />
+          </picture>
+        </div>
+      </div>
+      </div>
+      <figcaption className="mt-3 text-xs leading-relaxed text-mist">
+        Stary Rynek w Żorach. Fot.{' '}
+        <a href="https://commons.wikimedia.org/wiki/File:%C5%BBory,_Stary_Rynek,_2023.jpg" target="_blank" rel="noopener noreferrer" className="underline decoration-line underline-offset-2 hover:text-lime">
+          Subjectiveart / Wikimedia Commons
+        </a>
+        ,{' '}
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.pl" target="_blank" rel="noopener noreferrer" className="underline decoration-line underline-offset-2 hover:text-lime">
+          CC BY-SA 4.0
+        </a>
+      </figcaption>
+    </figure>
   )
 }
