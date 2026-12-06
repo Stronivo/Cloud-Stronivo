@@ -23,12 +23,15 @@ export type RouteMeta = {
 
 const OG_IMAGE = `${SITE_URL}/og-image.jpg`
 
+// ProfessionalService is a LocalBusiness (and Organization) type: a local service-area business.
+// Address is city-level only on purpose — clients are served remotely, no street address is published.
 const organization = {
-  '@type': 'Organization',
+  '@type': 'ProfessionalService',
   '@id': `${SITE_URL}/#organization`,
   name: 'Stronivo',
   url: `${SITE_URL}/`,
   email: CONTACT.email,
+  address: { '@type': 'PostalAddress', addressLocality: 'Żory', addressRegion: 'śląskie', addressCountry: 'PL' },
   logo: `${SITE_URL}/icon-512.png`,
   image: OG_IMAGE,
   slogan: 'Podłączamy Twoją firmę do internetu.',
