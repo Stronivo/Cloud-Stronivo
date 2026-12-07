@@ -502,8 +502,8 @@
   display: inline-block;
   overflow: hidden;
   vertical-align: top;
-  padding: 0.06em 0 0.12em;
-  margin: -0.06em 0 -0.12em;
+  padding: 0.08em 0.14em 0.14em;
+  margin: -0.08em -0.14em -0.14em;
 }
 .hero-letter > span {
   display: inline-block;
