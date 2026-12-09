@@ -35,11 +35,12 @@ Wymagania: procesor 64‑bitowy, 4 GB RAM (zalecane 8 GB), 25 GB miejsca na dysk
 Na komputerze z Ubuntu 24.04 (root, ok. 25 GB wolnego miejsca, internet):
 
 ```bash
-sudo apt install debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin mtools dosfstools nodejs npm
-npx playwright install chromium        # do wygenerowania grafik
-node assets/render.cjs /root/zenit/art  # logo i tapety
-sudo ./build.sh all                     # wynik: /root/zenit/zenit-os-1.0-amd64.iso
+sudo apt install debootstrap squashfs-tools xorriso grub-common grub-pc-bin grub-efi-amd64-bin mtools dosfstools
+sudo ./build.sh all                     # wynik: /root/zenit/zenit-os-1.0-amd64.iso (ok. 2 GB, 1–2 godz.)
 ```
+
+Gotowe grafiki (logo, tapety) są w `assets/art/`. Aby je wygenerować od nowa z `assets/logo.svg`:
+`npx playwright install chromium && node assets/render.cjs assets/art`.
 
 Etapy można uruchamiać osobno: `bootstrap`, `packages`, `customize`, `iso`.
 
