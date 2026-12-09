@@ -4,6 +4,9 @@ import calamares.slideshow 1.0;
 Presentation {
     id: presentation
 
+    // ciemne tło całego obszaru pokazu (bez białej ramki wokół slajdów)
+    Rectangle { anchors.fill: parent; color: "#0b0a24"; z: -1 }
+
     function nextSlide() { presentation.goToNextSlide(); }
 
     Timer {

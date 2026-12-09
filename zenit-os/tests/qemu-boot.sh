@@ -1,6 +1,6 @@
 #!/bin/bash
 # Uruchamia ISO Zenit OS w QEMU i co INTERVAL sekund zapisuje zrzut ekranu.
-# Użycie: tests/qemu-boot.sh <iso> <katalog_zrzutów> <tryb: uefi-sb|uefi|bios> [czas_s] [dysk.qcow2]
+# Użycie: tests/qemu-boot.sh <iso|none> <katalog_zrzutów> <tryb: uefi-sb|uefi|bios> [czas_s] [dysk.qcow2]
 set -u
 ISO="$1"; OUT="$2"; MODE="${3:-uefi-sb}"; DURATION="${4:-900}"; DISK="${5:-}"
 INTERVAL="${INTERVAL:-30}"
@@ -8,7 +8,8 @@ mkdir -p "$OUT"
 MON="$OUT/monitor.sock"
 rm -f "$MON"
 ARGS=(-m 6144 -smp 4 -accel tcg,thread=multi -vga virtio -display none
-      -monitor "unix:$MON,server,nowait" -serial "file:$OUT/serial.log"
+      -monitor "unix:$MON,server,nowait" -qmp "unix:$OUT/qmp.sock,server,nowait"
+      -serial "file:$OUT/serial.log"
       -netdev user,id=n0 -device virtio-net-pci,netdev=n0
       -device qemu-xhci,id=xhci -device usb-tablet,bus=xhci.0)
 case "$MODE" in
@@ -24,7 +25,7 @@ case "$MODE" in
            -drive if=pflash,format=raw,unit=1,file="$OUT/vars.fd") ;;
   bios) ARGS+=(-machine pc) ;;
 esac
-ARGS+=(-drive file="$ISO",media=cdrom,readonly=on,if=none,id=cd -device ide-cd,drive=cd,bootindex=1)
+[ "$ISO" != none ] && ARGS+=(-drive file="$ISO",media=cdrom,readonly=on,if=none,id=cd -device ide-cd,drive=cd,bootindex=1)
 [ -n "$DISK" ] && ARGS+=(-drive file="$DISK",if=virtio,format=qcow2)
 
 qemu-system-x86_64 "${ARGS[@]}" &
