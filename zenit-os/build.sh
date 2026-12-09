@@ -204,7 +204,9 @@ EOF
   cp /usr/share/grub/unicode.pf2 "$IMG/boot/grub/" 2>/dev/null || cp "$CH/usr/share/grub/unicode.pf2" "$IMG/boot/grub/"
 
   # UEFI + Secure Boot: podpisany shim i podpisany GRUB (wersja na płyty) z Ubuntu
-  SHIM=$(ls "$CH"/usr/lib/shim/shimx64.efi.signed.latest "$CH"/usr/lib/shim/shimx64.efi.signed 2>/dev/null | head -1)
+  # (shimx64.efi.signed to dowiązanie absolutne do /etc/alternatives, więc bierzemy plik .latest)
+  SHIM="$CH/usr/lib/shim/shimx64.efi.signed.latest"
+  [ -f "$SHIM" ] || SHIM="$CH$(chroot "$CH" readlink -f /usr/lib/shim/shimx64.efi.signed)"
   GCD="$CH/usr/lib/grub/x86_64-efi-signed/gcdx64.efi.signed"
   MM="$CH/usr/lib/shim/mmx64.efi"
   cp "$SHIM" "$IMG/EFI/boot/bootx64.efi"
