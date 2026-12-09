@@ -1,0 +1,8 @@
+{
+    "KPlugin": {
+        "Authors": [ { "Name": "Zenit OS" } ],
+        "Id": "Zenit",
+        "License": "CC-BY-SA-4.0",
+        "Name": "Zenit"
+    }
+}

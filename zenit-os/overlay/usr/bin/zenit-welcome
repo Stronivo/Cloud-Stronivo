@@ -1,0 +1,59 @@
+#!/bin/bash
+# Witaj w Zenit OS — pierwsze kroki i instalacja popularnych aplikacji (Flathub).
+TITLE="Witaj w Zenit OS"
+DONE="$HOME/.config/zenit-welcome-done"
+LIVE=0; grep -qw 'boot=casper' /proc/cmdline 2>/dev/null && LIVE=1
+
+# Przy automatycznym starcie pokazuj tylko raz (na zainstalowanym systemie).
+if [ "$1" = "--autostart" ] && [ "$LIVE" = 0 ] && [ -f "$DONE" ]; then exit 0; fi
+
+if [ "$LIVE" = 1 ]; then
+  if kdialog --title "$TITLE" --icon zenit-logo --yes-label "Zainstaluj na dysku" --no-label "Najpierw wypróbuję" \
+    --yesno "Witaj w Zenit OS!\n\nTo jest wersja „na żywo” — system działa z pendrive'a i nic nie zmienia na dysku.\n\nMożesz go spokojnie wypróbować, a gdy zechcesz, zainstalować na stałe ikoną „Zainstaluj Zenit OS” na pulpicie."; then
+    exec zenit-install
+  fi
+  exit 0
+fi
+
+mkdir -p "$HOME/.config"; touch "$DONE"
+
+CHOICE=$(kdialog --title "$TITLE" --icon zenit-logo --geometry 520x460 --separate-output --checklist \
+"Witaj w Zenit OS!\n\nSystem ma już przeglądarkę, pakiet biurowy, odtwarzacz i sklep z aplikacjami (Discover).\nZaznacz popularne programy, które chcesz doinstalować teraz (wymaga internetu):" \
+  org.mozilla.firefox "Firefox — przeglądarka" on \
+  com.google.Chrome "Google Chrome — przeglądarka" off \
+  com.spotify.Client "Spotify — muzyka" off \
+  com.discordapp.Discord "Discord — rozmowy" off \
+  com.valvesoftware.Steam "Steam — gry" off \
+  org.telegram.desktop "Telegram — komunikator" off \
+  us.zoom.Zoom "Zoom — wideokonferencje" off \
+  org.gimp.GIMP "GIMP — edycja zdjęć" off \
+  com.obsproject.Studio "OBS Studio — nagrywanie ekranu" off \
+  com.visualstudio.code "Visual Studio Code — programowanie" off) || exit 0
+[ -z "$CHOICE" ] && exit 0
+
+if ! curl -fsI --max-time 10 https://dl.flathub.org/repo/flathub.flatpakrepo >/dev/null 2>&1; then
+  kdialog --title "$TITLE" --error "Brak połączenia z internetem.\n\nPołącz się z siecią (ikona Wi‑Fi w prawym dolnym rogu) i uruchom „Witaj w Zenit OS” ponownie z menu Start."
+  exit 1
+fi
+
+APPS=$(echo "$CHOICE" | tr '\n' ' ')
+mkdir -p "$HOME/.cache/zenit"
+SCRIPT="$HOME/.cache/zenit/install-apps.sh"
+STATUS="$HOME/.cache/zenit/install-apps.status"
+rm -f "$STATUS"
+{
+  echo '#!/bin/bash'
+  echo "echo 'Zenit OS — instalacja aplikacji: $APPS'; echo"
+  echo "flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo && flatpak install -y --noninteractive flathub $APPS"
+  echo 'RC=$?'
+  echo "echo \$RC > '$STATUS'"
+  echo 'echo'
+  echo 'if [ $RC -eq 0 ]; then echo "Gotowe. Możesz zamknąć to okno."; else echo "Wystąpił błąd (kod $RC). Zamknij okno i spróbuj ponownie."; fi'
+} > "$SCRIPT"
+chmod 755 "$SCRIPT"
+konsole --separate --nofork --hold -p tabtitle="Instalacja aplikacji" -e pkexec "$SCRIPT"
+if [ "$(cat "$STATUS" 2>/dev/null)" = "0" ]; then
+  kdialog --title "$TITLE" --msgbox "Gotowe! Nowe aplikacje znajdziesz w menu Start.\nWięcej programów zainstalujesz w aplikacji Discover (sklep)."
+else
+  kdialog --title "$TITLE" --sorry "Nie udało się zainstalować wszystkich aplikacji.\nSprawdź połączenie z internetem i spróbuj ponownie z menu Start → „Witaj w Zenit OS”."
+fi

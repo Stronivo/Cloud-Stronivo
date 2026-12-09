@@ -1,0 +1,10 @@
+[KDE]
+LookAndFeelPackage=org.zenit.desktop
+SingleClick=false
+widgetStyle=Breeze
+
+[General]
+ColorScheme=BreezeDark
+
+[Icons]
+Theme=breeze-dark

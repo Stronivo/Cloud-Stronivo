@@ -1,0 +1,82 @@
+# system bazowy i rozruch
+systemd-sysv
+sudo
+tzdata
+keyboard-configuration
+console-setup
+linux-generic
+linux-firmware
+intel-microcode
+amd64-microcode
+casper
+grub-pc-bin
+grub-efi-amd64-bin
+grub-efi-amd64-signed
+shim-signed
+grub2-common
+efibootmgr
+os-prober
+plymouth
+plymouth-theme-spinner
+# sieć, dźwięk, bluetooth, zasilanie
+network-manager
+wpasupplicant
+pipewire-pulse
+wireplumber
+bluez
+# pulpit KDE Plasma
+xserver-xorg
+libgl1-mesa-dri
+mesa-vulkan-drivers
+kde-plasma-desktop
+sddm
+sddm-theme-breeze
+plasma-nm
+plasma-pa
+bluedevil
+powerdevil
+kscreen
+plasma-discover
+plasma-discover-backend-flatpak
+flatpak
+kde-config-gtk-style
+breeze-gtk-theme
+# aplikacje
+dolphin
+konsole
+kate
+okular
+gwenview
+ark
+kde-spectacle
+kcalc
+kdialog
+partitionmanager
+falkon
+vlc
+libreoffice-writer
+libreoffice-calc
+libreoffice-impress
+libreoffice-kf5
+libreoffice-l10n-pl
+hunspell-pl
+cups
+print-manager
+# język polski i czcionki
+language-pack-pl
+language-pack-kde-pl
+fonts-noto-core
+fonts-noto-ui-core
+fonts-noto-color-emoji
+# instalator
+calamares
+# narzędzia
+curl
+wget
+nano
+htop
+unzip
+zip
+p7zip-full
+xdg-user-dirs
+systemd-zram-generator

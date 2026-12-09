@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Witaj w Zenit OS
+Exec=zenit-welcome --autostart
+Icon=zenit-logo
+Terminal=false
+X-KDE-autostart-after=panel
+OnlyShowIn=KDE;

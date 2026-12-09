@@ -1,0 +1,11 @@
+#!/bin/bash
+# Uruchamia instalator Zenit OS (Calamares) z uprawnieniami administratora.
+if ! grep -qw 'boot=casper' /proc/cmdline 2>/dev/null; then
+  kdialog --title "Zenit OS" --sorry "Zenit OS jest już zainstalowany na tym komputerze." 2>/dev/null
+  exit 0
+fi
+if sudo -n true 2>/dev/null; then
+  exec sudo -E calamares "$@"
+else
+  exec pkexec env DISPLAY="$DISPLAY" XAUTHORITY="$XAUTHORITY" WAYLAND_DISPLAY="$WAYLAND_DISPLAY" XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR" calamares "$@"
+fi

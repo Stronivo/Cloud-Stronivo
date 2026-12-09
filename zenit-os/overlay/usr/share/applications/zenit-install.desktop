@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Zainstaluj Zenit OS
+Comment=Zainstaluj system na dysku komputera
+Exec=zenit-install
+Icon=zenit-logo
+Terminal=false
+Categories=System;
+NoDisplay=false

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Witaj w Zenit OS
+Comment=Pierwsze kroki i instalacja popularnych aplikacji
+Exec=zenit-welcome
+Icon=zenit-logo
+Terminal=false
+Categories=System;Settings;
