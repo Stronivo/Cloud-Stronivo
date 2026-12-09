@@ -9,7 +9,8 @@ MON="$OUT/monitor.sock"
 rm -f "$MON"
 ARGS=(-m 6144 -smp 4 -accel tcg,thread=multi -vga virtio -display none
       -monitor "unix:$MON,server,nowait" -serial "file:$OUT/serial.log"
-      -netdev user,id=n0 -device virtio-net-pci,netdev=n0)
+      -netdev user,id=n0 -device virtio-net-pci,netdev=n0
+      -device qemu-xhci,id=xhci -device usb-tablet,bus=xhci.0)
 case "$MODE" in
   uefi-sb)
     cp /usr/share/OVMF/OVMF_VARS_4M.ms.fd "$OUT/vars.fd"
