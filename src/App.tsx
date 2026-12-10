@@ -9,7 +9,6 @@ import { About } from './sections/About'
 import { Marquee } from './sections/Marquee'
 import { Contact } from './sections/Contact'
 import { Stats } from './sections/Stats'
-import { BigType } from './sections/BigType'
 import { Faq } from './sections/Faq'
 import { Footer } from './sections/Footer'
 import { isLegalPath } from './pages/legalPaths'
@@ -24,9 +23,10 @@ export default function App({ path }: { path: string }) {
 
   const introDone = useCallback(() => document.documentElement.classList.add('intro-done'), [])
 
+  // Homepage: the inline script in the prerendered HTML usually got here first; this covers dev.
   useEffect(() => {
-    if (legal || notFound) introDone()
-  }, [legal, notFound, introDone])
+    requestAnimationFrame(introDone)
+  }, [introDone])
 
   return (
     <div className="grain">
@@ -76,9 +76,6 @@ export default function App({ path }: { path: string }) {
             </Lazy>
             <Lazy>
               <Faq />
-            </Lazy>
-            <Lazy>
-              <BigType />
             </Lazy>
             <Lazy>
               <Contact />

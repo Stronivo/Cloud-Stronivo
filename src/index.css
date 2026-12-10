@@ -127,8 +127,7 @@
 /* ---------- Reveal system ---------- */
 .reveal {
   opacity: 0;
-  transform: translate3d(0, 48px, 0) scale(0.97);
-  filter: blur(6px);
+  transform: translate3d(0, 32px, 0);
   transition:
     opacity 0.9s var(--ease-out-expo),
     filter 0.9s var(--ease-out-expo),
@@ -343,62 +342,6 @@
   transition: opacity 0.3s 0.1s;
 }
 
-/* Port "click" flash when the hero plug seats */
-@keyframes connect-flash {
-  0% {
-    opacity: 0.9;
-    transform: scale(0.2);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.6);
-  }
-}
-.is-connected .connect-flash {
-  animation: connect-flash 0.9s var(--ease-out-expo) forwards;
-}
-
-/* Data stream along the digital trace. Desktop: dash offset along the (stepped) path.
-   Phones: the trace is a straight line, so the same effects run as GPU-composited transforms.
-   Media queries (not a JS flag) so the right animation applies from the very first frame. */
-@keyframes stream {
-  to {
-    stroke-dashoffset: -48;
-  }
-}
-@keyframes stream-x {
-  from {
-    transform: translateX(-12px);
-  }
-  to {
-    transform: none;
-  }
-}
-.stream {
-  stroke-dasharray: 2 10;
-}
-@media (min-width: 768px) {
-  .stream {
-    animation: stream 1.2s linear infinite;
-  }
-}
-@media (max-width: 767.98px) {
-  /* one dash period (2 + 10) at the same speed as the desktop animation (48px / 1.2s) */
-  .stream {
-    animation: stream-x 0.3s linear infinite;
-  }
-  .hero-trace {
-    stroke-dashoffset: 0 !important;
-    transform: scaleX(0);
-    transform-box: fill-box;
-    transform-origin: left center;
-    transition: transform 1.4s var(--ease-out-expo) 0.3s;
-  }
-  .is-connected .hero-trace {
-    transform: none;
-  }
-}
-
 @keyframes scrollcue {
   0% {
     transform: translateY(-100%);
@@ -410,28 +353,6 @@
 
 
 /* ---------- Extra motion ---------- */
-/* Hero search bubbles: pop in after the intro, then float gently */
-@keyframes float-y {
-  50% {
-    transform: translate3d(0, -10px, 0);
-  }
-}
-.search-pill {
-  opacity: 0;
-  transform: translate3d(0, 16px, 0) scale(0.92);
-  transition:
-    opacity 0.8s var(--ease-out-expo),
-    transform 0.9s var(--ease-out-expo);
-  transition-delay: calc(var(--d, 0) * 1ms);
-}
-.intro-done .search-pill {
-  opacity: 1;
-  transform: none;
-}
-.search-pill > span {
-  animation: float-y var(--dur, 6s) ease-in-out infinite;
-  animation-delay: calc(var(--d, 0) * -3ms);
-}
 @keyframes ping-dot {
   0% {
     transform: scale(1);
@@ -482,12 +403,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .search-pill,
   .pop {
     opacity: 1;
     transform: none;
   }
-  .search-pill > span,
   .ping::after {
     animation: none;
   }
@@ -515,17 +434,21 @@
   transform: none;
 }
 
-/* Giant scroll-linked text rows */
-.outline-text {
-  -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 1.5px currentColor;
+/* Hero picture settles in on load (transform only, so it still paints right away) */
+.hero-img img {
+  transform: scale(1.06);
+  transition: transform 1.8s var(--ease-out-expo);
+}
+.intro-done .hero-img img {
+  transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .reveal {
     filter: none;
   }
-  .hero-letter > span {
+  .hero-letter > span,
+  .hero-img img {
     transform: none;
   }
 }

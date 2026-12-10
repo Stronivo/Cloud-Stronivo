@@ -8,7 +8,7 @@ const root = resolve(import.meta.dirname, '..')
 const dist = join(root, 'dist')
 const ssrDir = join(root, '.ssr')
 
-const { render, ROUTES, headTags, startHeroIntro } = await import(pathToFileURL(join(ssrDir, 'entry-server.js')).href)
+const { render, ROUTES, headTags } = await import(pathToFileURL(join(ssrDir, 'entry-server.js')).href)
 const template = readFileSync(join(dist, 'index.html'), 'utf8')
 
 // Preload the display font used by the hero headline (latin + latin-ext for Polish letters).
@@ -18,14 +18,12 @@ const preload = fonts
   .map((f) => `<link rel="preload" href="/assets/${f}" as="font" type="font/woff2" crossorigin />`)
   .join('\n    ')
 
-// The hero intro engine is self-contained (see src/intro/heroIntro.ts) and is inlined at the
-// end of the homepage so it starts right after parsing, without waiting for the JS bundle.
-// The 4 s timer is a last-resort reveal in case anything throws.
-// It starts right after the first frame is painted (rAF → setTimeout), so its first layout
-// read finds a clean layout instead of forcing one before first paint.
+// Homepage entrance: the hero fades in on the first painted frame (no wait for the JS bundle).
 const introScript =
-  `<script>setTimeout(function(){document.documentElement.classList.add('intro-done')},4000);` +
-  `requestAnimationFrame(function(){setTimeout(${startHeroIntro.toString()})})</script>`
+  `<script>requestAnimationFrame(function(){requestAnimationFrame(function(){document.documentElement.classList.add('intro-done')})})</script>`
+
+const heroPreload =
+  '<link rel="preload" as="image" href="/img/hero-1100.webp" imagesrcset="/img/hero-720.webp 720w, /img/hero-1100.webp 1100w, /img/hero-1672.webp 1672w" imagesizes="100vw" fetchpriority="high" />'
 
 // Inline the single stylesheet (~11 kB brotli): removes the render-blocking request.
 // Measured on mobile Lighthouse: FCP 1.52 → 1.36 s, LCP 2.30 → 2.06 s, SI 1.74 → 1.63 s.
@@ -36,7 +34,7 @@ for (const route of ROUTES) {
   const appHtml = await render(route.path)
   const html = template
     .replace(/<!--seo:start-->[\s\S]*?<!--seo:end-->/, headTags(route))
-    .replace('<!--preload-->', preload)
+    .replace('<!--preload-->', route.path === '/' ? `${preload}\n    ${heroPreload}` : preload)
     .replace('<!--app-->', appHtml)
     .replace(cssLink[0], () => `<style>${css}</style>`)
     .replace('</body>', () => (route.path === '/' ? `${introScript}\n  </body>` : '</body>'))

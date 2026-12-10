@@ -149,7 +149,7 @@ export function headTags(r: RouteMeta): string {
     `<meta property="og:image" content="${OG_IMAGE}" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
-    `<meta property="og:image:alt" content="Kod HTML na ekranie monitora – tworzenie stron internetowych Stronivo." />`,
+    `<meta property="og:image:alt" content="Laptop z projektami stron internetowych – Stronivo, strony WWW dla firm z Żor i Śląska." />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     r.jsonLd ? `<script type="application/ld+json">${JSON.stringify(r.jsonLd).replace(/</g, '\\u003c')}</script>` : '',
   ]

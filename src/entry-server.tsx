@@ -3,7 +3,6 @@ import { prerender } from 'react-dom/static'
 import App from './App'
 
 export { ROUTES, headTags } from './seo'
-export { startHeroIntro } from './intro/heroIntro'
 
 const tree = (path: string) => (
   <StrictMode>
