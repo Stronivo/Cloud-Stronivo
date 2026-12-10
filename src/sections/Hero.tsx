@@ -1,76 +1,29 @@
-import { useEffect, useRef, type CSSProperties } from 'react'
+import { type CSSProperties } from 'react'
+import { HeroScene } from '../components/HeroScene'
 import { MagneticLink } from '../components/Magnetic'
 import { CONTACT } from '../data/site'
 
 const delay = (ms: number) => ({ '--d': ms }) as CSSProperties
 
-const IMG_SRCSET = '/img/hero-720.webp 720w, /img/hero-1100.webp 1100w, /img/hero-1672.webp 1672w'
-
 /**
- * Light, simple hero: the laptop illustration fills the right side, the brand and the
- * motto sit on the empty cream space on the left. On phones the text comes first,
- * then the picture.
+ * Hero: brand and motto on the left, the animated "plug in → websites fly out" scene on the right
+ * (on phones the scene comes first, under the navbar).
  */
 export function Hero() {
-  // Scroll: the picture zooms in slowly (the only scroll effect in the hero).
-  const img = useRef<HTMLImageElement>(null)
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    let raf = 0
-    const update = () => {
-      raf = 0
-      const y = window.scrollY
-      const vh = window.innerHeight
-      if (y > vh * 1.3) return
-      const p = Math.min(1, y / vh)
-      const i = img.current
-      if (i && window.innerWidth >= 1024) {
-        i.style.translate = `0 ${(y * 0.12).toFixed(1)}px`
-        i.style.scale = String(1 + p * 0.08)
-      } else if (i) {
-        i.style.scale = String(1 + p * 0.12)
-      }
-    }
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update)
-    }
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => {
-      window.removeEventListener('scroll', onScroll)
-      cancelAnimationFrame(raf)
-    }
-  }, [])
-
   return (
     <section
       id="start"
       aria-labelledby="hero-title"
-      className="relative isolate flex flex-col overflow-hidden lg:min-h-[100svh] lg:justify-center"
+      className="relative isolate flex flex-col overflow-hidden bg-[radial-gradient(70%_60%_at_75%_45%,#fffaf2_0%,transparent_70%)] lg:min-h-[100svh] lg:justify-center"
     >
-      {/* picture: background on desktop, its own block under the text on phones */}
-      <div className="hero-img relative order-1 -z-10 mt-[4.5rem] md:mt-20 lg:order-none lg:mt-0 overflow-hidden lg:absolute lg:inset-0">
-        <img
-          ref={img}
-          src="/img/hero-1100.webp"
-          srcSet={IMG_SRCSET}
-          sizes="100vw"
-          width={1672}
-          height={941}
-          alt="Laptop z unoszącymi się projektami stron internetowych"
-          fetchPriority="high"
-          decoding="async"
-          className="h-auto w-full will-change-transform lg:h-full lg:object-cover lg:object-[85%_50%]"
-        />
-        {/* cream fade so the text on the left stays easy to read */}
-        <div
-          aria-hidden
-          className="absolute inset-0 hidden bg-[linear-gradient(90deg,var(--color-ink)_0%,rgb(251_246_236/0.92)_30%,rgb(251_246_236/0.4)_48%,transparent_62%)] lg:block"
-        />
-        <div aria-hidden className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-ink to-transparent lg:h-24" />
+      <div className="pointer-events-none order-1 mt-[4.5rem] w-full overflow-hidden md:mt-20 lg:absolute lg:right-[1%] lg:top-1/2 lg:order-none lg:mt-0 lg:w-[56%] lg:-translate-y-[44%] lg:overflow-visible xl:right-[3%] xl:w-[53%]">
+        <div className="mx-auto w-[112%] -translate-x-[6%] lg:w-full lg:translate-x-0">
+          <HeroScene />
+        </div>
       </div>
 
       <div className="container-x relative order-2 w-full pb-10 pt-1 md:pt-4 lg:order-none lg:pb-24 lg:pt-28">
-        <div className="max-w-[34rem] xl:max-w-[38rem]">
+        <div className="relative z-10 max-w-[34rem] lg:max-w-[30rem] xl:max-w-[34rem]">
           <p className="eyebrow intro-fade flex items-center gap-3" style={delay(0)}>
             <span className="relative inline-flex size-2">
               <span className="absolute inset-0 rounded-full bg-lime blink" />
@@ -79,7 +32,7 @@ export function Hero() {
           </p>
 
           <h1 id="hero-title" className="intro-fade mt-3 font-display text-paper md:mt-6" style={delay(80)}>
-            <span className="block text-[clamp(3.2rem,15vw,5.4rem)] font-bold leading-[0.9] tracking-[-0.055em] lg:text-[clamp(5.5rem,8.4vw,8.5rem)]">
+            <span className="block text-[clamp(3.2rem,15vw,5.4rem)] font-bold leading-[0.9] tracking-[-0.055em] lg:text-[clamp(5rem,7.4vw,7.6rem)]">
               Stronivo<span className="text-lime">.</span>
             </span>{' '}
             <span

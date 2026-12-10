@@ -22,9 +22,6 @@ const preload = fonts
 const introScript =
   `<script>requestAnimationFrame(function(){requestAnimationFrame(function(){document.documentElement.classList.add('intro-done')})})</script>`
 
-const heroPreload =
-  '<link rel="preload" as="image" href="/img/hero-1100.webp" imagesrcset="/img/hero-720.webp 720w, /img/hero-1100.webp 1100w, /img/hero-1672.webp 1672w" imagesizes="100vw" fetchpriority="high" />'
-
 // Inline the single stylesheet (~11 kB brotli): removes the render-blocking request.
 // Measured on mobile Lighthouse: FCP 1.52 → 1.36 s, LCP 2.30 → 2.06 s, SI 1.74 → 1.63 s.
 const cssLink = template.match(/<link rel="stylesheet"[^>]*href="(\/assets\/[^"]+\.css)"[^>]*>/)
@@ -34,7 +31,7 @@ for (const route of ROUTES) {
   const appHtml = await render(route.path)
   const html = template
     .replace(/<!--seo:start-->[\s\S]*?<!--seo:end-->/, headTags(route))
-    .replace('<!--preload-->', route.path === '/' ? `${preload}\n    ${heroPreload}` : preload)
+    .replace('<!--preload-->', preload)
     .replace('<!--app-->', appHtml)
     .replace(cssLink[0], () => `<style>${css}</style>`)
     .replace('</body>', () => `${introScript}\n  </body>`)
