@@ -3,13 +3,11 @@ import { NAV } from '../data/site'
 import { Logo } from './Logo'
 import { MagneticLink } from './Magnetic'
 
-export function Navbar({ home = true }: { home?: boolean }) {
+export function Navbar({ path }: { path: string }) {
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
-  const [active, setActive] = useState<string>('start')
   const toggleRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
-  const prefix = home ? '' : '/'
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24)
@@ -17,20 +15,6 @@ export function Navbar({ home = true }: { home?: boolean }) {
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
-
-  // highlight the section currently in view
-  useEffect(() => {
-    if (!home) return
-    const sections = NAV.map((n) => document.getElementById(n.id)).filter(Boolean) as HTMLElement[]
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) if (e.isIntersecting) setActive(e.target.id)
-      },
-      { rootMargin: '-45% 0px -50% 0px' },
-    )
-    sections.forEach((s) => io.observe(s))
-    return () => io.disconnect()
-  }, [home])
 
   // mobile menu: lock scroll, close on Escape, keep focus inside
   useEffect(() => {
@@ -82,7 +66,7 @@ export function Navbar({ home = true }: { home?: boolean }) {
         aria-label="Główna nawigacja"
         className={`container-x flex items-center justify-between transition-[height] duration-500 ${scrolled ? 'h-16 md:h-[4.5rem]' : 'h-20 md:h-24'}`}
       >
-        <a href={`${prefix}#start`} className="relative z-10 text-2xl md:text-[1.7rem]" aria-label="Stronivo — strona główna">
+        <a href="/" className="relative z-10 text-2xl md:text-[1.7rem]" aria-label="Stronivo — strona główna">
           <Logo />
         </a>
 
@@ -90,8 +74,8 @@ export function Navbar({ home = true }: { home?: boolean }) {
           {NAV.map((n) => (
             <li key={n.id}>
               <a
-                href={`${prefix}${n.href}`}
-                aria-current={home && active === n.id ? 'true' : undefined}
+                href={n.href}
+                aria-current={path === n.href ? 'page' : undefined}
                 className="group relative rounded-full px-4 py-2 text-[0.92rem] text-mist transition-colors hover:text-paper aria-[current]:text-paper"
               >
                 {n.label}
@@ -105,7 +89,7 @@ export function Navbar({ home = true }: { home?: boolean }) {
         </ul>
 
         <div className="flex items-center gap-3">
-          <MagneticLink href={`${prefix}#kontakt`} className="!hidden !min-h-11 !px-6 !text-sm sm:!inline-flex">
+          <MagneticLink href="/kontakt" className="!hidden !min-h-11 !px-6 !text-sm sm:!inline-flex">
             Rozpocznij projekt
           </MagneticLink>
           <button
@@ -150,7 +134,7 @@ export function Navbar({ home = true }: { home?: boolean }) {
           {NAV.map((n, i) => (
             <li key={n.id} className="overflow-hidden">
               <a
-                href={`${prefix}${n.href}`}
+                href={n.href}
                 onClick={() => setOpen(false)}
                 className={`flex items-baseline gap-4 py-2 font-display text-[clamp(2.4rem,11vw,3.5rem)] font-semibold leading-none tracking-[-0.04em] transition-[transform,color] duration-700 ease-out-expo hover:text-lime ${
                   open ? 'translate-y-0' : 'translate-y-full'
@@ -164,7 +148,7 @@ export function Navbar({ home = true }: { home?: boolean }) {
           ))}
         </ul>
         <div className="relative flex flex-col gap-4 border-t border-line pt-6">
-          <a href={`${prefix}#kontakt`} onClick={() => setOpen(false)} className="inline-flex min-h-14 items-center justify-center rounded-full bg-lime font-display font-medium text-ink">
+          <a href="/kontakt" onClick={() => setOpen(false)} className="inline-flex min-h-14 items-center justify-center rounded-full bg-lime font-display font-medium text-ink">
             Rozpocznij projekt
           </a>
           <a href="mailto:kontakt@stronivo.com" className="text-center text-mist">

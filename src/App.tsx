@@ -12,17 +12,22 @@ import { Faq } from './sections/Faq'
 import { Footer } from './sections/Footer'
 import { isLegalPath } from './pages/legalPaths'
 import { LegalPage } from './lazy'
+import { SITE_PAGES, isSitePath, type SitePath } from './pages/sitePages'
+import { PageIntro } from './components/PageIntro'
+import { PageHeadingContext } from './components/headingLevel'
+import { CtaBand } from './components/CtaBand'
 
 /** Suspense boundary: code-split parts (legal pages, cursor) and per-section hydration units. */
 const Lazy = ({ children }: { children: ReactNode }) => <Suspense fallback={null}>{children}</Suspense>
 
 export default function App({ path }: { path: string }) {
   const legal = isLegalPath(path) ? path : null
-  const notFound = !legal && path !== '/'
+  const sub = isSitePath(path) ? path : null
+  const notFound = !legal && !sub && path !== '/'
 
   const introDone = useCallback(() => document.documentElement.classList.add('intro-done'), [])
 
-  // Homepage: the inline script in the prerendered HTML usually got here first; this covers dev.
+  // The inline script in the prerendered HTML usually got here first; this covers dev.
   useEffect(() => {
     requestAnimationFrame(introDone)
   }, [introDone])
@@ -35,7 +40,7 @@ export default function App({ path }: { path: string }) {
       >
         Przejdź do treści
       </a>
-      <Navbar home={!legal && !notFound} />
+      <Navbar path={path} />
       <main id="main" tabIndex={-1} className="outline-none">
         {legal ? (
           <Lazy>
@@ -51,6 +56,8 @@ export default function App({ path }: { path: string }) {
               Wróć na stronę główną
             </a>
           </section>
+        ) : sub ? (
+          <SubPage path={sub} />
         ) : (
           <>
             <Hero />
@@ -58,30 +65,52 @@ export default function App({ path }: { path: string }) {
             {/* Suspense boundaries (no lazy loading): React hydrates the hero and navigation first,
                 then each section in its own short task instead of one long one. */}
             <Lazy>
-              <Services />
+              <Services teaser />
             </Lazy>
             <Lazy>
-              <Pricing />
+              <Pricing limit={4} />
             </Lazy>
             <Lazy>
-              <Work />
-            </Lazy>
-            <Lazy>
-              <Process />
-            </Lazy>
-            <Lazy>
-              <About />
-            </Lazy>
-            <Lazy>
-              <Faq />
-            </Lazy>
-            <Lazy>
-              <Contact />
+              <CtaBand />
             </Lazy>
           </>
         )}
       </main>
-      <Footer home={!legal && !notFound} />
+      <Footer />
     </div>
+  )
+}
+
+/** One subpage: intro with H1, its sections, and a call to action. */
+function SubPage({ path }: { path: SitePath }) {
+  const meta = SITE_PAGES[path]
+  const first = (node: ReactNode) => (
+    <div className="subpage-first">
+      <PageHeadingContext.Provider value="h1">{node}</PageHeadingContext.Provider>
+    </div>
+  )
+  const body: Record<SitePath, ReactNode> = {
+    '/uslugi': (
+      <>
+        {first(<Services />)}
+        <Process />
+      </>
+    ),
+    '/cennik': first(<Pricing />),
+    '/realizacje': first(<Work />),
+    '/o-nas': first(<About />),
+    '/faq': first(<Faq />),
+    '/kontakt': first(<Contact />),
+  }
+  return (
+    <>
+      <PageIntro crumb={meta.crumb} />
+      <Lazy>{body[path]}</Lazy>
+      {path !== '/kontakt' && (
+        <Lazy>
+          <CtaBand />
+        </Lazy>
+      )}
+    </>
   )
 }

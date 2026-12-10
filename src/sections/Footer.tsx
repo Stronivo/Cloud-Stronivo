@@ -3,8 +3,7 @@ import { Logo } from '../components/Logo'
 
 const YEAR = new Date().getFullYear()
 
-export function Footer({ home = true }: { home?: boolean }) {
-  const prefix = home ? '' : '/'
+export function Footer() {
 
   return (
     <footer className="relative overflow-hidden border-t border-line/60 pt-20 md:pt-28">
@@ -16,7 +15,7 @@ export function Footer({ home = true }: { home?: boolean }) {
             </p>
             <p className="mt-3 max-w-sm text-sm text-mist">Świadczymy usługi na terenie Żor i Śląska.</p>
             <a
-              href={`${prefix}#kontakt`}
+              href="/kontakt"
               className="mt-8 inline-flex min-h-12 items-center gap-3 rounded-full bg-lime px-6 font-display font-medium text-ink transition-colors hover:bg-paper"
             >
               Rozpocznij projekt
@@ -28,7 +27,7 @@ export function Footer({ home = true }: { home?: boolean }) {
             <ul className="mt-5 space-y-2.5">
               {NAV.map((n) => (
                 <li key={n.id}>
-                  <a href={`${prefix}${n.href}`} className="text-mist transition-colors hover:text-paper">
+                  <a href={n.href} className="text-mist transition-colors hover:text-paper">
                     {n.label}
                   </a>
                 </li>
@@ -93,7 +92,7 @@ export function Footer({ home = true }: { home?: boolean }) {
             Usługi świadczy {COMPANY.name} w ramach działalności nierejestrowanej.
           </p>
         </div>
-        <a href="#start" className="transition-colors hover:text-paper">
+        <a href="#main" className="transition-colors hover:text-paper">
           Wróć na górę ↑
         </a>
       </div>

@@ -18,7 +18,7 @@ export function About() {
       <div className="container-x grid gap-14 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <Reveal as="p" className="eyebrow mb-6">
-            <span className="text-lime">05</span> — O Stronivo
+            O Stronivo
           </Reveal>
           <SplitText
             id="about-title"
@@ -67,7 +67,7 @@ export function About() {
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-mist">
             Dbamy o to, czego szukają lokalni klienci: przejrzystą ofertę, aktualne dane kontaktowe i stronę, która
             szybko działa na telefonie.{' '}
-            <a href="#kontakt" className="text-paper underline decoration-line underline-offset-4 transition-colors hover:text-lime hover:decoration-lime">
+            <a href="/kontakt" className="text-paper underline decoration-line underline-offset-4 transition-colors hover:text-lime hover:decoration-lime">
               Porozmawiajmy o Twojej stronie
             </a>
             .

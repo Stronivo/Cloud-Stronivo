@@ -4,13 +4,13 @@
  */
 
 export const NAV = [
-  { id: 'start', label: 'Strona główna', href: '#start' },
-  { id: 'uslugi', label: 'Usługi', href: '#uslugi' },
-  { id: 'cennik', label: 'Cennik', href: '#cennik' },
-  { id: 'realizacje', label: 'Realizacje', href: '#realizacje' },
-  { id: 'o-nas', label: 'O nas', href: '#o-nas' },
-  { id: 'faq', label: 'FAQ', href: '#faq' },
-  { id: 'kontakt', label: 'Kontakt', href: '#kontakt' },
+  { id: 'start', label: 'Strona główna', href: '/' },
+  { id: 'uslugi', label: 'Usługi', href: '/uslugi' },
+  { id: 'cennik', label: 'Cennik', href: '/cennik' },
+  { id: 'realizacje', label: 'Realizacje', href: '/realizacje' },
+  { id: 'o-nas', label: 'O nas', href: '/o-nas' },
+  { id: 'faq', label: 'FAQ', href: '/faq' },
+  { id: 'kontakt', label: 'Kontakt', href: '/kontakt' },
 ] as const
 
 export const CONTACT = {

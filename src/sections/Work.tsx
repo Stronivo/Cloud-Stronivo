@@ -17,7 +17,7 @@ export function Work() {
         <div className="grid gap-10 md:grid-cols-12 md:items-end">
           <div className="md:col-span-8">
             <Reveal as="p" className="eyebrow mb-6">
-              <span className="text-lime">03</span> — Realizacje
+              Realizacje
             </Reveal>
             <SplitText
               id="work-title"
@@ -180,7 +180,7 @@ function NextProject() {
     <Reveal className="mt-28 md:mt-44">
       <div ref={ref}>
       <a
-        href="#kontakt"
+        href="/kontakt"
         data-cursor="link"
         className="group/btn group/n relative flex flex-col gap-10 overflow-hidden rounded-[28px] border border-line p-8 transition-colors duration-500 hover:border-lime/60 md:flex-row md:items-center md:justify-between md:p-14"
       >

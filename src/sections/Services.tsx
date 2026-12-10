@@ -1,5 +1,6 @@
 import { SERVICES } from '../data/site'
 import { Reveal, SplitText } from '../components/Reveal'
+import { MagneticLink } from '../components/Magnetic'
 
 const ICONS = [
   // website
@@ -13,14 +14,14 @@ const ICONS = [
 ]
 
 /** Simple grid of service cards. */
-export function Services() {
+export function Services({ teaser = false }: { teaser?: boolean }) {
   return (
     <section id="uslugi" aria-labelledby="services-title" className="relative py-20 md:py-28">
       <div className="container-x">
         <div className="grid gap-6 md:grid-cols-12 md:items-end">
           <div className="md:col-span-7">
             <Reveal as="p" className="eyebrow mb-5">
-              <span className="text-lime">01</span> — Usługi
+              Usługi
             </Reveal>
             <SplitText
               id="services-title"
@@ -31,7 +32,7 @@ export function Services() {
           <Reveal className="md:col-span-5" delay={100}>
             <p className="text-base leading-[1.7] text-mist md:text-lg md:leading-relaxed">
               Tworzymy strony dla małych firm usługowych,{' '}
-              <a href="#realizacje" className="text-paper underline decoration-line underline-offset-4 transition-colors hover:text-lime hover:decoration-lime">
+              <a href="/realizacje" className="text-paper underline decoration-line underline-offset-4 transition-colors hover:text-lime hover:decoration-lime">
                 restauracji i kawiarni
               </a>{' '}
               oraz landing page nastawione na zapytania od klientów. Każdą przygotowujemy z myślą o telefonach i
@@ -65,6 +66,16 @@ export function Services() {
             </Reveal>
           ))}
         </ul>
+        {teaser && (
+          <Reveal className="mt-10 flex flex-col gap-3 sm:flex-row md:mt-12">
+            <MagneticLink href="/uslugi" variant="ghost" className="w-full sm:w-auto">
+              Wszystkie usługi
+            </MagneticLink>
+            <MagneticLink href="/realizacje" variant="ghost" className="w-full sm:w-auto">
+              Zobacz realizacje
+            </MagneticLink>
+          </Reveal>
+        )}
       </div>
     </section>
   )

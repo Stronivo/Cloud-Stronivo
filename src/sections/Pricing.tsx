@@ -5,14 +5,15 @@ import { MagneticLink } from '../components/Magnetic'
 const fmt = (n: number) => `${n} zł`
 
 /** Plain price list: kind of website → price. */
-export function Pricing() {
+export function Pricing({ limit }: { limit?: number }) {
+  const rows = limit ? PRICING.slice(0, limit) : PRICING
   return (
     <section id="cennik" aria-labelledby="pricing-title" className="relative border-t border-line/60 py-20 md:py-28">
       <div className="container-x grid gap-12 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-32">
             <Reveal as="p" className="eyebrow mb-5">
-              <span className="text-lime">02</span> — Cennik
+              Cennik
             </Reveal>
             <SplitText
               id="pricing-title"
@@ -25,7 +26,7 @@ export function Pricing() {
                 Wybierz rodzaj strony, który pasuje do Twojej firmy. Nie wiesz, co wybrać? Napisz — doradzimy.
               </p>
               <div className="mt-8 hidden lg:block">
-                <MagneticLink href="#kontakt">Zamów stronę</MagneticLink>
+                <MagneticLink href="/kontakt">Zamów stronę</MagneticLink>
               </div>
             </Reveal>
           </div>
@@ -41,7 +42,7 @@ export function Pricing() {
               </tr>
             </thead>
             <tbody>
-              {PRICING.map((p) => (
+              {rows.map((p) => (
                 <tr key={p.name} className="border-b border-line/70 transition-colors hover:bg-ink-2">
                   <th scope="row" className="py-4 pr-4 font-display text-[1.05rem] font-medium tracking-[-0.01em] md:py-5 md:text-xl">
                     {p.name}
@@ -53,8 +54,15 @@ export function Pricing() {
               ))}
             </tbody>
           </table>
-          <div className="mt-8 lg:hidden">
-            <MagneticLink href="#kontakt" className="w-full sm:w-auto">Zamów stronę</MagneticLink>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            {limit && (
+              <MagneticLink href="/cennik" variant="ghost" className="w-full sm:w-auto">
+                Zobacz cały cennik
+              </MagneticLink>
+            )}
+            <MagneticLink href="/kontakt" className="w-full sm:w-auto lg:!hidden">
+              Zamów stronę
+            </MagneticLink>
           </div>
         </Reveal>
       </div>

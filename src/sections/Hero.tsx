@@ -95,8 +95,8 @@ export function Hero() {
           </p>
 
           <div className="intro-fade mt-6 flex flex-col gap-3 md:mt-8 sm:flex-row sm:flex-wrap md:gap-4" style={delay(600)}>
-            <MagneticLink href="#kontakt" className="w-full sm:w-auto">Napisz do nas</MagneticLink>
-            <MagneticLink href="#realizacje" variant="ghost" className="w-full sm:w-auto">
+            <MagneticLink href="/kontakt" className="w-full sm:w-auto">Napisz do nas</MagneticLink>
+            <MagneticLink href="/realizacje" variant="ghost" className="w-full sm:w-auto">
               Zobacz realizacje
             </MagneticLink>
           </div>

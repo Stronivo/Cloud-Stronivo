@@ -13,7 +13,7 @@ export function Faq() {
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-32">
             <Reveal as="p" className="eyebrow mb-5">
-              <span className="text-lime">06</span> — FAQ
+              FAQ
             </Reveal>
             <SplitText
               id="faq-title"
@@ -33,7 +33,7 @@ export function Faq() {
                 — chętnie odpowiemy.
               </p>
               <div className="mt-8 hidden lg:block">
-                <MagneticLink href="#kontakt">Zadaj pytanie</MagneticLink>
+                <MagneticLink href="/kontakt">Zadaj pytanie</MagneticLink>
               </div>
             </Reveal>
           </div>

@@ -18,7 +18,7 @@ const preload = fonts
   .map((f) => `<link rel="preload" href="/assets/${f}" as="font" type="font/woff2" crossorigin />`)
   .join('\n    ')
 
-// Homepage entrance: the hero fades in on the first painted frame (no wait for the JS bundle).
+// Page entrance: the hero fades in on the first painted frame (no wait for the JS bundle).
 const introScript =
   `<script>requestAnimationFrame(function(){requestAnimationFrame(function(){document.documentElement.classList.add('intro-done')})})</script>`
 
@@ -37,7 +37,7 @@ for (const route of ROUTES) {
     .replace('<!--preload-->', route.path === '/' ? `${preload}\n    ${heroPreload}` : preload)
     .replace('<!--app-->', appHtml)
     .replace(cssLink[0], () => `<style>${css}</style>`)
-    .replace('</body>', () => (route.path === '/' ? `${introScript}\n  </body>` : '</body>'))
+    .replace('</body>', () => `${introScript}\n  </body>`)
   if (html.includes('<!--app-->') || !html.includes('<h1')) throw new Error(`prerender failed for ${route.path}`)
   writeFileSync(join(dist, route.file), html)
   console.log(`prerendered ${route.path.padEnd(22)} → dist/${route.file} (${(html.length / 1024).toFixed(1)} kB)`)

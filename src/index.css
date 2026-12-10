@@ -406,3 +406,14 @@
     transform: none;
   }
 }
+
+/* Subpages: the first section sits right under the breadcrumb */
+.subpage-first > section {
+  border-top: 0;
+  padding-top: 2.5rem;
+}
+@media (min-width: 768px) {
+  .subpage-first > section {
+    padding-top: 3.5rem;
+  }
+}

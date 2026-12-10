@@ -1,3 +1,4 @@
+import { SITE_PAGES } from './pages/sitePages'
 import { PRICING, COMPANY, CONTACT, FAQ, SOCIALS } from './data/site'
 
 /**
@@ -82,7 +83,7 @@ const page = (path: string, name: string, extra: object = {}) => ({
 
 const faqPage = {
   '@type': 'FAQPage',
-  '@id': `${SITE_URL}/#faq`,
+  '@id': `${SITE_URL}/faq#faq`,
   mainEntity: FAQ.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
 }
 
@@ -96,9 +97,31 @@ export const ROUTES: RouteMeta[] = [
     canonical: `${SITE_URL}/`,
     jsonLd: {
       '@context': 'https://schema.org',
-      '@graph': [organization, website, page('/', 'Strony internetowe i strony WWW – Żory, Śląsk | Stronivo', { about: { '@id': `${SITE_URL}/#organization` }, primaryImageOfPage: { '@type': 'ImageObject', url: OG_IMAGE, width: 1200, height: 630 } }), faqPage],
+      '@graph': [organization, website, page('/', 'Strony internetowe i strony WWW – Żory, Śląsk | Stronivo', { about: { '@id': `${SITE_URL}/#organization` }, primaryImageOfPage: { '@type': 'ImageObject', url: OG_IMAGE, width: 1200, height: 630 } })],
     },
   },
+  ...Object.entries(SITE_PAGES).map(([path, p]) => ({
+    path,
+    file: `${path.slice(1)}.html`,
+    title: p.title,
+    description: p.description,
+    canonical: `${SITE_URL}${path}`,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        page(path, p.title, { breadcrumb: { '@id': `${SITE_URL}${path}#breadcrumb` } }),
+        {
+          '@type': 'BreadcrumbList',
+          '@id': `${SITE_URL}${path}#breadcrumb`,
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Strona główna', item: `${SITE_URL}/` },
+            { '@type': 'ListItem', position: 2, name: p.crumb, item: `${SITE_URL}${path}` },
+          ],
+        },
+        ...(path === '/faq' ? [faqPage] : []),
+      ],
+    },
+  })),
   {
     path: '/polityka-prywatnosci',
     file: 'polityka-prywatnosci.html',

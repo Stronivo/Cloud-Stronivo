@@ -3,18 +3,20 @@ import { MagneticLink } from '../components/Magnetic'
 import { Reveal } from '../components/Reveal'
 import { useInView } from '../hooks/useInView'
 import { ContactForm } from '../components/ContactForm'
+import { useSectionHeading } from '../components/headingLevel'
 
 export function Contact() {
+  const Heading = useSectionHeading()
   const [headRef, headIn] = useInView<HTMLHeadingElement>({ threshold: 0.6 })
 
   return (
     <section id="kontakt" aria-labelledby="contact-title" className="relative overflow-hidden border-t border-line/60 pb-20 pt-20 md:pb-36 md:pt-56">
       <div className="container-x">
         <p className="eyebrow mb-8">
-          <span className="text-lime">07</span> — Kontakt
+          Kontakt
         </p>
 
-        <h2
+        <Heading
           ref={headRef}
           id="contact-title"
           className={`group/h text-[clamp(2.6rem,7.5vw,6.5rem)] font-bold leading-[1] tracking-[-0.055em] md:leading-[0.9] ${headIn ? 'is-in' : ''}`}
@@ -38,7 +40,7 @@ export function Contact() {
               </span>
             </span>
           </span>
-        </h2>
+        </Heading>
 
         <div className="mt-12 grid gap-10 md:mt-16 md:grid-cols-12 md:items-end">
           <Reveal className="md:col-span-6" delay={150}>
@@ -48,7 +50,7 @@ export function Contact() {
           </Reveal>
           <Reveal className="flex flex-col gap-3 sm:flex-row sm:flex-wrap md:col-span-6 md:justify-end md:gap-4" delay={250}>
             <MagneticLink href="#formularz" className="w-full sm:w-auto">Napisz do nas</MagneticLink>
-            <MagneticLink href="#realizacje" variant="ghost" className="w-full sm:w-auto">
+            <MagneticLink href="/realizacje" variant="ghost" className="w-full sm:w-auto">
               Zobacz realizacje
             </MagneticLink>
           </Reveal>

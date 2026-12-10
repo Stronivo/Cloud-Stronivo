@@ -1,5 +1,6 @@
 import { createElement, type CSSProperties, type ElementType, type ReactNode } from 'react'
 import { useInView } from '../hooks/useInView'
+import { useSectionHeading } from './headingLevel'
 
 type RevealProps = {
   as?: ElementType
@@ -29,11 +30,12 @@ type SplitProps = {
 }
 
 /** Heading whose lines slide up one after another out of a clip. Pass an array to force line breaks. */
-export function SplitText({ as = 'h2', text, className = '', lineClassName = '', delay = 0, id }: SplitProps) {
+export function SplitText({ as, text, className = '', lineClassName = '', delay = 0, id }: SplitProps) {
+  const level = useSectionHeading()
   const [ref, inView] = useInView<HTMLElement>()
   const lines = Array.isArray(text) ? text : [text]
   return createElement(
-    as,
+    as ?? level,
     { ref, id, className: `${inView ? 'is-in' : ''} ${className}`, style: { '--d': delay } as CSSProperties },
     lines.map((line, li) => (
       <span key={li} className={`mask-line ${lineClassName}`}>
