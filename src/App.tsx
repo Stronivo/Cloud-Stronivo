@@ -5,7 +5,7 @@ import { Work } from './sections/Work'
 import { Services } from './sections/Services'
 import { Process } from './sections/Process'
 import { About } from './sections/About'
-import { Marquee } from './sections/Marquee'
+import { Highlights } from './sections/Highlights'
 import { Contact } from './sections/Contact'
 import { Pricing } from './sections/Pricing'
 import { Faq } from './sections/Faq'
@@ -33,7 +33,7 @@ export default function App({ path }: { path: string }) {
   }, [introDone])
 
   return (
-    <div className="grain">
+    <div>
       <a
         href="#main"
         className="fixed left-4 top-4 z-[200] -translate-y-24 rounded-full bg-lime px-5 py-3 font-medium text-ink transition-transform focus:translate-y-0"
@@ -61,7 +61,7 @@ export default function App({ path }: { path: string }) {
         ) : (
           <>
             <Hero />
-            <Marquee />
+            <Highlights />
             {/* Suspense boundaries (no lazy loading): React hydrates the hero and navigation first,
                 then each section in its own short task instead of one long one. */}
             <Lazy>

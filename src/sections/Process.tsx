@@ -16,8 +16,8 @@ export function Process() {
             </Reveal>
             <SplitText
               id="process-title"
-              text="Od pierwszej rozmowy do gotowej strony."
-              className="text-[2rem] leading-[1.08] md:text-[clamp(2.1rem,4.6vw,4rem)] font-semibold md:leading-[1] tracking-[-0.04em]"
+              text="Jak wygląda współpraca"
+              className="text-[1.9rem] leading-[1.1] font-semibold tracking-[-0.035em] md:text-[clamp(2.2rem,3.6vw,3.2rem)] md:leading-[1.05]"
             />
           </div>
           <Reveal className="md:col-span-5" delay={100}>

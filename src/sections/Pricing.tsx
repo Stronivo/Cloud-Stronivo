@@ -17,13 +17,12 @@ export function Pricing({ limit }: { limit?: number }) {
             </Reveal>
             <SplitText
               id="pricing-title"
-              text={['Jasne ceny,', 'bez niespodzianek.']}
-              className="text-[2.2rem] font-semibold leading-[1.04] tracking-[-0.045em] md:text-[clamp(2.4rem,3.8vw,3.6rem)] md:leading-[0.98]"
-              lineClassName="last:text-lime"
+              text={['Cennik stron', 'internetowych']}
+              className="text-[1.9rem] leading-[1.1] font-semibold tracking-[-0.035em] md:text-[clamp(2.2rem,3.6vw,3.2rem)] md:leading-[1.05]"
             />
             <Reveal delay={100}>
               <p className="mt-6 max-w-sm text-base leading-[1.7] text-mist md:text-lg">
-                Wybierz rodzaj strony, który pasuje do Twojej firmy. Nie wiesz, co wybrać? Napisz — doradzimy.
+                Stałe ceny za wykonanie strony. Nie wiesz, który rodzaj wybrać? Napisz — doradzimy, co będzie najlepsze dla Twojej firmy.
               </p>
               <div className="mt-8 hidden lg:block">
                 <MagneticLink href="/kontakt">Zamów stronę</MagneticLink>
@@ -43,11 +42,12 @@ export function Pricing({ limit }: { limit?: number }) {
             </thead>
             <tbody>
               {rows.map((p) => (
-                <tr key={p.name} className="border-b border-line/70 transition-colors hover:bg-ink-2">
-                  <th scope="row" className="py-4 pr-4 font-display text-[1.05rem] font-medium tracking-[-0.01em] md:py-5 md:text-xl">
-                    {p.name}
+                <tr key={p.name} className="border-b border-line/70 align-top">
+                  <th scope="row" className="py-4 pr-6 text-left font-normal md:py-5">
+                    <span className="block font-display text-[1.05rem] font-medium tracking-[-0.01em] text-paper md:text-lg">{p.name}</span>
+                    <span className="mt-1 block text-sm leading-relaxed text-mist">{p.desc}</span>
                   </th>
-                  <td className="whitespace-nowrap py-4 text-right font-display text-[1.05rem] font-semibold text-lime md:py-5 md:text-xl">
+                  <td className="whitespace-nowrap py-4 text-right font-display text-[1.05rem] font-semibold text-paper md:py-5 md:text-lg">
                     {fmt(p.price)}
                   </td>
                 </tr>

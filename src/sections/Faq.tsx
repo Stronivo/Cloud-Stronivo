@@ -17,9 +17,8 @@ export function Faq() {
             </Reveal>
             <SplitText
               id="faq-title"
-              text={['Pytania', 'i odpowiedzi.']}
-              className="text-[2.4rem] font-semibold leading-[1.02] tracking-[-0.045em] md:text-[clamp(2.6rem,5vw,4.6rem)] md:leading-[0.98]"
-              lineClassName="last:text-lime"
+              text="Najczęstsze pytania"
+              className="text-[1.9rem] leading-[1.1] font-semibold tracking-[-0.035em] md:text-[clamp(2.2rem,3.6vw,3.2rem)] md:leading-[1.05]"
             />
             <Reveal delay={120}>
               <p className="mt-6 max-w-sm text-base leading-[1.7] text-mist md:text-lg">

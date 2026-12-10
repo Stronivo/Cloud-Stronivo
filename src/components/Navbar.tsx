@@ -118,30 +118,17 @@ export function Navbar({ path }: { path: string }) {
           open ? 'visible opacity-100' : 'invisible opacity-0'
         }`}
       >
-        <svg aria-hidden viewBox="0 0 400 800" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full">
-          <path
-            d="M420 120 C 260 140, 300 330, 180 360 S 40 520, 120 640 S 300 760, 260 820"
-            fill="none"
-            stroke="#9e1b32"
-            strokeOpacity="0.5"
-            strokeWidth="1.5"
-            pathLength={1}
-            strokeDasharray="1"
-            className={`transition-[stroke-dashoffset] duration-[1400ms] ease-out-expo ${open ? '[stroke-dashoffset:0]' : '[stroke-dashoffset:1]'}`}
-          />
-        </svg>
         <ul className="relative flex flex-1 flex-col justify-center gap-1">
           {NAV.map((n, i) => (
             <li key={n.id} className="overflow-hidden">
               <a
                 href={n.href}
                 onClick={() => setOpen(false)}
-                className={`flex items-baseline gap-4 py-2 font-display text-[clamp(2.4rem,11vw,3.5rem)] font-semibold leading-none tracking-[-0.04em] transition-[transform,color] duration-700 ease-out-expo hover:text-lime ${
+                className={`flex items-baseline gap-4 py-2 font-display text-[clamp(1.9rem,8.5vw,2.6rem)] font-semibold leading-none tracking-[-0.04em] transition-[transform,color] duration-700 ease-out-expo hover:text-lime ${
                   open ? 'translate-y-0' : 'translate-y-full'
                 }`}
                 style={{ transitionDelay: open ? `${120 + i * 60}ms` : '0ms' }}
               >
-                <span className="font-sans text-xs font-medium tracking-normal text-mist">0{i + 1}</span>
                 {n.label}
               </a>
             </li>

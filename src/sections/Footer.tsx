@@ -10,13 +10,15 @@ export function Footer() {
       <div className="container-x">
         <div className="grid gap-12 md:grid-cols-12">
           <div className="md:col-span-5">
-            <p className="max-w-sm font-display text-2xl font-medium leading-tight tracking-tight md:text-3xl">
-              Podłączamy Twoją firmę do internetu<span className="text-lime">.</span>
+            <a href="/" aria-label="Stronivo — strona główna" className="text-2xl">
+              <Logo />
+            </a>
+            <p className="mt-5 max-w-sm leading-relaxed text-mist">
+              Podłączamy Twoją firmę do internetu. Strony internetowe dla firm z Żor i Śląska.
             </p>
-            <p className="mt-3 max-w-sm text-sm text-mist">Świadczymy usługi na terenie Żor i Śląska.</p>
             <a
               href="/kontakt"
-              className="mt-8 inline-flex min-h-12 items-center gap-3 rounded-full bg-lime px-6 font-display font-medium text-ink transition-colors hover:bg-paper"
+              className="mt-6 inline-flex min-h-12 items-center gap-3 rounded-full bg-lime px-6 font-display font-medium text-ink transition-colors hover:bg-paper"
             >
               Rozpocznij projekt
             </a>
@@ -80,12 +82,8 @@ export function Footer() {
         </div>
       </div>
 
-      {/* Big wordmark — the brand cable plugs into the final "o" */}
-      <div aria-hidden className="container-x mt-20 select-none overflow-hidden pb-4 md:mt-28">
-        <Logo className="text-[clamp(4.5rem,17vw,17rem)] leading-[0.85] text-paper" />
-      </div>
 
-      <div className="container-x flex flex-col gap-3 border-t border-line/60 py-8 text-sm text-mist md:flex-row md:items-center md:justify-between">
+      <div className="container-x mt-16 flex flex-col gap-3 border-t border-line/60 py-8 md:mt-20 text-sm text-mist md:flex-row md:items-center md:justify-between">
         <div className="space-y-1">
           <p suppressHydrationWarning>© {YEAR} Stronivo. Wszelkie prawa zastrzeżone.</p>
           <p className="text-xs">

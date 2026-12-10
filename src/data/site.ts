@@ -124,18 +124,18 @@ export const STEPS = [
 
 /** Price list (PLN) — shown in the Cennik section and as offers in structured data. */
 export const PRICING = [
-  { name: 'Strona wizytówka', price: 300 },
-  { name: 'Strona One Page', price: 350 },
-  { name: 'Strona portfolio', price: 350 },
-  { name: 'Landing Page', price: 400 },
-  { name: 'Strona firmowa', price: 450 },
-  { name: 'Strona restauracji / kawiarni', price: 450 },
-  { name: 'Blog internetowy', price: 450 },
-  { name: 'Strona remontowo-budowlana', price: 450 },
-  { name: 'Strona wielostronicowa', price: 550 },
-  { name: 'Strona katalogowa', price: 600 },
-  { name: 'Strona rezerwacyjna', price: 650 },
-  { name: 'Sklep internetowy', price: 800 },
+  { name: 'Strona wizytówka', price: 300, desc: 'Jedna strona z najważniejszymi informacjami o firmie i kontaktem.' },
+  { name: 'Strona One Page', price: 350, desc: 'Cała oferta na jednej, przewijanej stronie podzielonej na sekcje.' },
+  { name: 'Strona portfolio', price: 350, desc: 'Prezentacja Twoich prac, zdjęć lub realizacji.' },
+  { name: 'Landing Page', price: 400, desc: 'Strona nastawiona na jeden cel: zapytanie, zapis lub kontakt.' },
+  { name: 'Strona firmowa', price: 450, desc: 'Kilka podstron: o firmie, oferta, realizacje i kontakt.' },
+  { name: 'Strona restauracji / kawiarni', price: 450, desc: 'Menu, godziny otwarcia, zdjęcia lokalu i dojazd.' },
+  { name: 'Blog internetowy', price: 450, desc: 'Strona z wpisami, które możesz samodzielnie dodawać.' },
+  { name: 'Strona remontowo-budowlana', price: 450, desc: 'Oferta usług, galeria realizacji i formularz wyceny.' },
+  { name: 'Strona wielostronicowa', price: 550, desc: 'Rozbudowana strona z wieloma podstronami i treściami.' },
+  { name: 'Strona katalogowa', price: 600, desc: 'Katalog produktów lub usług z podziałem na kategorie.' },
+  { name: 'Strona rezerwacyjna', price: 650, desc: 'Strona z możliwością rezerwacji terminu lub wizyty.' },
+  { name: 'Sklep internetowy', price: 800, desc: 'Sklep z koszykiem, produktami i zamówieniami online.' },
 ] as const
 
 /** Frequently asked questions — shown in the FAQ section and as FAQPage structured data. */

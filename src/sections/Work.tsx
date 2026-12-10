@@ -21,14 +21,13 @@ export function Work() {
             </Reveal>
             <SplitText
               id="work-title"
-              text={['Nie tylko projektujemy.', 'Tworzymy wrażenie.']}
-              className="text-[2rem] leading-[1.08] md:text-[clamp(2.1rem,4.6vw,4rem)] font-semibold md:leading-[0.95] tracking-[-0.045em]"
-              lineClassName="last:text-mist"
+              text="Wybrane projekty"
+              className="text-[1.9rem] leading-[1.1] font-semibold tracking-[-0.035em] md:text-[clamp(2.2rem,3.6vw,3.2rem)] md:leading-[1.05]"
             />
           </div>
           <Reveal className="md:col-span-4 md:pb-3" delay={200}>
             <p className="text-lg leading-relaxed text-mist">
-              Każdy projekt to inna historia, inne potrzeby i jeden cel — wyróżnić Twój biznes w internecie.
+              Projekty pokazujące nasze podejście: czytelny układ, szybkie działanie i dopasowanie do telefonów.
             </p>
           </Reveal>
         </div>
@@ -173,37 +172,23 @@ function ProjectRow({ project: p, index }: { project: Project; index: number }) 
   )
 }
 
-/** An empty, waiting port — the honest alternative to inventing more projects. */
+/** Invitation in place of inventing more projects. */
 function NextProject() {
-  const [ref, on] = useInView<HTMLDivElement>({ threshold: 0.6 })
   return (
-    <Reveal className="mt-28 md:mt-44">
-      <div ref={ref}>
+    <Reveal className="mt-20 md:mt-28">
+      <div>
       <a
         href="/kontakt"
         data-cursor="link"
         className="group/btn group/n relative flex flex-col gap-10 overflow-hidden rounded-[28px] border border-line p-8 transition-colors duration-500 hover:border-lime/60 md:flex-row md:items-center md:justify-between md:p-14"
       >
         <div>
-          <p className="eyebrow">Wolny port</p>
-          <p className="mt-4 font-display text-[clamp(2rem,4.4vw,3.75rem)] font-semibold leading-[1] tracking-[-0.04em]">
-            Tu może pojawić się
-            <br />
-            <span className="text-mist transition-colors duration-500 group-hover/n:text-lime">Twój projekt.</span>
+          <p className="eyebrow">Twoja firma</p>
+          <p className="mt-4 font-display text-[clamp(1.7rem,3.2vw,2.6rem)] font-semibold leading-[1] tracking-[-0.04em]">
+            Tu może pojawić się Twoja strona<span className="text-lime">.</span>
           </p>
         </div>
         <div className="flex items-center gap-6">
-          <svg aria-hidden viewBox="0 0 220 80" className="h-16 w-44 md:h-20 md:w-56">
-            <path d="M0 40 H80" stroke="#2f353f" strokeWidth="8" strokeLinecap="round" />
-            <g className={`transition-transform delay-300 duration-1000 ease-out-expo ${on ? 'translate-x-[38px]' : ''}`}>
-              <rect x="70" y="26" width="42" height="28" rx="7" fill="#353b45" />
-              <rect x="112" y="32" width="18" height="16" rx="3" fill="#b6bcc5" />
-              <path d="M0 40 H72" stroke="#2a3039" strokeWidth="7" strokeLinecap="round" />
-            </g>
-            <rect x="170" y="14" width="48" height="52" rx="12" fill="#252a32" />
-            <rect x="164" y="28" width="12" height="24" rx="3" fill="#050608" />
-            <rect x="196" y="24" width="4" height="32" rx="2" className={`transition-colors delay-1000 duration-500 ${on ? 'fill-lime' : 'fill-[#3a414c]'}`} />
-          </svg>
           <span className="inline-flex size-14 items-center justify-center rounded-full bg-lime text-ink">
             <Arrow />
           </span>
