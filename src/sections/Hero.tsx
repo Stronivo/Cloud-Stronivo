@@ -54,7 +54,7 @@ export function Hero() {
       className="relative isolate flex flex-col overflow-hidden lg:min-h-[100svh] lg:justify-center"
     >
       {/* picture: background on desktop, its own block under the text on phones */}
-      <div className="hero-img relative order-2 lg:order-none -z-10 overflow-hidden lg:absolute lg:inset-0">
+      <div className="hero-img relative order-1 -z-10 mt-[4.5rem] md:mt-20 lg:order-none lg:mt-0 overflow-hidden lg:absolute lg:inset-0">
         <img
           ref={img}
           src="/img/hero-1100.webp"
@@ -75,7 +75,7 @@ export function Hero() {
         <div aria-hidden className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-ink to-transparent lg:h-24" />
       </div>
 
-      <div className="container-x relative order-1 w-full pb-6 pt-32 md:pt-36 lg:pb-24 lg:pt-28">
+      <div className="container-x relative order-2 w-full pb-10 pt-1 md:pt-4 lg:order-none lg:pb-24 lg:pt-28">
         <div ref={content} className="max-w-[34rem] will-change-transform xl:max-w-[38rem]">
           <p className="eyebrow intro-fade flex items-center gap-3" style={delay(0)}>
             <span className="relative inline-flex size-2">
@@ -84,8 +84,8 @@ export function Hero() {
             Strony internetowe · Żory i Śląsk
           </p>
 
-          <h1 id="hero-title" className="mt-5 font-display text-paper md:mt-6">
-            <span className="block text-[clamp(3.6rem,17vw,5.4rem)] font-bold leading-[0.9] tracking-[-0.055em] lg:text-[clamp(5.5rem,8.4vw,8.5rem)]">
+          <h1 id="hero-title" className="mt-3 font-display text-paper md:mt-6">
+            <span className="block text-[clamp(3.2rem,15vw,5.4rem)] font-bold leading-[0.9] tracking-[-0.055em] lg:text-[clamp(5.5rem,8.4vw,8.5rem)]">
               {'Stronivo'.split('').map((ch, i) => (
                 <span key={i} className="hero-letter" style={{ '--i': i } as CSSProperties}>
                   <span>{ch}</span>
@@ -96,19 +96,19 @@ export function Hero() {
               </span>
             </span>{' '}
             <span
-              className="intro-fade mt-5 block text-[clamp(1.5rem,6.4vw,2rem)] font-medium leading-[1.12] tracking-[-0.03em] lg:text-[clamp(2rem,2.8vw,2.7rem)]"
+              className="intro-fade mt-3 block text-[clamp(1.4rem,6vw,2rem)] md:mt-5 font-medium leading-[1.12] tracking-[-0.03em] lg:text-[clamp(2rem,2.8vw,2.7rem)]"
               style={delay(350)}
             >
               Podłączamy Twoją firmę <span className="text-lime">do internetu.</span>
             </span>
           </h1>
 
-          <p className="intro-fade mt-6 max-w-[30rem] text-base leading-[1.7] text-mist md:text-lg md:leading-relaxed" style={delay(480)}>
+          <p className="intro-fade mt-4 max-w-[30rem] text-[0.95rem] leading-[1.6] md:mt-6 md:text-base text-mist md:text-lg md:leading-relaxed" style={delay(480)}>
             Nowoczesne, szybkie strony internetowe dla firm z Żor i Śląska — dobrze wyglądają na telefonie i pomagają
             zdobywać klientów.
           </p>
 
-          <div className="intro-fade mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap md:gap-4" style={delay(600)}>
+          <div className="intro-fade mt-6 flex flex-col gap-3 md:mt-8 sm:flex-row sm:flex-wrap md:gap-4" style={delay(600)}>
             <MagneticLink href="#kontakt" className="w-full sm:w-auto">Napisz do nas</MagneticLink>
             <MagneticLink href="#realizacje" variant="ghost" className="w-full sm:w-auto">
               Zobacz realizacje
@@ -117,7 +117,7 @@ export function Hero() {
 
           <a
             href={`mailto:${CONTACT.email}`}
-            className="intro-fade mt-6 inline-flex min-h-11 items-center gap-2.5 text-paper transition-colors hover:text-lime"
+            className="intro-fade mt-3 inline-flex min-h-11 md:mt-6 items-center gap-2.5 text-paper transition-colors hover:text-lime"
             style={delay(700)}
           >
             <svg aria-hidden viewBox="0 0 24 24" className="size-5 text-lime">
