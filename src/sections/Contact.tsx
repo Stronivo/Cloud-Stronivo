@@ -1,11 +1,13 @@
 import { CONTACT, SOCIALS } from '../data/site'
 import { Reveal, SplitText } from '../components/Reveal'
 import { ContactForm } from '../components/ContactForm'
+import { Wave } from '../components/Wave'
 
 /** Burgundy contact section: big invitation and e-mail on the left, the form on the right. */
 export function Contact() {
   return (
-    <section id="kontakt" aria-labelledby="contact-title" className="on-dark relative overflow-hidden bg-lime py-20 text-ink md:py-32">
+    <section id="kontakt" aria-labelledby="contact-title" className="on-dark relative bg-lime py-20 text-ink md:py-32">
+      <Wave edge="top" className="text-lime" />
       <div className="container-x grid gap-14 lg:grid-cols-12 lg:gap-8">
         <div className="lg:col-span-5">
           <SplitText

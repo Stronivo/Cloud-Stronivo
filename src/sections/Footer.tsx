@@ -1,12 +1,14 @@
 import { COMPANY, CONTACT, NAV, SOCIALS } from '../data/site'
 import { Logo } from '../components/Logo'
+import { Wave } from '../components/Wave'
 
 const YEAR = new Date().getFullYear()
 
 export function Footer() {
 
   return (
-    <footer className="on-dark relative overflow-hidden bg-paper pt-20 text-ink md:pt-28">
+    <footer className="on-dark relative bg-paper pt-20 text-ink md:pt-28">
+      <Wave edge="top" className="text-paper" flip />
       <div className="container-x">
         <div className="grid gap-12 md:grid-cols-12">
           <div className="md:col-span-5">

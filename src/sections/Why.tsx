@@ -1,4 +1,5 @@
 import { Reveal, SplitText } from '../components/Reveal'
+import { Wave } from '../components/Wave'
 
 const POINTS = [
   { t: 'Indywidualne podejście', d: 'Zaczynamy od Twojej firmy i Twoich klientów, a nie od gotowego szablonu.' },
@@ -10,7 +11,9 @@ const POINTS = [
 /** Burgundy section: why Stronivo — four points under one big statement. */
 export function Why() {
   return (
-    <section aria-labelledby="why-title" className="on-dark relative overflow-hidden bg-lime py-20 text-ink md:py-32">
+    <section aria-labelledby="why-title" className="on-dark relative bg-lime py-20 text-ink md:py-32">
+      <Wave edge="top" className="text-lime" flip />
+      <Wave edge="bottom" className="text-lime" />
       <div className="container-x grid gap-14 lg:grid-cols-12 lg:gap-8">
         <div className="lg:col-span-5">
           <SplitText id="why-title" text={['Dobry design', 'to dopiero', 'początek.']} className="h-section lg:text-[clamp(3rem,5.6vw,5.4rem)]" />

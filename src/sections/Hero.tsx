@@ -19,8 +19,10 @@ const LAPTOP_SIZES = '(min-width: 1440px) 680px, (min-width: 1024px) 46vw, 92vw'
 export function Hero() {
   return (
     <section id="start" aria-labelledby="hero-title" className="relative isolate overflow-hidden pt-24 md:pt-28 lg:min-h-[100svh] lg:pt-0">
-      {/* burgundy panel behind the devices */}
-      <div aria-hidden className="absolute bottom-0 right-0 top-24 -z-10 hidden w-[34%] bg-lime lg:block" />
+      {/* burgundy panel with a wavy edge behind the devices (desktop); it stays clear of the nav button at the top */}
+      <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-y-0 right-0 -z-10 hidden h-full w-[58%] text-lime lg:block">
+        <path className="hx-wave" fill="currentColor" d="M100 0 L100 9 C100 19 52 13 42 32 C33 50 16 54 20 73 C23 87 34 92 30 100 L100 100 Z" />
+      </svg>
 
       <div className="container-x grid items-center gap-y-12 lg:min-h-[100svh] lg:grid-cols-12 lg:gap-x-8 lg:py-28">
         <div className="lg:col-span-7">
@@ -64,8 +66,11 @@ export function Hero() {
         </div>
 
         <div className="relative pb-14 pt-10 sm:pb-16 lg:col-span-5 lg:pb-0 lg:pt-0">
-          {/* phones: full-bleed burgundy band behind the devices */}
+          {/* phones: full-bleed burgundy band with a wavy top behind the devices */}
           <div aria-hidden className="absolute inset-y-0 -left-[50vw] -right-[50vw] -z-10 bg-lime lg:hidden" />
+          <svg aria-hidden viewBox="0 0 400 40" preserveAspectRatio="none" className="absolute bottom-full left-1/2 -z-10 h-7 w-screen -translate-x-1/2 text-lime sm:h-10 lg:hidden">
+            <path fill="currentColor" d="M0 40 L0 22 C60 2 120 2 200 18 C280 34 340 34 400 14 L400 40 Z" />
+          </svg>
           <Devices />
           <p className="intro-fade relative mt-12 text-sm text-ink/85 md:mt-14 lg:ml-auto lg:max-w-[22rem] lg:text-right" style={delay(1900)}>
             Na ekranie: Bella Italia, projekt koncepcyjny Stronivo.{' '}
@@ -121,7 +126,7 @@ function Devices() {
 
       {/* phone */}
       <div className="hx-phone absolute -bottom-[8%] left-0 w-[21%] sm:left-[1%]">
-        <div className="rounded-[1.2rem] bg-[#1b1514] p-[5%] shadow-[0_30px_60px_-20px_rgb(36_17_15/0.65)] ring-1 ring-black/40 md:rounded-[1.9rem]">
+        <div className="hx-float rounded-[1.2rem] bg-[#1b1514] p-[5%] shadow-[0_30px_60px_-20px_rgb(36_17_15/0.65)] ring-1 ring-black/40 md:rounded-[1.9rem]">
           <div className="relative aspect-[9/19.5] overflow-hidden rounded-[0.9rem] bg-paper md:rounded-[1.45rem]">
             <picture>
               <source type="image/avif" srcSet={`${SHOT}-mobile-200.avif 200w, ${SHOT}-mobile-400.avif 400w`} sizes="(min-width: 1024px) 150px, 22vw" />

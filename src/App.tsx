@@ -34,6 +34,22 @@ export default function App({ path }: { path: string }) {
     requestAnimationFrame(introDone)
   }, [introDone])
 
+  // Smooth, inertial scrolling with the mouse wheel (touch screens keep native scrolling).
+  // Loaded after the page is interactive; skipped when the visitor prefers reduced motion.
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let lenis: { destroy: () => void } | undefined
+    let cancelled = false
+    import('lenis').then(({ default: Lenis }) => {
+      if (cancelled) return
+      lenis = new Lenis({ autoRaf: true, lerp: 0.11, anchors: { offset: -96 } })
+    })
+    return () => {
+      cancelled = true
+      lenis?.destroy()
+    }
+  }, [])
+
   return (
     <div>
       <a

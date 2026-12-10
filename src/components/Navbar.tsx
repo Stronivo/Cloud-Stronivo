@@ -59,7 +59,7 @@ export function Navbar({ path }: { path: string }) {
     <header className="vt-header intro-fade fixed inset-x-0 top-0 z-50" style={{ '--d': 650 } as React.CSSProperties}>
       <div
         className={`absolute inset-0 -z-10 border-b transition-[background-color,border-color,backdrop-filter] duration-500 ${
-          scrolled && !open ? 'border-line/70 bg-ink/80 backdrop-blur-md' : 'border-transparent bg-transparent'
+          scrolled && !open ? 'border-line/70 bg-ink/95 backdrop-blur-md' : 'border-transparent bg-transparent'
         }`}
       />
       <nav

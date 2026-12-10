@@ -2,6 +2,7 @@ import { PROJECTS, type Project } from '../data/site'
 import { Reveal, SplitText } from '../components/Reveal'
 import { Arrow } from '../components/Magnetic'
 import { useInView } from '../hooks/useInView'
+import { Wave } from '../components/Wave'
 
 const DESKTOP_SIZES = '(min-width: 1440px) 1100px, (min-width: 1024px) 76vw, 92vw'
 const PHONE_SIZES = '(min-width: 1440px) 240px, (min-width: 768px) 17vw, 26vw'
@@ -12,6 +13,8 @@ const srcset = (base: string, kind: 'desktop' | 'mobile', widths: number[], ext:
 export function Work() {
   return (
     <section id="realizacje" aria-labelledby="work-title" className="on-dark relative bg-paper py-20 text-ink md:py-32">
+      <Wave edge="top" className="text-paper" />
+      <Wave edge="bottom" className="text-paper" flip />
       <div className="container-x">
         <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
           <SplitText id="work-title" text={['Projekty, które mówią', 'same za siebie.']} className="h-section lg:col-span-8" />

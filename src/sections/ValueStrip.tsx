@@ -10,7 +10,7 @@ const ITEMS = [
 /** What every Stronivo website has: four facts in a row, divided by thin rules. */
 export function ValueStrip() {
   return (
-    <section aria-label="Co wyróżnia strony Stronivo" className="border-b border-line">
+    <section aria-label="Co wyróżnia strony Stronivo" className="pb-10 sm:pb-14 md:pb-20">
       <ul className="container-x grid sm:grid-cols-2 lg:grid-cols-4">
         {ITEMS.map((it, i) => (
           <Reveal
