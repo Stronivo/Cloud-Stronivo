@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties } from 'react'
+import { type CSSProperties } from 'react'
 import { PROJECTS, type Project } from '../data/site'
 import { Reveal, SplitText } from '../components/Reveal'
 import { Arrow, MagneticLink } from '../components/Magnetic'
@@ -17,7 +17,7 @@ export function Work() {
         <div className="grid gap-10 md:grid-cols-12 md:items-end">
           <div className="md:col-span-8">
             <Reveal as="p" className="eyebrow mb-6">
-              <span className="text-lime">02</span> — Realizacje
+              <span className="text-lime">03</span> — Realizacje
             </Reveal>
             <SplitText
               id="work-title"
@@ -58,39 +58,9 @@ export function Work() {
 
 function ProjectRow({ project: p, index }: { project: Project; index: number }) {
   const flip = index % 2 === 1
-  const stage = useRef<HTMLDivElement>(null)
   const [imgRef, imgIn] = useInView<HTMLDivElement>({ threshold: 0.2 })
 
   const titleId = `project-${p.slug}`
-
-  // Parallax: the phone drifts against the scroll, so it seems to float in front of the desktop mockup.
-  const phone = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const el = phone.current
-    const box = stage.current
-    if (!el || !box || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    let raf = 0
-    const update = () => {
-      raf = 0
-      const r = box.getBoundingClientRect()
-      const vh = window.innerHeight
-      const off = (r.top + r.height / 2 - vh / 2) / vh // ~ -1..1
-      el.style.transform = `translate3d(0, ${(Math.max(-1, Math.min(1, off)) * 90).toFixed(1)}px, 0)`
-      // the whole mockup tips up from lying flat and grows to full size as it scrolls in
-      const e = Math.min(1, Math.max(0, (vh - r.top) / (vh * 0.75)))
-      box.style.setProperty('--rx', `${((1 - e) * 24).toFixed(2)}deg`)
-      box.style.scale = String(0.86 + e * 0.14)
-    }
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update)
-    }
-    update()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => {
-      window.removeEventListener('scroll', onScroll)
-      cancelAnimationFrame(raf)
-    }
-  }, [])
 
   return (
     <li className="grid items-center gap-10 md:grid-cols-12 md:gap-8" aria-labelledby={titleId}>
@@ -105,7 +75,6 @@ function ProjectRow({ project: p, index }: { project: Project; index: number }) 
           className="group/m block [perspective:1600px]"
         >
           <div
-            ref={stage}
             className="relative pb-[9%] transition-transform duration-700 ease-out-expo [transform-style:preserve-3d] [transform:rotateX(var(--rx,0deg))_rotateY(var(--ry,0deg))]"
           >
             {/* Desktop display */}
@@ -148,7 +117,7 @@ function ProjectRow({ project: p, index }: { project: Project; index: number }) 
                 flip ? 'left-0 md:left-[-3%]' : 'right-0 md:right-[-3%]'
               }`}
             >
-              <div ref={phone} className="will-change-transform">
+              <div className="will-change-transform">
               <Reveal delay={450}>
                 <div className="rounded-[1.6rem] border border-[#3a414c] bg-[#0b0d11] p-[5%] shadow-[0_40px_80px_-20px_rgb(36_17_15/0.28)] md:rounded-[2.2rem]">
                   <div className="relative aspect-[9/19.5] overflow-hidden rounded-[1.15rem] bg-ink md:rounded-[1.7rem]">

@@ -12,8 +12,7 @@ const IMG_SRCSET = '/img/hero-720.webp 720w, /img/hero-1100.webp 1100w, /img/her
  * then the picture.
  */
 export function Hero() {
-  // Scroll: the text drifts up and fades, the picture zooms in slowly (parallax).
-  const content = useRef<HTMLDivElement>(null)
+  // Scroll: the picture zooms in slowly (the only scroll effect in the hero).
   const img = useRef<HTMLImageElement>(null)
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
@@ -24,11 +23,6 @@ export function Hero() {
       const vh = window.innerHeight
       if (y > vh * 1.3) return
       const p = Math.min(1, y / vh)
-      const c = content.current
-      if (c && window.innerWidth >= 1024) {
-        c.style.translate = `0 ${(y * 0.3).toFixed(1)}px`
-        c.style.opacity = String(1 - p * 1.1)
-      }
       const i = img.current
       if (i && window.innerWidth >= 1024) {
         i.style.translate = `0 ${(y * 0.12).toFixed(1)}px`
@@ -76,7 +70,7 @@ export function Hero() {
       </div>
 
       <div className="container-x relative order-2 w-full pb-10 pt-1 md:pt-4 lg:order-none lg:pb-24 lg:pt-28">
-        <div ref={content} className="max-w-[34rem] will-change-transform xl:max-w-[38rem]">
+        <div className="max-w-[34rem] xl:max-w-[38rem]">
           <p className="eyebrow intro-fade flex items-center gap-3" style={delay(0)}>
             <span className="relative inline-flex size-2">
               <span className="absolute inset-0 rounded-full bg-lime blink" />
@@ -84,20 +78,12 @@ export function Hero() {
             Strony internetowe · Żory i Śląsk
           </p>
 
-          <h1 id="hero-title" className="mt-3 font-display text-paper md:mt-6">
+          <h1 id="hero-title" className="intro-fade mt-3 font-display text-paper md:mt-6" style={delay(80)}>
             <span className="block text-[clamp(3.2rem,15vw,5.4rem)] font-bold leading-[0.9] tracking-[-0.055em] lg:text-[clamp(5.5rem,8.4vw,8.5rem)]">
-              {'Stronivo'.split('').map((ch, i) => (
-                <span key={i} className="hero-letter" style={{ '--i': i } as CSSProperties}>
-                  <span>{ch}</span>
-                </span>
-              ))}
-              <span className="hero-letter text-lime" style={{ '--i': 8 } as CSSProperties}>
-                <span>.</span>
-              </span>
+              Stronivo<span className="text-lime">.</span>
             </span>{' '}
             <span
-              className="intro-fade mt-3 block text-[clamp(1.4rem,6vw,2rem)] md:mt-5 font-medium leading-[1.12] tracking-[-0.03em] lg:text-[clamp(2rem,2.8vw,2.7rem)]"
-              style={delay(350)}
+              className="mt-3 block text-[clamp(1.4rem,6vw,2rem)] md:mt-5 font-medium leading-[1.12] tracking-[-0.03em] lg:text-[clamp(2rem,2.8vw,2.7rem)]"
             >
               Podłączamy Twoją firmę <span className="text-lime">do internetu.</span>
             </span>

@@ -1,4 +1,4 @@
-import { COMPANY, CONTACT, FAQ, SOCIALS } from './data/site'
+import { PRICING, COMPANY, CONTACT, FAQ, SOCIALS } from './data/site'
 
 /**
  * Single source of truth for per-page metadata.
@@ -48,15 +48,16 @@ const organization = {
   sameAs: SOCIALS.map((s) => s.href),
   // Stronivo is a brand; services are provided by its founder as an unregistered activity (see /informacje-prawne).
   founder: { '@type': 'Person', name: COMPANY.name },
+  priceRange: '300–800 zł',
   hasOfferCatalog: {
     '@type': 'OfferCatalog',
-    name: 'Usługi Stronivo',
-    itemListElement: [
-      'Strony internetowe dla firm',
-      'Landing page',
-      'Odświeżanie stron internetowych',
-      'SEO i optymalizacja stron',
-    ].map((name) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name, areaServed: 'Żory i województwo śląskie' } })),
+    name: 'Cennik Stronivo',
+    itemListElement: PRICING.map((p) => ({
+      '@type': 'Offer',
+      price: p.price,
+      priceCurrency: 'PLN',
+      itemOffered: { '@type': 'Service', name: p.name, areaServed: 'Żory i województwo śląskie' },
+    })),
   },
 }
 

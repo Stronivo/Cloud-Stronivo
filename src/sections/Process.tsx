@@ -12,7 +12,7 @@ export function Process() {
         <div className="grid gap-6 md:grid-cols-12 md:items-end">
           <div className="md:col-span-7">
             <Reveal as="p" className="eyebrow mb-5">
-              <span className="text-lime">03</span> — Jak pracujemy
+              <span className="text-lime">04</span> — Jak pracujemy
             </Reveal>
             <SplitText
               id="process-title"

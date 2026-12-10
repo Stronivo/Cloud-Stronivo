@@ -1,4 +1,3 @@
-import { useEffect, useRef } from 'react'
 import { useInView } from '../hooks/useInView'
 import { Reveal, SplitText } from '../components/Reveal'
 
@@ -14,43 +13,12 @@ const PRINCIPLES = [
 ]
 
 export function About() {
-  const textRef = useRef<HTMLDivElement>(null)
-
-  // Scroll-linked reading effect: words start faded and fill in as the paragraph moves up the screen.
-  useEffect(() => {
-    const box = textRef.current
-    if (!box || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const words = Array.from(box.querySelectorAll<HTMLElement>('[data-w]'))
-    let raf = 0
-    const update = () => {
-      raf = 0
-      const r = box.getBoundingClientRect()
-      const vh = window.innerHeight
-      const p = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (r.height + vh * 0.3)))
-      const lit = p * words.length
-      words.forEach((w, i) => {
-        w.style.opacity = String(Math.min(1, Math.max(0.18, lit - i + 0.18)))
-      })
-    }
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update)
-    }
-    update()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
-    return () => {
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
-      cancelAnimationFrame(raf)
-    }
-  }, [])
-
   return (
     <section id="o-nas" aria-labelledby="about-title" className="relative overflow-hidden border-t border-line/60 py-20 md:py-28">
       <div className="container-x grid gap-14 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <Reveal as="p" className="eyebrow mb-6">
-            <span className="text-lime">04</span> — O Stronivo
+            <span className="text-lime">05</span> — O Stronivo
           </Reveal>
           <SplitText
             id="about-title"
@@ -61,10 +29,10 @@ export function About() {
         </div>
 
         <div className="lg:col-span-8">
-          <div ref={textRef}>
+          <div>
           <Reveal as="p" className="font-display text-[1.15rem] font-medium leading-[1.55] tracking-[-0.01em] md:text-[clamp(1.3rem,2.3vw,2rem)] md:leading-[1.3] md:tracking-[-0.02em]">
             {TEXT.split(' ').map((w, i) => (
-              <span key={i} data-w="" className={`transition-opacity duration-300 ${HIGHLIGHT.has(w) ? 'text-lime' : ''}`}>
+              <span key={i} className={HIGHLIGHT.has(w) ? 'text-lime' : undefined}>
                 {w}{' '}
               </span>
             ))}

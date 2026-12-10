@@ -13,7 +13,7 @@ export function Faq() {
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-32">
             <Reveal as="p" className="eyebrow mb-5">
-              <span className="text-lime">05</span> — FAQ
+              <span className="text-lime">06</span> — FAQ
             </Reveal>
             <SplitText
               id="faq-title"

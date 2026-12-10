@@ -19,7 +19,8 @@ function useMagnet(strength = 0.22) {
   const innerRef = useRef<HTMLSpanElement>(null)
   const fine = useFinePointer()
   const reduced = useReducedMotion()
-  const active = fine && !reduced
+  // Magnetic pull switched off (calmer site); kept as a flag in case it comes back.
+  const active = false && fine && !reduced
 
   const onPointerMove = (e: React.PointerEvent) => {
     if (!active || !ref.current) return

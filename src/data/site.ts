@@ -6,6 +6,7 @@
 export const NAV = [
   { id: 'start', label: 'Strona główna', href: '#start' },
   { id: 'uslugi', label: 'Usługi', href: '#uslugi' },
+  { id: 'cennik', label: 'Cennik', href: '#cennik' },
   { id: 'realizacje', label: 'Realizacje', href: '#realizacje' },
   { id: 'o-nas', label: 'O nas', href: '#o-nas' },
   { id: 'faq', label: 'FAQ', href: '#faq' },
@@ -121,11 +122,27 @@ export const STEPS = [
   },
 ] as const
 
+/** Price list (PLN) — shown in the Cennik section and as offers in structured data. */
+export const PRICING = [
+  { name: 'Strona wizytówka', price: 300 },
+  { name: 'Strona One Page', price: 350 },
+  { name: 'Strona portfolio', price: 350 },
+  { name: 'Landing Page', price: 400 },
+  { name: 'Strona firmowa', price: 450 },
+  { name: 'Strona restauracji / kawiarni', price: 450 },
+  { name: 'Blog internetowy', price: 450 },
+  { name: 'Strona remontowo-budowlana', price: 450 },
+  { name: 'Strona wielostronicowa', price: 550 },
+  { name: 'Strona katalogowa', price: 600 },
+  { name: 'Strona rezerwacyjna', price: 650 },
+  { name: 'Sklep internetowy', price: 800 },
+] as const
+
 /** Frequently asked questions — shown in the FAQ section and as FAQPage structured data. */
 export const FAQ = [
   {
     q: 'Ile kosztuje strona internetowa?',
-    a: 'Cena zależy od zakresu: liczby podstron, treści i funkcji, których potrzebujesz. Napisz kilka zdań o swojej firmie, a przygotujemy wycenę dopasowaną do Twoich potrzeb, bez zobowiązań.',
+    a: 'Ceny zaczynają się od 300 zł za stronę wizytówkę. Landing page kosztuje 400 zł, strona firmowa 450 zł, a sklep internetowy 800 zł. Pełny cennik znajdziesz w sekcji Cennik. Napisz kilka zdań o swojej firmie, a podpowiemy, który rodzaj strony będzie najlepszy.',
   },
   {
     q: 'Ile trwa wykonanie strony?',

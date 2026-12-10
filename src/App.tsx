@@ -1,6 +1,5 @@
 import { Suspense, useCallback, useEffect, type ReactNode } from 'react'
 import { Navbar } from './components/Navbar'
-import { ScrollProgress } from './components/ScrollProgress'
 import { Hero } from './sections/Hero'
 import { Work } from './sections/Work'
 import { Services } from './sections/Services'
@@ -8,7 +7,7 @@ import { Process } from './sections/Process'
 import { About } from './sections/About'
 import { Marquee } from './sections/Marquee'
 import { Contact } from './sections/Contact'
-import { Stats } from './sections/Stats'
+import { Pricing } from './sections/Pricing'
 import { Faq } from './sections/Faq'
 import { Footer } from './sections/Footer'
 import { isLegalPath } from './pages/legalPaths'
@@ -36,7 +35,6 @@ export default function App({ path }: { path: string }) {
       >
         Przejdź do treści
       </a>
-      {!legal && !notFound && <ScrollProgress />}
       <Navbar home={!legal && !notFound} />
       <main id="main" tabIndex={-1} className="outline-none">
         {legal ? (
@@ -63,10 +61,10 @@ export default function App({ path }: { path: string }) {
               <Services />
             </Lazy>
             <Lazy>
-              <Work />
+              <Pricing />
             </Lazy>
             <Lazy>
-              <Stats />
+              <Work />
             </Lazy>
             <Lazy>
               <Process />
