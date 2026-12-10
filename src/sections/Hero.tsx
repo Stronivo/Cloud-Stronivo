@@ -14,16 +14,21 @@ export function Hero() {
     <section
       id="start"
       aria-labelledby="hero-title"
-      className="relative isolate flex flex-col overflow-hidden bg-[radial-gradient(70%_60%_at_75%_45%,#fffaf2_0%,transparent_70%)] lg:min-h-[100svh] lg:justify-center"
+      className="relative isolate flex flex-col overflow-hidden lg:min-h-[100svh] lg:justify-center"
     >
-      <div className="pointer-events-none order-1 mt-[4.5rem] w-full overflow-hidden md:mt-20 lg:absolute lg:right-[1%] lg:top-1/2 lg:order-none lg:mt-0 lg:w-[56%] lg:-translate-y-[44%] lg:overflow-visible xl:right-[3%] xl:w-[53%]">
-        <div className="mx-auto w-[112%] -translate-x-[6%] lg:w-full lg:translate-x-0">
-          <HeroScene />
-        </div>
+      {/* photo scene: background on desktop, its own block on top on phones */}
+      <div className="pointer-events-none relative order-1 -z-10 mt-[4.5rem] overflow-hidden md:mt-20 lg:absolute lg:inset-0 lg:order-none lg:mt-0">
+        <HeroScene className="w-full lg:absolute lg:right-0 lg:top-1/2 lg:w-[max(100%,calc(100svh*1.777))] lg:-translate-y-1/2" />
+        {/* cream fade so the text on the left stays easy to read */}
+        <div
+          aria-hidden
+          className="absolute inset-0 hidden bg-[linear-gradient(90deg,var(--color-ink)_0%,rgb(251_246_236/0.9)_28%,rgb(251_246_236/0.35)_44%,transparent_58%)] lg:block"
+        />
+        <div aria-hidden className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-ink to-transparent lg:h-24" />
       </div>
 
       <div className="container-x relative order-2 w-full pb-10 pt-1 md:pt-4 lg:order-none lg:pb-24 lg:pt-28">
-        <div className="relative z-10 max-w-[34rem] lg:max-w-[30rem] xl:max-w-[34rem]">
+        <div className="relative z-10 max-w-[34rem] xl:max-w-[36rem]">
           <p className="eyebrow intro-fade flex items-center gap-3" style={delay(0)}>
             <span className="relative inline-flex size-2">
               <span className="absolute inset-0 rounded-full bg-lime blink" />
