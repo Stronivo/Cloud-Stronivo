@@ -11,9 +11,9 @@ const ssrDir = join(root, '.ssr')
 const { render, ROUTES, headTags, llmsTxt, llmsFullTxt } = await import(pathToFileURL(join(ssrDir, 'entry-server.js')).href)
 const template = readFileSync(join(dist, 'index.html'), 'utf8')
 
-// Preload the display font used by the hero headline (latin + latin-ext for Polish letters).
+// Preload the site font (latin + latin-ext for Polish letters) used by the hero headline.
 const assets = readdirSync(join(dist, 'assets'))
-const fonts = assets.filter((f) => /^space-grotesk-latin(-ext-a)?-[\w-]+\.woff2$/.test(f))
+const fonts = assets.filter((f) => /^plus-jakarta-latin(-ext)?-[\w-]+\.woff2$/.test(f))
 const preload = fonts
   .map((f) => `<link rel="preload" href="/assets/${f}" as="font" type="font/woff2" crossorigin />`)
   .join('\n    ')

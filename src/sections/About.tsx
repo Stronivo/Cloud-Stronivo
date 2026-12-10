@@ -2,16 +2,9 @@ import { useInView } from '../hooks/useInView'
 import { Reveal, SplitText } from '../components/Reveal'
 import { CONTACT, PRICING } from '../data/site'
 
+const LEAD = 'Nie jesteśmy wielką agencją. Jesteśmy studiem, które naprawdę angażuje się w Twój projekt.'
 const TEXT =
-  'W Stronivo wierzymy, że profesjonalna obecność w internecie nie musi być zarezerwowana dla największych firm. Tworzymy nowoczesne, przemyślane strony internetowe, które łączą estetykę z funkcjonalnością. Stawiamy na indywidualne podejście, kreatywność i rozwiązania dopasowane do potrzeb każdego biznesu.'
-
-const HIGHLIGHT = new Set(['estetykę', 'funkcjonalnością.', 'indywidualne', 'kreatywność'])
-
-const PRINCIPLES = [
-  { k: 'Indywidualne podejście', v: 'Zaczynamy od Twojej firmy, nie od szablonu.' },
-  { k: 'Estetyka + funkcja', v: 'Strona ma wyglądać świetnie i po prostu działać.' },
-  { k: 'Dopasowanie', v: 'Rozwiązania skrojone pod potrzeby konkretnego biznesu.' },
-]
+  'Tworzymy strony internetowe z myślą o ludziach, którzy stoją za biznesem. Łączymy nowoczesne technologie, przemyślany design i indywidualne podejście.'
 
 const prices = PRICING.map((p) => p.price)
 
@@ -25,49 +18,28 @@ const FACTS = [
   { k: 'Kontakt', v: CONTACT.email },
 ]
 
-export function About() {
+/** About Stronivo. On the homepage (`compact`) without the local block about Żory. */
+export function About({ compact = false }: { compact?: boolean }) {
   return (
-    <section id="o-nas" aria-labelledby="about-title" className="relative overflow-hidden border-t border-line/60 py-20 md:py-28">
-      <div className="container-x grid gap-14 lg:grid-cols-12">
-        <div className="lg:col-span-4">
-          <Reveal as="p" className="eyebrow mb-6">
-            O Stronivo
-          </Reveal>
-          <SplitText
-            id="about-title"
-            text={['Małe studio.', 'Wielkie pomysły.']}
-            className="text-[1.9rem] leading-[1.1] font-semibold tracking-[-0.035em] md:text-[clamp(2.2rem,3.6vw,3.2rem)] md:leading-[1.05]"
-          lineClassName="last:text-lime" />
+    <section id="o-nas" aria-labelledby="about-title" className="relative overflow-hidden py-20 md:py-32">
+      <div className="container-x grid gap-12 lg:grid-cols-12 lg:gap-8">
+        <div className="lg:col-span-5">
+          <SplitText id="about-title" text={['Małe studio.', 'Wielkie pomysły.']} className="h-section" />
         </div>
 
-        <div className="lg:col-span-8">
-          <div>
-          <Reveal as="p" className="font-display text-[1.15rem] font-medium leading-[1.55] tracking-[-0.01em] md:text-[clamp(1.3rem,2.3vw,2rem)] md:leading-[1.3] md:tracking-[-0.02em]">
-            {TEXT.split(' ').map((w, i) => (
-              <span key={i} className={HIGHLIGHT.has(w) ? 'text-lime' : undefined}>
-                {w}{' '}
-              </span>
-            ))}
+        <div className="lg:col-span-7">
+          <Reveal>
+            <p className="text-[clamp(1.35rem,2.4vw,2rem)] font-semibold leading-[1.3] tracking-[-0.025em]">{LEAD}</p>
+            <p className="mt-6 max-w-2xl text-lg leading-relaxed text-mist">{TEXT}</p>
           </Reveal>
-          </div>
 
-          <ul className="mt-12 grid gap-px overflow-hidden rounded-[22px] border border-line bg-line sm:grid-cols-3 md:mt-16">
-            {PRINCIPLES.map((p, i) => (
-              <Reveal as="li" key={p.k} delay={i * 100} className="bg-ink p-7 md:p-8">
-                <p className="font-display text-sm text-lime">0{i + 1}</p>
-                <p className="mt-6 font-display text-xl font-semibold tracking-tight">{p.k}</p>
-                <p className="mt-2 text-mist">{p.v}</p>
-              </Reveal>
-            ))}
-          </ul>
-
-          <Reveal className="mt-12 md:mt-16">
-            <h3 className="eyebrow">Stronivo w skrócie</h3>
-            <dl className="mt-5 divide-y divide-line border-y border-line">
+          <Reveal className="mt-12 md:mt-14" delay={100}>
+            <h3 className="text-lg font-bold tracking-[-0.02em]">Stronivo w skrócie</h3>
+            <dl className="mt-4 divide-y divide-line border-y border-line">
               {FACTS.map((f) => (
-                <div key={f.k} className="grid gap-1 py-4 sm:grid-cols-[13rem_1fr] sm:gap-6">
+                <div key={f.k} className="grid gap-1 py-4 sm:grid-cols-[12rem_1fr] sm:gap-6">
                   <dt className="text-sm text-mist">{f.k}</dt>
-                  <dd className="font-medium text-paper">{f.v}</dd>
+                  <dd className="font-semibold">{f.v}</dd>
                 </div>
               ))}
             </dl>
@@ -75,12 +47,13 @@ export function About() {
         </div>
       </div>
 
-      {/* Local block: photo of Żory next to the local-services text */}
+      {/* Local block (subpage only): photo of Żory next to the local-services text */}
+      {!compact && (
       <div className="container-x mt-20 grid items-center gap-10 md:mt-28 lg:grid-cols-12 lg:gap-14">
         <ZoryPhoto />
         <Reveal className="lg:col-span-7" delay={120}>
-          <h3 className="font-display text-[1.5rem] font-semibold leading-[1.15] md:text-[clamp(1.6rem,3vw,2.4rem)] md:leading-[1.1] tracking-[-0.03em]">
-            Strony internetowe i strony WWW — <span className="text-lime">Żory i Śląsk</span>
+          <h3 className="font-display text-[1.6rem] font-bold leading-[1.1] tracking-[-0.035em] md:text-[clamp(1.8rem,3vw,2.6rem)]">
+            Strony internetowe i strony WWW — Żory i Śląsk
           </h3>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-mist">
             Świadczymy usługi na terenie Żor i całego Śląska — projektujemy strony internetowe i strony WWW dla firm z
@@ -97,6 +70,7 @@ export function About() {
           </p>
         </Reveal>
       </div>
+      )}
     </section>
   )
 }
@@ -109,7 +83,7 @@ function ZoryPhoto() {
       {/* observe an unclipped wrapper: the clip-path on .img-reveal would hide it from IntersectionObserver */}
       <div ref={ref}>
       <div className={`img-reveal ${inView ? 'is-in' : ''}`}>
-        <div className="img-reveal-inner overflow-hidden rounded-[18px] border border-line bg-surface shadow-[0_40px_90px_-40px_rgb(36_17_15/0.35)]">
+        <div className="img-reveal-inner overflow-hidden bg-surface">
           <picture>
             <source type="image/webp" srcSet="/img/zory-stary-rynek-560.webp 560w, /img/zory-stary-rynek-828.webp 828w" sizes="(min-width: 1024px) 40vw, 92vw" />
             <img

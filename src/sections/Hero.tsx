@@ -1,79 +1,144 @@
 import { type CSSProperties } from 'react'
-import { HeroScene } from '../components/HeroScene'
 import { MagneticLink } from '../components/Magnetic'
 import { CONTACT } from '../data/site'
 
 const delay = (ms: number) => ({ '--d': ms }) as CSSProperties
 
+/** The font's full stop has wide side bearings; pulled in so it sits against the word at display size. */
+const Dot = () => <span className="-ml-[0.07em]">.</span>
+
+// Bella Italia — a Stronivo concept project (see /realizacje), shown on the devices.
+const SHOT = '/work/bellaitalia'
+const LAPTOP_SIZES = '(min-width: 1440px) 680px, (min-width: 1024px) 46vw, 92vw'
+
 /**
- * Hero: brand and motto on the left, the animated "plug in → websites fly out" scene on the right
- * (on phones the scene comes first, under the navbar).
+ * Hero: a big three-line headline on cream, and on a burgundy panel a laptop + phone showing
+ * a real Stronivo concept project. Page load is the only orchestrated moment: the headline rises,
+ * the laptop settles, the cable plugs in and the screen turns on.
  */
 export function Hero() {
   return (
-    <section
-      id="start"
-      aria-labelledby="hero-title"
-      className="relative isolate flex flex-col overflow-hidden lg:min-h-[100svh] lg:justify-center"
-    >
-      {/* photo scene: background on desktop, its own block on top on phones */}
-      <div className="pointer-events-none relative order-1 -z-10 mt-[4.5rem] overflow-hidden md:mt-20 lg:absolute lg:inset-0 lg:order-none lg:mt-0">
-        <HeroScene className="w-full lg:absolute lg:right-0 lg:top-1/2 lg:w-[max(100%,calc(100svh*1.777))] lg:-translate-y-1/2" />
-        <div aria-hidden className="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-ink to-transparent lg:hidden" />
-      </div>
+    <section id="start" aria-labelledby="hero-title" className="relative isolate overflow-hidden pt-24 md:pt-28 lg:min-h-[100svh] lg:pt-0">
+      {/* burgundy panel behind the devices */}
+      <div aria-hidden className="absolute bottom-0 right-0 top-24 -z-10 hidden w-[34%] bg-lime lg:block" />
 
-      <div className="container-x relative order-2 w-full pb-10 pt-1 md:pt-4 lg:order-none lg:pb-24 lg:pt-28">
-        <div className="relative z-10 max-w-[34rem] xl:max-w-[36rem]">
-          <p className="eyebrow intro-fade flex items-center gap-3" style={delay(0)}>
-            <span className="relative inline-flex size-2">
-              <span className="absolute inset-0 rounded-full bg-lime blink" />
-            </span>
-            Strony internetowe · Żory i Śląsk
-          </p>
-
-          <h1 id="hero-title" className="mt-3 font-display text-paper md:mt-6">
-            <span className="hero-line text-[clamp(3.2rem,15vw,5.4rem)] font-bold leading-[0.9] tracking-[-0.055em] lg:text-[clamp(5rem,7.4vw,7.6rem)]" style={delay(80)}>
+      <div className="container-x grid items-center gap-y-12 lg:min-h-[100svh] lg:grid-cols-12 lg:gap-x-8 lg:py-28">
+        <div className="lg:col-span-7">
+          <h1 id="hero-title" className="font-display text-[clamp(2.6rem,11vw,4.2rem)] font-extrabold leading-[0.96] tracking-[-0.045em] [word-spacing:0.04em] lg:text-[clamp(4rem,5.7vw,6.2rem)]">
+            <span className="hero-line" style={delay(60)}>
               <span>
-                Stronivo<span className="text-lime">.</span>
+                Twoja firma<Dot />
               </span>
             </span>{' '}
-            <span className="mt-2 block text-[clamp(1.4rem,6vw,2rem)] font-medium leading-[1.12] tracking-[-0.03em] md:mt-4 lg:text-[clamp(2rem,2.8vw,2.7rem)]">
-              <span className="hero-line" style={delay(260)}>
-                <span>Podłączamy Twoją firmę</span>
-              </span>{' '}
-              <span className="hero-line text-lime" style={delay(360)}>
-                <span>do internetu.</span>
+            <span className="hero-line" style={delay(170)}>
+              <span>
+                Nasz design<Dot />
+              </span>
+            </span>{' '}
+            <span className="hero-line" style={delay(280)}>
+              <span>
+                Nowe możliwości<Dot />
               </span>
             </span>
           </h1>
 
-          <p className="intro-fade mt-4 max-w-[30rem] text-[0.95rem] leading-[1.6] md:mt-6 md:text-base text-mist md:text-lg md:leading-relaxed" style={delay(480)}>
-            Nowoczesne, szybkie strony internetowe dla firm z Żor i Śląska — dobrze wyglądają na telefonie i pomagają
-            zdobywać klientów.
+          <p className="intro-fade mt-6 max-w-[34rem] text-[1.05rem] leading-[1.6] text-mist md:mt-8 md:text-lg" style={delay(420)}>
+            Projektujemy nowoczesne strony internetowe, które pomagają firmom budować profesjonalny wizerunek i docierać do klientów.
           </p>
 
-          <div className="intro-fade mt-6 flex flex-col gap-3 md:mt-8 sm:flex-row sm:flex-wrap md:gap-4" style={delay(600)}>
-            <MagneticLink href="/kontakt" className="w-full sm:w-auto">Napisz do nas</MagneticLink>
+          <div className="intro-fade mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap" style={delay(520)}>
+            <MagneticLink href="/uslugi" className="w-full sm:w-auto">
+              Poznaj naszą ofertę
+            </MagneticLink>
             <MagneticLink href="/realizacje" variant="ghost" className="w-full sm:w-auto">
               Zobacz realizacje
             </MagneticLink>
           </div>
 
-          <a
-            href={`mailto:${CONTACT.email}`}
-            className="intro-fade mt-3 inline-flex min-h-11 items-center gap-2.5 rounded-full text-paper transition-colors hover:text-lime md:mt-5 lg:bg-ink/80 lg:px-4 lg:backdrop-blur-sm"
-            style={delay(700)}
-          >
-            <svg aria-hidden viewBox="0 0 24 24" className="size-5 text-lime">
-              <rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" strokeWidth="1.8" />
-              <path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-            </svg>
-            <span className="font-display text-lg font-medium tracking-tight underline decoration-line underline-offset-4">
+          <p className="intro-fade mt-6 text-mist" style={delay(620)}>
+            Napisz:{' '}
+            <a href={`mailto:${CONTACT.email}`} className="font-semibold text-paper underline decoration-lime/40 decoration-2 underline-offset-4 transition-colors hover:text-lime">
               {CONTACT.email}
-            </span>
-          </a>
+            </a>
+          </p>
+        </div>
+
+        <div className="relative pb-14 pt-10 sm:pb-16 lg:col-span-5 lg:pb-0 lg:pt-0">
+          {/* phones: full-bleed burgundy band behind the devices */}
+          <div aria-hidden className="absolute inset-y-0 -left-[50vw] -right-[50vw] -z-10 bg-lime lg:hidden" />
+          <Devices />
+          <p className="intro-fade relative mt-12 text-sm text-ink/85 md:mt-14 lg:ml-auto lg:max-w-[22rem] lg:text-right" style={delay(1900)}>
+            Na ekranie: Bella Italia, projekt koncepcyjny Stronivo.{' '}
+            <a href="/realizacje" className="font-semibold text-ink underline underline-offset-4">
+              Zobacz projekt
+            </a>
+          </p>
         </div>
       </div>
     </section>
+  )
+}
+
+/** CSS laptop + phone with real screenshots, and the cable plugging into the laptop. */
+function Devices() {
+  return (
+    <div className="relative mx-auto w-full max-w-[44rem] lg:-mr-[6%] lg:ml-0 lg:w-[112%] lg:max-w-none">
+      <div className="hx-device relative">
+        {/* lid */}
+        <div className="relative mx-[7%] rounded-t-[1.1rem] bg-[#1b1514] p-[2.1%] pb-[2.6%] shadow-[0_40px_80px_-30px_rgb(36_17_15/0.6)] ring-1 ring-black/40 md:rounded-t-[1.5rem]">
+          <span aria-hidden className="absolute left-1/2 top-[0.9%] size-1 -translate-x-1/2 rounded-full bg-[#3b3330]" />
+          <div className="relative aspect-[16/10] overflow-hidden rounded-[0.25rem] bg-paper">
+            <picture>
+              <source type="image/avif" srcSet={`${SHOT}-desktop-900.avif 900w, ${SHOT}-desktop-1600.avif 1600w`} sizes={LAPTOP_SIZES} />
+              <source type="image/webp" srcSet={`${SHOT}-desktop-900.webp 900w, ${SHOT}-desktop-1600.webp 1600w`} sizes={LAPTOP_SIZES} />
+              <img
+                src={`${SHOT}-desktop-900.webp`}
+                width={1600}
+                height={1000}
+                fetchPriority="high"
+                alt="Strona restauracji Bella Italia (projekt koncepcyjny Stronivo) na ekranie laptopa"
+                className="size-full object-cover object-top"
+              />
+            </picture>
+            {/* screen is off until the cable plugs in */}
+            <div aria-hidden className="hx-off absolute inset-0 bg-[linear-gradient(160deg,#211a19,#0c0908)]" />
+          </div>
+        </div>
+        {/* base */}
+        <div aria-hidden className="relative h-[0.95rem] rounded-b-[1.4rem] bg-[linear-gradient(#ece6e0,#bdb5ae_70%,#8f8780)] shadow-[0_26px_40px_-18px_rgb(36_17_15/0.7)] md:h-[1.35rem]">
+          <span className="absolute left-1/2 top-0 h-[38%] w-[16%] -translate-x-1/2 rounded-b-lg bg-[#a69d96]" />
+        </div>
+
+        {/* cable from the bottom right into the side of the base, with the plug from the logo */}
+        <svg aria-hidden viewBox="0 0 300 120" className="pointer-events-none absolute right-[-6%] top-[calc(100%-0.6rem)] w-[30%] overflow-visible md:top-[calc(100%-0.8rem)]">
+          <path className="hx-cable" pathLength={1} d="M300 118 C 230 118, 200 6, 120 6 L 62 6" fill="none" stroke="#24110f" strokeWidth="6" strokeLinecap="round" />
+          <g className="hx-plug">
+            <rect x="30" y="-3" width="36" height="18" rx="4" fill="#d4a24c" />
+            <path d="M30 1h-10M30 11h-10" stroke="#d4a24c" strokeWidth="4" strokeLinecap="round" />
+          </g>
+        </svg>
+      </div>
+
+      {/* phone */}
+      <div className="hx-phone absolute -bottom-[8%] left-0 w-[21%] sm:left-[1%]">
+        <div className="rounded-[1.2rem] bg-[#1b1514] p-[5%] shadow-[0_30px_60px_-20px_rgb(36_17_15/0.65)] ring-1 ring-black/40 md:rounded-[1.9rem]">
+          <div className="relative aspect-[9/19.5] overflow-hidden rounded-[0.9rem] bg-paper md:rounded-[1.45rem]">
+            <picture>
+              <source type="image/avif" srcSet={`${SHOT}-mobile-200.avif 200w, ${SHOT}-mobile-400.avif 400w`} sizes="(min-width: 1024px) 150px, 22vw" />
+              <source type="image/webp" srcSet={`${SHOT}-mobile-200.webp 200w, ${SHOT}-mobile-400.webp 400w`} sizes="(min-width: 1024px) 150px, 22vw" />
+              <img
+                src={`${SHOT}-mobile-400.webp`}
+                width={600}
+                height={1298}
+                decoding="async"
+                alt="Ta sama strona Bella Italia na telefonie"
+                className="size-full object-cover object-top"
+              />
+            </picture>
+            <span aria-hidden className="absolute left-1/2 top-[2.4%] h-[3%] w-[30%] -translate-x-1/2 rounded-full bg-black" />
+          </div>
+        </div>
+      </div>
+    </div>
   )
 }

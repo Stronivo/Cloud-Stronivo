@@ -1,7 +1,6 @@
-Inter — Copyright The Inter Project Authors. SIL Open Font License 1.1 (see below).
-Space Grotesk — Copyright The Space Grotesk Project Authors. SIL Open Font License 1.1.
-Files derived from @fontsource-variable/inter and @fontsource-variable/space-grotesk;
-*-latin-ext-a.woff2 are subsets limited to U+0100-017F (Latin Extended-A, incl. Polish).
+Plus Jakarta Sans — Copyright 2020 The Plus Jakarta Sans Project Authors (https://github.com/tokotype/PlusJakartaSans). SIL Open Font License 1.1 (see below).
+Space Grotesk — Copyright The Space Grotesk Project Authors. SIL Open Font License 1.1. Used only for the Stronivo logo wordmark.
+Files from @fontsource-variable/plus-jakarta-sans and @fontsource-variable/space-grotesk.
 
 Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter) Inter-Italic[opsz,wght].ttf: Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
 

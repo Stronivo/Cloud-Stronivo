@@ -6,30 +6,30 @@ const YEAR = new Date().getFullYear()
 export function Footer() {
 
   return (
-    <footer className="relative overflow-hidden border-t border-line/60 pt-20 md:pt-28">
+    <footer className="on-dark relative overflow-hidden bg-paper pt-20 text-ink md:pt-28">
       <div className="container-x">
         <div className="grid gap-12 md:grid-cols-12">
           <div className="md:col-span-5">
             <a href="/" aria-label="Stronivo — strona główna" className="text-2xl">
               <Logo />
             </a>
-            <p className="mt-5 max-w-sm leading-relaxed text-mist">
+            <p className="mt-5 max-w-sm leading-relaxed text-ink/75">
               Podłączamy Twoją firmę do internetu. Strony internetowe dla firm z Żor i Śląska.
             </p>
             <a
               href="/kontakt"
-              className="mt-6 inline-flex min-h-12 items-center gap-3 rounded-full bg-lime px-6 font-display font-medium text-ink transition-colors hover:bg-paper"
+              className="mt-6 inline-flex min-h-12 items-center gap-3 rounded-full bg-ink px-6 font-semibold text-paper transition-colors hover:bg-gold"
             >
               Rozpocznij projekt
             </a>
           </div>
 
           <nav aria-label="Stopka — nawigacja" className="md:col-span-2">
-            <p className="eyebrow">Strona</p>
+            <p className="text-sm font-semibold text-ink/55">Strona</p>
             <ul className="mt-5 space-y-2.5">
               {NAV.map((n) => (
                 <li key={n.id}>
-                  <a href={n.href} className="text-mist transition-colors hover:text-paper">
+                  <a href={n.href} className="text-ink/75 transition-colors hover:text-gold">
                     {n.label}
                   </a>
                 </li>
@@ -38,24 +38,24 @@ export function Footer() {
           </nav>
 
           <div className="md:col-span-3">
-            <p className="eyebrow">Kontakt</p>
+            <p className="text-sm font-semibold text-ink/55">Kontakt</p>
             <ul className="mt-5 space-y-2.5">
               <li>
-                <a href={`mailto:${CONTACT.email}`} className="text-mist transition-colors hover:text-paper">
+                <a href={`mailto:${CONTACT.email}`} className="text-ink/75 transition-colors hover:text-gold">
                   {CONTACT.email}
                 </a>
               </li>
               <li>
-                <a href={CONTACT.siteUrl} className="text-mist transition-colors hover:text-paper">
+                <a href={CONTACT.siteUrl} className="text-ink/75 transition-colors hover:text-gold">
                   {CONTACT.site}
                 </a>
               </li>
             </ul>
-            <p className="eyebrow mt-8">Social media</p>
+            <p className="mt-8 text-sm font-semibold text-ink/55">Social media</p>
             <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2.5">
               {SOCIALS.map((s) => (
                 <li key={s.label}>
-                  <a href={s.href} target="_blank" rel="noopener noreferrer" className="text-mist transition-colors hover:text-paper">
+                  <a href={s.href} target="_blank" rel="noopener noreferrer" className="text-ink/75 transition-colors hover:text-gold">
                     {s.label}
                     <span className="sr-only"> — {s.handle} (otwiera się w nowej karcie)</span>
                   </a>
@@ -65,15 +65,15 @@ export function Footer() {
           </div>
 
           <div className="md:col-span-2">
-            <p className="eyebrow">Informacje</p>
+            <p className="text-sm font-semibold text-ink/55">Informacje</p>
             <ul className="mt-5 space-y-2.5">
               <li>
-                <a href="/polityka-prywatnosci" className="text-mist transition-colors hover:text-paper">
+                <a href="/polityka-prywatnosci" className="text-ink/75 transition-colors hover:text-gold">
                   Polityka prywatności
                 </a>
               </li>
               <li>
-                <a href="/informacje-prawne" className="text-mist transition-colors hover:text-paper">
+                <a href="/informacje-prawne" className="text-ink/75 transition-colors hover:text-gold">
                   Informacje prawne
                 </a>
               </li>
@@ -83,14 +83,14 @@ export function Footer() {
       </div>
 
 
-      <div className="container-x mt-16 flex flex-col gap-3 border-t border-line/60 py-8 md:mt-20 text-sm text-mist md:flex-row md:items-center md:justify-between">
+      <div className="container-x mt-16 flex flex-col gap-3 border-t border-ink/15 py-8 text-sm text-ink/65 md:mt-20 md:flex-row md:items-center md:justify-between">
         <div className="space-y-1">
           <p suppressHydrationWarning>© {YEAR} Stronivo. Wszelkie prawa zastrzeżone.</p>
           <p className="text-xs">
             Usługi świadczy {COMPANY.name} w ramach działalności nierejestrowanej.
           </p>
         </div>
-        <a href="#main" className="transition-colors hover:text-paper">
+        <a href="#main" className="transition-colors hover:text-gold">
           Wróć na górę ↑
         </a>
       </div>

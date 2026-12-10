@@ -13,12 +13,11 @@ const FORMSPREE_URL = 'https://formspree.io/f/mnpaarla'
 const ENDPOINT = (import.meta.env.VITE_CONTACT_ENDPOINT as string | undefined)?.trim() || FORMSPREE_URL
 const EXTERNAL = /^https?:\/\//.test(ENDPOINT)
 
-const PROJECT_TYPES = ['Strona internetowa', 'Landing page', 'Odświeżenie strony', 'SEO i optymalizacja', 'Jeszcze nie wiem']
+const PROJECT_TYPES = ['Strona internetowa', 'Landing page', 'Strona dla restauracji', 'Opieka i rozwój strony', 'Jeszcze nie wiem']
 
 type Values = {
   name: string
   email: string
-  phone: string
   company: string
   type: string
   message: string
@@ -29,14 +28,12 @@ type Errors = Partial<Record<keyof Values, string>>
 type Status = 'idle' | 'sending' | 'success' | 'error' | 'unavailable'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
-const PHONE_RE = /^[+()\d\s-]{7,20}$/
 
 function validate(v: Values): Errors {
   const e: Errors = {}
-  if (v.name.trim().length < 2) e.name = 'Podaj imię i nazwisko (min. 2 znaki).'
+  if (v.name.trim().length < 2) e.name = 'Podaj imię (min. 2 znaki).'
   if (!v.email.trim()) e.email = 'Podaj adres e-mail.'
   else if (!EMAIL_RE.test(v.email.trim())) e.email = 'Ten adres e-mail wygląda na niepoprawny, np. jan@firma.pl.'
-  if (v.phone.trim() && !PHONE_RE.test(v.phone.trim())) e.phone = 'Numer może zawierać cyfry, spacje, „+” i „-”.'
   if (v.message.trim().length < 20) e.message = 'Napisz kilka zdań o projekcie (min. 20 znaków).'
   if (v.message.length > 4000) e.message = 'Wiadomość może mieć maksymalnie 4000 znaków.'
   if (!v.consent) e.consent = 'Potwierdź, że zapoznałeś(-aś) się z polityką prywatności.'
@@ -47,7 +44,6 @@ function apiPayload(v: Values) {
   return {
     name: v.name.trim(),
     email: v.email.trim(),
-    phone: v.phone.trim(),
     company: v.company.trim(),
     type: v.type,
     message: v.message.trim(),
@@ -64,9 +60,8 @@ function apiPayload(v: Values) {
 function formspreePayload(v: Values) {
   return {
     _subject: `Nowe zapytanie ze stronivo.com — ${v.name.trim()}`,
-    'Imię i nazwisko': v.name.trim(),
+    'Imię': v.name.trim(),
     email: v.email.trim(),
-    Telefon: v.phone.trim() || '—',
     Firma: v.company.trim() || '—',
     'Rodzaj projektu': v.type,
     'Wiadomość': v.message.trim(),
@@ -75,7 +70,7 @@ function formspreePayload(v: Values) {
   }
 }
 
-const initial: Values = { name: '', email: '', phone: '', company: '', type: PROJECT_TYPES[0], message: '', consent: false, website: '' }
+const initial: Values = { name: '', email: '', company: '', type: PROJECT_TYPES[0], message: '', consent: false, website: '' }
 
 export function ContactForm() {
   const uid = useId()
@@ -100,7 +95,7 @@ export function ContactForm() {
     ev.preventDefault()
     const errs = validate(values)
     setErrors(errs)
-    setTouched({ name: true, email: true, phone: true, message: true, consent: true })
+    setTouched({ name: true, email: true, message: true, consent: true })
     const firstInvalid = Object.keys(errs)[0]
     if (firstInvalid) {
       formRef.current?.querySelector<HTMLElement>(`[name="${firstInvalid}"]`)?.focus()
@@ -133,20 +128,20 @@ export function ContactForm() {
   const fid = (k: string) => `${uid}-${k}`
 
   const field =
-    'peer w-full rounded-xl border bg-ink-2 px-4 pb-3 pt-7 text-paper placeholder-transparent outline-none transition-[border-color,box-shadow] duration-300 ' +
-    'focus:border-lime focus:shadow-[0_0_0_4px_rgb(158_27_50/0.12)] aria-[invalid=true]:border-[#b42318]'
+    'peer w-full rounded-lg border-2 bg-ink px-4 pb-3 pt-7 text-paper placeholder-transparent outline-none transition-[border-color,box-shadow] duration-300 ' +
+    'focus:border-gold focus:shadow-[0_0_0_4px_rgb(212_162_76/0.35)] aria-[invalid=true]:border-gold'
   const label =
     'pointer-events-none absolute left-4 top-2.5 text-xs text-mist transition-all duration-200 ' +
-    'peer-placeholder-shown:top-[1.15rem] peer-placeholder-shown:text-base peer-focus:top-2.5 peer-focus:text-xs peer-focus:text-lime'
+    'peer-placeholder-shown:top-[1.15rem] peer-placeholder-shown:text-base peer-focus:top-2.5 peer-focus:text-xs peer-focus:text-lime-dim'
 
   return (
     <form ref={formRef} noValidate onSubmit={onSubmit} aria-labelledby={fid('title')} className="relative">
-      <div className="mb-8 flex items-end justify-between gap-4">
-        <h3 id={fid('title')} className="font-display text-2xl font-semibold tracking-tight md:text-3xl">
+      <div className="mb-6 flex items-end justify-between gap-4">
+        <h3 id={fid('title')} className="text-xl font-bold tracking-[-0.02em] md:text-2xl">
           Formularz kontaktowy
         </h3>
-        <p className="shrink-0 text-sm text-mist">
-          <span aria-hidden className="text-lime">*</span> pola wymagane
+        <p className="shrink-0 text-sm text-ink/80">
+          <span aria-hidden>*</span> pola wymagane
         </p>
       </div>
 
@@ -163,10 +158,10 @@ export function ContactForm() {
             onBlur={() => blur('name')}
             aria-invalid={!!err('name')}
             aria-describedby={err('name') ? `${fid('name')}-err` : undefined}
-            className={`${field} border-line`}
+            className={`${field} border-transparent`}
           />
           <label htmlFor={fid('name')} className={label}>
-            Imię i nazwisko <span aria-hidden className="text-lime">*</span>
+            Imię <span aria-hidden className="text-lime">*</span>
           </label>
         </Field>
 
@@ -184,33 +179,14 @@ export function ContactForm() {
             onBlur={() => blur('email')}
             aria-invalid={!!err('email')}
             aria-describedby={err('email') ? `${fid('email')}-err` : undefined}
-            className={`${field} border-line`}
+            className={`${field} border-transparent`}
           />
           <label htmlFor={fid('email')} className={label}>
             E-mail <span aria-hidden className="text-lime">*</span>
           </label>
         </Field>
 
-        <Field id={fid('phone')} error={err('phone')}>
-          <input
-            id={fid('phone')}
-            name="phone"
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel"
-            placeholder=" "
-            value={values.phone}
-            onChange={(e) => set('phone', e.target.value)}
-            onBlur={() => blur('phone')}
-            aria-invalid={!!err('phone')}
-            aria-describedby={err('phone') ? `${fid('phone')}-err` : undefined}
-            className={`${field} border-line`}
-          />
-          <label htmlFor={fid('phone')} className={label}>
-            Telefon (opcjonalnie)
-          </label>
-        </Field>
-
+        <div className="sm:col-span-2">
         <Field id={fid('company')}>
           <input
             id={fid('company')}
@@ -219,16 +195,17 @@ export function ContactForm() {
             placeholder=" "
             value={values.company}
             onChange={(e) => set('company', e.target.value)}
-            className={`${field} border-line`}
+            className={`${field} border-transparent`}
           />
           <label htmlFor={fid('company')} className={label}>
-            Firma (opcjonalnie)
+            Nazwa firmy (opcjonalnie)
           </label>
         </Field>
+        </div>
       </div>
 
       <fieldset className="mt-6">
-        <legend className="mb-3 text-sm text-mist">Czego potrzebujesz?</legend>
+        <legend className="mb-3 text-sm font-semibold text-ink">Rodzaj projektu</legend>
         <div className="flex flex-wrap gap-2">
           {PROJECT_TYPES.map((t) => (
             <label key={t} className="relative">
@@ -240,7 +217,7 @@ export function ContactForm() {
                 onChange={() => set('type', t)}
                 className="peer absolute inset-0 opacity-0"
               />
-              <span className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-line px-4 text-sm text-mist transition-colors peer-checked:border-lime peer-checked:bg-lime peer-checked:text-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-lime hover:text-paper peer-checked:hover:text-ink">
+              <span className="inline-flex min-h-11 cursor-pointer items-center rounded-full border border-ink/45 px-4 text-sm text-ink transition-colors hover:border-ink peer-checked:border-ink peer-checked:bg-ink peer-checked:font-semibold peer-checked:text-lime peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink">
                 {t}
               </span>
             </label>
@@ -262,12 +239,12 @@ export function ContactForm() {
             onBlur={() => blur('message')}
             aria-invalid={!!err('message')}
             aria-describedby={`${fid('message')}-hint${err('message') ? ` ${fid('message')}-err` : ''}`}
-            className={`${field} resize-y border-line`}
+            className={`${field} resize-y border-transparent`}
           />
           <label htmlFor={fid('message')} className={label}>
-            Opowiedz o swoim pomyśle <span aria-hidden className="text-lime">*</span>
+            Wiadomość <span aria-hidden className="text-lime">*</span>
           </label>
-          <p id={`${fid('message')}-hint`} className="mt-2 text-right text-xs tabular-nums text-mist">
+          <p id={`${fid('message')}-hint`} className="mt-2 text-right text-xs tabular-nums text-ink/75">
             {values.message.length} / 4000
           </p>
         </Field>
@@ -293,29 +270,29 @@ export function ContactForm() {
             }}
             aria-invalid={!!err('consent')}
             aria-describedby={err('consent') ? `${fid('consent')}-err` : undefined}
-            className="mt-0.5 size-5 shrink-0 cursor-pointer appearance-none rounded-md border border-line bg-ink-2 bg-center bg-no-repeat transition-colors checked:border-lime checked:bg-lime checked:[background-image:url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2020%2020%22%3E%3Cpath%20d=%22M5%2010.5l3%203%207-7%22%20fill=%22none%22%20stroke=%22%23fbf6ec%22%20stroke-width=%222.4%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3C/svg%3E')] aria-[invalid=true]:border-[#b42318]"
+            className="mt-0.5 size-5 shrink-0 cursor-pointer appearance-none rounded-md border-2 border-ink bg-ink bg-center bg-no-repeat transition-colors checked:border-paper checked:bg-paper checked:[background-image:url('data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2020%2020%22%3E%3Cpath%20d=%22M5%2010.5l3%203%207-7%22%20fill=%22none%22%20stroke=%22%23fbf6ec%22%20stroke-width=%222.4%22%20stroke-linecap=%22round%22%20stroke-linejoin=%22round%22/%3E%3C/svg%3E')] aria-[invalid=true]:border-gold"
           />
-          <label htmlFor={fid('consent')} className="text-sm leading-relaxed text-mist">
+          <label htmlFor={fid('consent')} className="text-sm leading-relaxed text-ink/85">
             Zapoznałem(-am) się z{' '}
-            <a href="/polityka-prywatnosci" className="text-paper underline underline-offset-4 hover:text-lime">
+            <a href="/polityka-prywatnosci" className="font-semibold text-ink underline underline-offset-4">
               polityką prywatności
             </a>{' '}
             i przyjmuję do wiadomości, że podane dane będą przetwarzane w celu odpowiedzi na moje zapytanie.{' '}
-            <span aria-hidden className="text-lime">*</span>
+            <span aria-hidden>*</span>
           </label>
         </div>
         {err('consent') && (
-          <p id={`${fid('consent')}-err`} className="mt-2 pl-8 text-sm text-[#b42318]">
+          <p id={`${fid('consent')}-err`} className="mt-2 pl-8 text-sm font-semibold text-ink">
             {err('consent')}
           </p>
         )}
       </div>
 
       <div className="mt-8 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-        <MagneticButton type="submit" disabled={status === 'sending'} className="disabled:opacity-60">
-          {status === 'sending' ? 'Wysyłanie…' : 'Wyślij wiadomość'}
+        <MagneticButton type="submit" variant="dark" disabled={status === 'sending'} className="w-full disabled:opacity-60 sm:w-auto">
+          {status === 'sending' ? 'Wysyłanie…' : 'Wyślij zapytanie'}
         </MagneticButton>
-        <p className="text-xs text-mist">Odpowiadamy na wiadomości tak szybko, jak to możliwe.</p>
+        <p className="text-sm text-ink/80">Odpowiadamy na wiadomości tak szybko, jak to możliwe.</p>
       </div>
 
       <div ref={statusRef} tabIndex={-1} role="status" aria-live="polite" className="mt-6 outline-none empty:hidden">
@@ -352,7 +329,8 @@ function Field({ id, error, children }: { id: string; error?: string; children: 
     <div className="relative">
       {children}
       {error && (
-        <p id={`${id}-err`} className="mt-2 text-sm text-[#b42318]">
+        <p id={`${id}-err`} className="mt-2 flex items-start gap-2 text-sm font-semibold text-ink">
+          <span aria-hidden className="mt-[0.3em] size-2 shrink-0 rounded-full bg-gold" />
           {error}
         </p>
       )}
@@ -362,8 +340,8 @@ function Field({ id, error, children }: { id: string; error?: string; children: 
 
 function Notice({ tone, title, children }: { tone: 'ok' | 'err'; title: string; children: React.ReactNode }) {
   return (
-    <div className={`rounded-2xl border px-5 py-4 ${tone === 'ok' ? 'border-lime/60 bg-lime/5' : 'border-[#b42318]/50 bg-[#b42318]/5'}`}>
-      <p className={`font-medium ${tone === 'ok' ? 'text-lime' : 'text-[#b42318]'}`}>{title}</p>
+    <div className={`rounded-lg border-l-4 bg-ink px-5 py-4 text-paper ${tone === 'ok' ? 'border-gold' : 'border-danger'}`}>
+      <p className={`font-bold ${tone === 'ok' ? 'text-paper' : 'text-danger'}`}>{title}</p>
       <p className="mt-1 text-sm text-mist">{children}</p>
     </div>
   )

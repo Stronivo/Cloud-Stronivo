@@ -5,7 +5,9 @@ import { Work } from './sections/Work'
 import { Services } from './sections/Services'
 import { Process } from './sections/Process'
 import { About } from './sections/About'
-import { Highlights } from './sections/Highlights'
+import { ValueStrip } from './sections/ValueStrip'
+import { Why } from './sections/Why'
+import { Collaboration } from './sections/Collaboration'
 import { Contact } from './sections/Contact'
 import { Pricing } from './sections/Pricing'
 import { Faq } from './sections/Faq'
@@ -49,7 +51,7 @@ export default function App({ path }: { path: string }) {
         ) : notFound ? (
           <section className="container-x flex min-h-[80svh] flex-col justify-center pt-32">
             <p className="eyebrow">Błąd 404</p>
-            <h1 className="mt-6 text-[clamp(2.6rem,8vw,7rem)] font-semibold leading-[0.95] tracking-[-0.045em]">
+            <h1 className="mt-6 text-[clamp(2.6rem,8vw,7rem)] font-extrabold leading-[0.95] tracking-[-0.05em]">
               Ten kabel prowadzi donikąd.
             </h1>
             <a href="/" className="mt-10 inline-flex min-h-12 w-fit items-center rounded-full bg-lime px-6 font-medium text-ink">
@@ -61,17 +63,32 @@ export default function App({ path }: { path: string }) {
         ) : (
           <>
             <Hero />
-            <Highlights />
+            <ValueStrip />
             {/* Suspense boundaries (no lazy loading): React hydrates the hero and navigation first,
                 then each section in its own short task instead of one long one. */}
             <Lazy>
-              <Services teaser />
+              <Work />
             </Lazy>
             <Lazy>
-              <Pricing limit={4} />
+              <Services />
             </Lazy>
             <Lazy>
-              <CtaBand />
+              <Why />
+            </Lazy>
+            <Lazy>
+              <Process />
+            </Lazy>
+            <Lazy>
+              <About compact />
+            </Lazy>
+            <Lazy>
+              <Collaboration />
+            </Lazy>
+            <Lazy>
+              <Faq />
+            </Lazy>
+            <Lazy>
+              <Contact />
             </Lazy>
           </>
         )}
@@ -93,12 +110,18 @@ function SubPage({ path }: { path: SitePath }) {
     '/uslugi': (
       <>
         {first(<Services />)}
+        <Why />
         <Process />
       </>
     ),
     '/cennik': first(<Pricing />),
     '/realizacje': first(<Work />),
-    '/o-nas': first(<About />),
+    '/o-nas': (
+      <>
+        {first(<About />)}
+        <Collaboration />
+      </>
+    ),
     '/faq': first(<Faq />),
     '/kontakt': first(<Contact />),
   }

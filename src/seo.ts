@@ -35,7 +35,7 @@ const organization = {
   address: { '@type': 'PostalAddress', addressLocality: 'Żory', addressRegion: 'śląskie', addressCountry: 'PL' },
   logo: `${SITE_URL}/icon-512.png`,
   image: OG_IMAGE,
-  slogan: 'Podłączamy Twoją firmę do internetu.',
+  slogan: 'Twoja firma. Nasz design. Nowe możliwości.',
   description:
     'Stronivo projektuje i tworzy nowoczesne strony internetowe i strony WWW dla firm, restauracji i kawiarni. Świadczy usługi na terenie Żor i Śląska, m.in. dla firm z Rybnika, Jastrzębia-Zdroju i Katowic: strony firmowe, landing page, odświeżanie stron oraz SEO i optymalizację.',
   areaServed: [
@@ -45,7 +45,7 @@ const organization = {
     { '@type': 'City', name: 'Katowice' },
     { '@type': 'AdministrativeArea', name: 'Województwo śląskie' },
   ],
-  knowsAbout: ['strony internetowe', 'strony WWW', 'tworzenie stron WWW', 'projektowanie stron internetowych dla firm', 'landing page', 'sklepy internetowe', 'strony dla restauracji', 'odświeżanie stron (redesign)', 'SEO', 'GEO'],
+  knowsAbout: ['strony internetowe', 'strony WWW', 'tworzenie stron WWW', 'projektowanie stron internetowych dla firm', 'landing page', 'sklepy internetowe', 'strony dla restauracji i kawiarni', 'opieka i rozwój stron', 'odświeżanie stron (redesign)', 'SEO'],
   sameAs: SOCIALS.map((s) => s.href),
   // Stronivo is a brand; services are provided by its founder as an unregistered activity (see /informacje-prawne).
   founder: { '@type': 'Person', name: COMPANY.name },
@@ -94,13 +94,13 @@ export const ROUTES: RouteMeta[] = [
   {
     path: '/',
     file: 'index.html',
-    title: 'Strony internetowe i strony WWW – Żory, Śląsk | Stronivo',
+    title: 'Stronivo | Nowoczesne strony internetowe dla firm – Żory, Śląsk',
     description:
-      'Strony internetowe i strony WWW w Żorach i na Śląsku. Projektujemy nowoczesne strony dla firm z Żor, Rybnika, Jastrzębia-Zdroju i Katowic. Sprawdź ofertę!',
+      'Tworzymy nowoczesne strony internetowe dla restauracji, kawiarni i lokalnych firm z Żor i Śląska. Poznaj Stronivo i zbuduj profesjonalny wizerunek swojej marki.',
     canonical: `${SITE_URL}/`,
     jsonLd: {
       '@context': 'https://schema.org',
-      '@graph': [organization, website, page('/', 'Strony internetowe i strony WWW – Żory, Śląsk | Stronivo', { about: { '@id': `${SITE_URL}/#organization` }, primaryImageOfPage: { '@type': 'ImageObject', url: OG_IMAGE, width: 1200, height: 630 } })],
+      '@graph': [organization, website, page('/', 'Stronivo | Nowoczesne strony internetowe dla firm – Żory, Śląsk', { about: { '@id': `${SITE_URL}/#organization` }, primaryImageOfPage: { '@type': 'ImageObject', url: OG_IMAGE, width: 1200, height: 630 } })],
     },
   },
   ...Object.entries(SITE_PAGES).map(([path, p]) => ({
@@ -176,7 +176,7 @@ export function headTags(r: RouteMeta): string {
     `<meta property="og:image" content="${OG_IMAGE}" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
-    `<meta property="og:image:alt" content="Laptop z projektami stron internetowych – Stronivo, strony WWW dla firm z Żor i Śląska." />`,
+    `<meta property="og:image:alt" content="Stronivo – Twoja firma. Nasz design. Nowe możliwości. Laptop ze stroną restauracji Bella Italia (projekt koncepcyjny)." />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     r.jsonLd ? `<script type="application/ld+json">${JSON.stringify(r.jsonLd).replace(/</g, '\\u003c')}</script>` : '',
   ]

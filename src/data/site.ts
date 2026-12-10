@@ -84,42 +84,42 @@ export const SERVICES = [
   {
     no: '01',
     title: 'Strony internetowe',
-    short: 'Strony firmowe',
-    body: 'Projektujemy szybkie, estetyczne i responsywne strony dopasowane do charakteru Twojej firmy.',
-    tags: ['Projekt UI', 'Responsywność', 'CMS na życzenie'],
+    body: 'Strona firmowa z ofertą, realizacjami i kontaktem — zaprojektowana od zera pod Twoją firmę, nie z gotowego szablonu.',
+    audience: 'Firmy usługowe, warsztaty, gabinety, firmy remontowo-budowlane.',
+    benefits: ['Klient szybko znajduje ofertę i kontakt', 'Dobrze działa na telefonie', 'Podstawy SEO od pierwszego dnia'],
+    cta: { label: 'Zobacz ceny stron', href: '/cennik' },
   },
   {
     no: '02',
     title: 'Landing page',
-    short: 'Landing page',
-    body: 'Tworzymy strony nastawione na konkretny cel — kontakt, zapytania i pozyskiwanie klientów.',
-    tags: ['Jeden cel', 'Mocne CTA', 'Formularze'],
+    body: 'Jedna strona z jednym celem: zapytanie, zapis albo telefon. Dobra do reklam w Google i social mediach.',
+    audience: 'Firmy, które promują jedną usługę, wydarzenie lub ofertę.',
+    benefits: ['Jasny komunikat i jeden przycisk', 'Formularz kontaktowy', 'Szybkie ładowanie'],
+    cta: { label: 'Zapytaj o landing page', href: '/kontakt' },
   },
   {
     no: '03',
-    title: 'Odświeżanie stron',
-    short: 'Redesign',
-    body: 'Nadajemy istniejącym witrynom nowoczesny wygląd i poprawiamy komfort użytkowania.',
-    tags: ['Redesign', 'UX', 'Nowa typografia'],
+    title: 'Strony dla restauracji',
+    body: 'Menu, godziny otwarcia, zdjęcia lokalu i dojazd — wszystko, czego gość szuka, zanim do Ciebie przyjdzie.',
+    audience: 'Restauracje, kawiarnie, pizzerie, cukiernie i bary.',
+    benefits: ['Menu czytelne na telefonie', 'Godziny i dojazd zawsze pod ręką', 'Zdjęcia, które budują klimat'],
+    cta: { label: 'Zobacz projekt restauracji', href: '/realizacje' },
   },
   {
     no: '04',
-    title: 'SEO i optymalizacja',
-    short: 'SEO',
-    body: 'Dbamy o techniczne podstawy widoczności w wyszukiwarkach, szybkość działania i prawidłowe wyświetlanie na urządzeniach.',
-    tags: ['Core Web Vitals', 'Meta i Open Graph', 'Dostępność'],
+    title: 'Opieka i rozwój stron',
+    body: 'Odświeżamy istniejące strony i rozbudowujemy je o nowe podstrony, sekcje czy funkcje, gdy firma rośnie.',
+    audience: 'Firmy, które mają już stronę, ale wygląda staro lub słabo działa na telefonie.',
+    benefits: ['Nowoczesny wygląd', 'Lepsza wygoda na telefonie', 'Zmiany i nowe treści, kiedy ich potrzebujesz'],
+    cta: { label: 'Napisz, co chcesz zmienić', href: '/kontakt' },
   },
 ] as const
 
 export const STEPS = [
-  { no: '01', title: 'Rozmowa', body: 'Poznajemy Twoją firmę, cele i oczekiwania.' },
-  { no: '02', title: 'Projekt', body: 'Tworzymy koncepcję wizualną dopasowaną do marki.' },
-  { no: '03', title: 'Realizacja', body: 'Budujemy stronę, dopracowujemy szczegóły i testujemy działanie.' },
-  {
-    no: '04',
-    title: 'Publikacja',
-    body: 'Uruchamiamy gotową witrynę i pomagamy rozpocząć jej funkcjonowanie w internecie.',
-  },
+  { no: '01', title: 'Poznajemy Twoją firmę', body: 'Rozmawiamy o tym, czym się zajmujesz, kim są Twoi klienci i czego oczekujesz od strony. Ustalamy cenę i termin.' },
+  { no: '02', title: 'Projektujemy', body: 'Przygotowujemy układ i wygląd strony dopasowany do Twojej marki.' },
+  { no: '03', title: 'Tworzymy', body: 'Budujemy stronę, dopracowujemy szczegóły i sprawdzamy, jak działa na telefonie, tablecie i komputerze.' },
+  { no: '04', title: 'Publikujemy', body: 'Podłączamy domenę, uruchamiamy stronę i pomagamy w pierwszych krokach. Twoja firma jest w internecie.' },
 ] as const
 
 /** Price list (PLN) — shown in the Cennik section and as offers in structured data. */
@@ -145,6 +145,26 @@ export const FAQ = [
     a: 'Ceny zaczynają się od 300 zł za stronę wizytówkę. Landing page kosztuje 400 zł, strona firmowa 450 zł, a sklep internetowy 800 zł. Pełny cennik znajdziesz w sekcji Cennik. Napisz kilka zdań o swojej firmie, a podpowiemy, który rodzaj strony będzie najlepszy.',
   },
   {
+    q: 'Jak długo trwa realizacja?',
+    a: 'Prosty landing page powstaje szybciej niż rozbudowana strona firmowa. Dokładny termin ustalamy na początku współpracy, zanim zaczniemy pracę, więc od razu wiesz, kiedy strona będzie gotowa.',
+  },
+  {
+    q: 'Czy strona będzie działać na telefonie?',
+    a: 'Tak. Każdą stronę projektujemy z myślą o telefonach, tabletach i komputerach. Większość klientów wchodzi dziś na strony z telefonu, dlatego to dla nas podstawa.',
+  },
+  {
+    q: 'Czy pomagacie z domeną i hostingiem?',
+    a: 'Tak. Pomagamy wybrać i podłączyć domenę oraz hosting, a po zakończeniu prac uruchamiamy gotową stronę, żeby wszystko działało od pierwszego dnia.',
+  },
+  {
+    q: 'Czy mogę później rozbudować stronę?',
+    a: 'Tak. Stronę można później rozbudować o nowe podstrony, sekcje lub funkcje, na przykład blog albo rezerwacje. Zakres i cenę takiej zmiany ustalamy przed rozpoczęciem pracy.',
+  },
+  {
+    q: 'Jak wygląda współpraca?',
+    a: 'Napisz do nas na kontakt@stronivo.com albo przez formularz kontaktowy. Odpiszemy, zadamy kilka pytań o Twoją firmę, ustalimy cenę i termin, a potem projektujemy, budujemy i publikujemy stronę. Przez cały czas rozmawiasz bezpośrednio z osobą, która ją tworzy.',
+  },
+  {
     q: 'Czym zajmuje się Stronivo?',
     a: 'Stronivo to studio stron internetowych z Żor. Projektujemy i tworzymy strony WWW dla firm: strony wizytówki, strony firmowe, landing page, strony restauracji i kawiarni, blogi oraz sklepy internetowe. Odświeżamy też istniejące strony i dbamy o podstawy SEO.',
   },
@@ -157,14 +177,6 @@ export const FAQ = [
     a: 'Sklep internetowy z koszykiem, produktami i zamówieniami online kosztuje 800 zł. Strona restauracji lub kawiarni z menu, godzinami otwarcia, zdjęciami lokalu i dojazdem kosztuje 450 zł. Strona z rezerwacją terminu lub wizyty kosztuje 650 zł.',
   },
   {
-    q: 'Ile trwa wykonanie strony?',
-    a: 'Prosty landing page powstaje szybciej niż rozbudowana strona firmowa. Dokładny termin ustalamy na początku współpracy, zanim zaczniemy pracę, więc od razu wiesz, kiedy strona będzie gotowa.',
-  },
-  {
-    q: 'Czy strona będzie dobrze działać na telefonie?',
-    a: 'Tak. Każdą stronę projektujemy z myślą o telefonach, tabletach i komputerach. Większość klientów wchodzi dziś na strony z telefonu, dlatego to dla nas podstawa.',
-  },
-  {
     q: 'Czy moja strona będzie widoczna w Google?',
     a: 'Dbamy o techniczne podstawy SEO: szybkie ładowanie, poprawne nagłówki, opisy stron i dane dla wyszukiwarek. Nikt uczciwy nie zagwarantuje pierwszego miejsca w Google, ale dobra strona daje na to realną szansę.',
   },
@@ -175,13 +187,5 @@ export const FAQ = [
   {
     q: 'Czy pracujecie tylko w Żorach?',
     a: 'Najczęściej pracujemy dla firm z Żor, Rybnika, Jastrzębia-Zdroju, Katowic i całego Śląska. Wszystko możemy załatwić mailowo, więc odległość nie jest problemem.',
-  },
-  {
-    q: 'Pomożecie z domeną i uruchomieniem strony?',
-    a: 'Tak. Po zakończeniu prac uruchamiamy gotową stronę i pomagamy przy domenie oraz pierwszych krokach, żeby wszystko działało od pierwszego dnia.',
-  },
-  {
-    q: 'Jak zacząć współpracę?',
-    a: 'Napisz do nas na kontakt@stronivo.com albo przez formularz na dole strony. Odpiszemy, zadamy kilka pytań o Twoją firmę i zaproponujemy kolejne kroki.',
   },
 ] as const

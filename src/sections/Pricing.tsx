@@ -8,18 +8,11 @@ const fmt = (n: number) => `${n} zł`
 export function Pricing({ limit }: { limit?: number }) {
   const rows = limit ? PRICING.slice(0, limit) : PRICING
   return (
-    <section id="cennik" aria-labelledby="pricing-title" className="relative border-t border-line/60 py-20 md:py-28">
+    <section id="cennik" aria-labelledby="pricing-title" className="relative py-20 md:py-32">
       <div className="container-x grid gap-12 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-32">
-            <Reveal as="p" className="eyebrow mb-5">
-              Cennik
-            </Reveal>
-            <SplitText
-              id="pricing-title"
-              text={['Jasne ceny,', 'bez niespodzianek.']}
-              className="text-[1.9rem] leading-[1.1] font-semibold tracking-[-0.035em] md:text-[clamp(2.2rem,3.6vw,3.2rem)] md:leading-[1.05]"
-            lineClassName="last:text-lime" />
+            <SplitText id="pricing-title" text={['Jasne ceny,', 'bez niespodzianek.']} className="h-section" />
             <Reveal delay={100}>
               <p className="mt-6 max-w-sm text-base leading-[1.7] text-mist md:text-lg">
                 Stałe ceny za wykonanie strony. Nie wiesz, który rodzaj wybrać? Napisz — doradzimy, co będzie najlepsze dla Twojej firmy.
@@ -35,19 +28,19 @@ export function Pricing({ limit }: { limit?: number }) {
           <table className="w-full border-collapse text-left">
             <caption className="sr-only">Cennik Stronivo — rodzaj strony i cena</caption>
             <thead>
-              <tr className="border-b border-line text-xs uppercase tracking-[0.16em] text-mist">
-                <th scope="col" className="pb-3 font-medium">Rodzaj strony</th>
-                <th scope="col" className="pb-3 text-right font-medium">Cena</th>
+              <tr className="border-b-2 border-paper text-sm text-mist">
+                <th scope="col" className="pb-3 font-semibold">Rodzaj strony</th>
+                <th scope="col" className="pb-3 text-right font-semibold">Cena</th>
               </tr>
             </thead>
             <tbody>
-              {rows.map((p, i) => (
-                <tr key={p.name} className="price-row border-b border-line/70 align-top" style={{ '--i': i } as React.CSSProperties}>
+              {rows.map((p) => (
+                <tr key={p.name} className="price-row border-b border-line/70 align-top">
                   <th scope="row" className="py-4 pr-6 text-left font-normal md:py-5">
-                    <span className="block font-display text-[1.05rem] font-medium tracking-[-0.01em] text-paper md:text-lg">{p.name}</span>
+                    <span className="block text-[1.05rem] font-bold tracking-[-0.015em] text-paper md:text-lg">{p.name}</span>
                     <span className="mt-1 block text-sm leading-relaxed text-mist">{p.desc}</span>
                   </th>
-                  <td className="whitespace-nowrap py-4 text-right font-display text-[1.05rem] font-semibold text-paper md:py-5 md:text-lg">
+                  <td className="whitespace-nowrap py-4 text-right text-[1.05rem] font-bold tabular-nums text-paper md:py-5 md:text-xl">
                     {fmt(p.price)}
                   </td>
                 </tr>

@@ -1,7 +1,7 @@
 /** Wordmark: "Stronivo" with a lime cable drawn through the "o" — echoing the brand mark. */
 export function Logo({ className = '', withCable = true }: { className?: string; withCable?: boolean }) {
   return (
-    <span className={`relative inline-flex items-center font-display font-bold tracking-[-0.045em] ${className}`}>
+    <span className={`relative inline-flex items-center font-logo font-bold tracking-[-0.045em] ${className}`}>
       <span>Stroniv</span>
       <span className="relative">
         o

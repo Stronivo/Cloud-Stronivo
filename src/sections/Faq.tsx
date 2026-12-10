@@ -5,21 +5,14 @@ import { MagneticLink } from '../components/Magnetic'
 
 /** Accordion of common questions. Answers stay in the HTML (only visually collapsed) for search engines. */
 export function Faq() {
-  const [open, setOpen] = useState<number | null>(0)
+  const [open, setOpen] = useState<number | null>(null)
 
   return (
-    <section id="faq" aria-labelledby="faq-title" className="relative border-t border-line/60 py-20 md:py-28">
+    <section id="faq" aria-labelledby="faq-title" className="relative border-t border-line py-20 md:py-32">
       <div className="container-x grid gap-12 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-5">
           <div className="lg:sticky lg:top-32">
-            <Reveal as="p" className="eyebrow mb-5">
-              FAQ
-            </Reveal>
-            <SplitText
-              id="faq-title"
-              text={['Pytania', 'i odpowiedzi.']}
-              className="text-[1.9rem] leading-[1.1] font-semibold tracking-[-0.035em] md:text-[clamp(2.2rem,3.6vw,3.2rem)] md:leading-[1.05]"
-            lineClassName="last:text-lime" />
+            <SplitText id="faq-title" text={['Pytania', 'i odpowiedzi.']} className="h-section" />
             <Reveal delay={120}>
               <p className="mt-6 max-w-sm text-base leading-[1.7] text-mist md:text-lg">
                 Nie ma tu Twojego pytania? Napisz na{' '}
@@ -43,7 +36,7 @@ export function Faq() {
             const isOpen = open === i
             const id = `faq-${i}`
             return (
-              <Reveal as="li" key={item.q} delay={i * 60} className="border-b border-line first:border-t">
+              <li key={item.q} className="border-b border-line first:border-t-2 first:border-paper">
                 <h3>
                   <button
                     type="button"
@@ -54,8 +47,8 @@ export function Faq() {
                     className="group/q flex w-full items-center justify-between gap-6 py-6 text-left md:py-7"
                   >
                     <span
-                      className={`font-display text-lg font-semibold leading-snug tracking-[-0.02em] transition-[color,transform] duration-500 ease-out-expo md:text-[1.4rem] ${
-                        isOpen ? 'translate-x-2 text-lime' : 'group-hover/q:translate-x-2 group-hover/q:text-lime'
+                      className={`text-lg font-bold leading-snug tracking-[-0.02em] transition-colors duration-300 md:text-[1.3rem] ${
+                        isOpen ? 'text-lime' : 'group-hover/q:text-lime'
                       }`}
                     >
                       {item.q}
@@ -89,7 +82,7 @@ export function Faq() {
                     </p>
                   </div>
                 </div>
-              </Reveal>
+              </li>
             )
           })}
         </ul>

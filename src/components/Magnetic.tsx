@@ -4,13 +4,13 @@ import { useFinePointer, useReducedMotion } from '../hooks/useMedia'
 type Variant = 'primary' | 'ghost' | 'dark'
 
 const base =
-  'group/btn relative inline-flex items-center justify-center gap-3 rounded-full font-display font-medium tracking-tight ' +
+  'group/btn relative inline-flex items-center justify-center gap-3 rounded-full font-semibold tracking-[-0.01em] ' +
   'transition-[background-color,color,border-color,box-shadow] duration-300 will-change-transform select-none ' +
   'min-h-12 px-7 text-[0.95rem] sm:min-h-14 sm:px-8 sm:text-base'
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-lime text-ink hover:bg-paper hover:shadow-[0_0_0_6px_rgb(158_27_50/0.14)]',
-  ghost: 'border border-line bg-ink/70 text-paper backdrop-blur-sm hover:border-paper/60 hover:bg-ink',
+  primary: 'bg-lime text-ink hover:bg-paper',
+  ghost: 'border-2 border-paper text-paper hover:bg-paper hover:text-ink',
   dark: 'bg-ink text-paper hover:bg-surface',
 }
 
