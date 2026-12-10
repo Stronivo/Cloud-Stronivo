@@ -41,8 +41,8 @@ export function Pricing({ limit }: { limit?: number }) {
               </tr>
             </thead>
             <tbody>
-              {rows.map((p) => (
-                <tr key={p.name} className="border-b border-line/70 align-top">
+              {rows.map((p, i) => (
+                <tr key={p.name} className="price-row border-b border-line/70 align-top" style={{ '--i': i } as React.CSSProperties}>
                   <th scope="row" className="py-4 pr-6 text-left font-normal md:py-5">
                     <span className="block font-display text-[1.05rem] font-medium tracking-[-0.01em] text-paper md:text-lg">{p.name}</span>
                     <span className="mt-1 block text-sm leading-relaxed text-mist">{p.desc}</span>

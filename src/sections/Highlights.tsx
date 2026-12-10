@@ -1,3 +1,5 @@
+import { Reveal } from '../components/Reveal'
+
 const ITEMS = [
   {
     t: 'Dopasowane do telefonów',
@@ -22,13 +24,13 @@ export function Highlights() {
   return (
     <section aria-label="Dlaczego Stronivo" className="border-y border-line/70 bg-ink-2">
       <ul className="container-x grid grid-cols-1 gap-6 py-8 sm:grid-cols-2 md:py-10 lg:grid-cols-4">
-        {ITEMS.map((it) => (
-          <li key={it.t} className="border-l-2 border-lime pl-4">
+        {ITEMS.map((it, i) => (
+          <Reveal as="li" key={it.t} delay={i * 90} className="hl-item relative pl-4">
             <div>
               <p className="font-display font-medium tracking-[-0.01em] text-paper">{it.t}</p>
               <p className="mt-0.5 text-sm text-mist">{it.d}</p>
             </div>
-          </li>
+          </Reveal>
         ))}
       </ul>
     </section>

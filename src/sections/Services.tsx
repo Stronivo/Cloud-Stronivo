@@ -34,7 +34,7 @@ export function Services({ teaser = false }: { teaser?: boolean }) {
         <ul className="mt-10 grid gap-4 sm:grid-cols-2 md:mt-14 md:gap-5">
           {SERVICES.map((s, i) => (
             <Reveal as="li" key={s.no} delay={(i % 2) * 80}>
-              <article className="flex h-full flex-col rounded-[22px] border border-line bg-ink-2 p-6 transition-colors hover:border-lime/40 md:p-8">
+              <article className="lift-card relative flex h-full flex-col overflow-hidden rounded-[22px] border border-line bg-ink-2 p-6 md:p-8">
                 <div className="flex items-center justify-between gap-4">
                   <span aria-hidden className="font-display text-sm font-medium text-lime">{s.no}</span>
                 </div>
