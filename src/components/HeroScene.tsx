@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties } from 'react'
+import { type CSSProperties } from 'react'
 
 /**
  * Hero picture, assembled from layers of the hero photo (1672 × 941) so it can animate:
@@ -14,38 +14,17 @@ const ORIGIN = { x: 1330, y: 500 } // middle of the laptop screen
 
 // bounding boxes of the cut-out cards (see public/img/hero/c*.webp); back to front
 const CARDS = [
-  { id: 'c3', x: 1204, y: 246, w: 229, h: 389, d: 1000, k: 0.06 },
-  { id: 'c2', x: 864, y: 222, w: 432, h: 401, d: 1180, k: 0.12 },
-  { id: 'c1', x: 704, y: 204, w: 465, h: 403, d: 1360, k: 0.2 },
+  { id: 'c3', x: 1204, y: 246, w: 229, h: 389, d: 1000 },
+  { id: 'c2', x: 864, y: 222, w: 432, h: 401, d: 1180 },
+  { id: 'c1', x: 704, y: 204, w: 465, h: 403, d: 1360 },
 ]
 
 const u = (n: number) => `calc(var(--u) * ${n})`
 const pct = (n: number, of: number) => `${(n / of) * 100}%`
 
 export function HeroScene({ className = '' }: { className?: string }) {
-  const root = useRef<HTMLDivElement>(null)
-
-  // Scroll: the cards keep drifting up out of the laptop, each at its own speed.
-  useEffect(() => {
-    const el = root.current
-    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    let raf = 0
-    const update = () => {
-      raf = 0
-      el.style.setProperty('--sy', Math.min(window.scrollY, window.innerHeight * 1.2).toFixed(0))
-    }
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update)
-    }
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => {
-      window.removeEventListener('scroll', onScroll)
-      cancelAnimationFrame(raf)
-    }
-  }, [])
-
   return (
-    <div ref={root} className={`hero-scene relative aspect-[1672/941] ${className}`}>
+    <div className={`hero-scene relative aspect-[1672/941] ${className}`}>
       <div className="hs-grid absolute inset-0">
         <img
           src="/img/hero/base-1672.webp"
@@ -112,7 +91,6 @@ export function HeroScene({ className = '' }: { className?: string }) {
                 '--dx': u(Math.round((ORIGIN.x - (c.x + c.w / 2)) * 0.3)),
                 '--dy': u(Math.round((ORIGIN.y - (c.y + c.h / 2)) * 0.3)),
                 '--d': c.d,
-                '--k': c.k,
               } as CSSProperties
             }
           >
