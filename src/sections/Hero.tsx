@@ -28,18 +28,14 @@ export function Hero() {
         <div className="lg:col-span-7">
           <h1 id="hero-title" className="font-display text-[clamp(2.6rem,11vw,4.2rem)] font-extrabold leading-[0.96] tracking-[-0.045em] [word-spacing:0.04em] lg:text-[clamp(4rem,5.7vw,6.2rem)]">
             <span className="hero-line" style={delay(60)}>
-              <span>
-                Twoja firma<Dot />
-              </span>
+              <span>Podłączamy</span>
             </span>{' '}
             <span className="hero-line" style={delay(170)}>
-              <span>
-                Nasz design<Dot />
-              </span>
+              <span>Twoją firmę</span>
             </span>{' '}
             <span className="hero-line" style={delay(280)}>
               <span>
-                Nowe możliwości<Dot />
+                do internetu<Dot />
               </span>
             </span>
           </h1>

@@ -35,7 +35,7 @@ const organization = {
   address: { '@type': 'PostalAddress', addressLocality: 'Żory', addressRegion: 'śląskie', addressCountry: 'PL' },
   logo: `${SITE_URL}/icon-512.png`,
   image: OG_IMAGE,
-  slogan: 'Twoja firma. Nasz design. Nowe możliwości.',
+  slogan: 'Podłączamy Twoją firmę do internetu.',
   description:
     'Stronivo projektuje i tworzy nowoczesne strony internetowe i strony WWW dla firm, restauracji i kawiarni. Świadczy usługi na terenie Żor i Śląska, m.in. dla firm z Rybnika, Jastrzębia-Zdroju i Katowic: strony firmowe, landing page, odświeżanie stron oraz SEO i optymalizację.',
   areaServed: [
@@ -176,7 +176,7 @@ export function headTags(r: RouteMeta): string {
     `<meta property="og:image" content="${OG_IMAGE}" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
-    `<meta property="og:image:alt" content="Stronivo – Twoja firma. Nasz design. Nowe możliwości. Laptop ze stroną restauracji Bella Italia (projekt koncepcyjny)." />`,
+    `<meta property="og:image:alt" content="Stronivo – Podłączamy Twoją firmę do internetu. Laptop ze stroną restauracji Bella Italia (projekt koncepcyjny)." />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     r.jsonLd ? `<script type="application/ld+json">${JSON.stringify(r.jsonLd).replace(/</g, '\\u003c')}</script>` : '',
   ]

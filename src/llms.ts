@@ -30,7 +30,7 @@ export function llmsTxt(): string {
   return [
     '# Stronivo',
     '',
-    `> Stronivo to studio stron internetowych z Żor (Śląsk). Projektuje i tworzy nowoczesne, szybkie strony WWW dla firm, restauracji i kawiarni z Żor, Rybnika, Jastrzębia-Zdroju, Katowic i całego Śląska. Ceny od ${zl(minPrice)} do ${zl(maxPrice)}. Hasło: „Twoja firma. Nasz design. Nowe możliwości.”`,
+    `> Stronivo to studio stron internetowych z Żor (Śląsk). Projektuje i tworzy nowoczesne, szybkie strony WWW dla firm, restauracji i kawiarni z Żor, Rybnika, Jastrzębia-Zdroju, Katowic i całego Śląska. Ceny od ${zl(minPrice)} do ${zl(maxPrice)}. Hasło: „Podłączamy Twoją firmę do internetu.”`,
     '',
     '## Najważniejsze fakty',
     '',
