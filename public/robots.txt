@@ -1,4 +1,26 @@
+# Stronivo – strony internetowe, Żory i Śląsk
+# Wyszukiwarki i asystenci AI są mile widziani. Streszczenie dla AI: https://www.stronivo.com/llms.txt
+
 User-agent: *
+Allow: /
+Disallow: /api/
+
+# AI search and assistants (GEO)
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: GPTBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bingbot
+User-agent: CCBot
+User-agent: meta-externalagent
+User-agent: DuckAssistBot
+User-agent: MistralAI-User
 Allow: /
 Disallow: /api/
 

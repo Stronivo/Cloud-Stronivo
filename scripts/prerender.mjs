@@ -8,7 +8,7 @@ const root = resolve(import.meta.dirname, '..')
 const dist = join(root, 'dist')
 const ssrDir = join(root, '.ssr')
 
-const { render, ROUTES, headTags } = await import(pathToFileURL(join(ssrDir, 'entry-server.js')).href)
+const { render, ROUTES, headTags, llmsTxt, llmsFullTxt } = await import(pathToFileURL(join(ssrDir, 'entry-server.js')).href)
 const template = readFileSync(join(dist, 'index.html'), 'utf8')
 
 // Preload the display font used by the hero headline (latin + latin-ext for Polish letters).
@@ -39,5 +39,10 @@ for (const route of ROUTES) {
   writeFileSync(join(dist, route.file), html)
   console.log(`prerendered ${route.path.padEnd(22)} → dist/${route.file} (${(html.length / 1024).toFixed(1)} kB)`)
 }
+
+// GEO: plain-text summaries for AI assistants (https://llmstxt.org), built from the same data as the pages.
+writeFileSync(join(dist, 'llms.txt'), llmsTxt())
+writeFileSync(join(dist, 'llms-full.txt'), llmsFullTxt())
+console.log('wrote dist/llms.txt, dist/llms-full.txt')
 
 rmSync(ssrDir, { recursive: true, force: true })

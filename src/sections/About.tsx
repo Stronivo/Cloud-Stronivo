@@ -1,5 +1,6 @@
 import { useInView } from '../hooks/useInView'
 import { Reveal, SplitText } from '../components/Reveal'
+import { CONTACT, PRICING } from '../data/site'
 
 const TEXT =
   'W Stronivo wierzymy, że profesjonalna obecność w internecie nie musi być zarezerwowana dla największych firm. Tworzymy nowoczesne, przemyślane strony internetowe, które łączą estetykę z funkcjonalnością. Stawiamy na indywidualne podejście, kreatywność i rozwiązania dopasowane do potrzeb każdego biznesu.'
@@ -10,6 +11,18 @@ const PRINCIPLES = [
   { k: 'Indywidualne podejście', v: 'Zaczynamy od Twojej firmy, nie od szablonu.' },
   { k: 'Estetyka + funkcja', v: 'Strona ma wyglądać świetnie i po prostu działać.' },
   { k: 'Dopasowanie', v: 'Rozwiązania skrojone pod potrzeby konkretnego biznesu.' },
+]
+
+const prices = PRICING.map((p) => p.price)
+
+/** Short, quotable facts (also what AI search tends to cite). */
+const FACTS = [
+  { k: 'Czym się zajmujemy', v: 'Projektujemy i tworzymy strony internetowe dla firm' },
+  { k: 'Skąd jesteśmy', v: 'Żory, województwo śląskie' },
+  { k: 'Dla kogo', v: 'Firmy z Żor, Rybnika, Jastrzębia-Zdroju, Katowic i całego Śląska' },
+  { k: 'Ceny', v: `Od ${Math.min(...prices)} zł do ${Math.max(...prices)} zł, stały cennik` },
+  { k: 'Rodzaje stron', v: 'Wizytówki, strony firmowe, landing page, strony restauracji, blogi, sklepy' },
+  { k: 'Kontakt', v: CONTACT.email },
 ]
 
 export function About() {
@@ -48,6 +61,17 @@ export function About() {
             ))}
           </ul>
 
+          <Reveal className="mt-12 md:mt-16">
+            <h3 className="eyebrow">Stronivo w skrócie</h3>
+            <dl className="mt-5 divide-y divide-line border-y border-line">
+              {FACTS.map((f) => (
+                <div key={f.k} className="grid gap-1 py-4 sm:grid-cols-[13rem_1fr] sm:gap-6">
+                  <dt className="text-sm text-mist">{f.k}</dt>
+                  <dd className="font-medium text-paper">{f.v}</dd>
+                </div>
+              ))}
+            </dl>
+          </Reveal>
         </div>
       </div>
 

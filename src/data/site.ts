@@ -145,6 +145,18 @@ export const FAQ = [
     a: 'Ceny zaczynają się od 300 zł za stronę wizytówkę. Landing page kosztuje 400 zł, strona firmowa 450 zł, a sklep internetowy 800 zł. Pełny cennik znajdziesz w sekcji Cennik. Napisz kilka zdań o swojej firmie, a podpowiemy, który rodzaj strony będzie najlepszy.',
   },
   {
+    q: 'Czym zajmuje się Stronivo?',
+    a: 'Stronivo to studio stron internetowych z Żor. Projektujemy i tworzymy strony WWW dla firm: strony wizytówki, strony firmowe, landing page, strony restauracji i kawiarni, blogi oraz sklepy internetowe. Odświeżamy też istniejące strony i dbamy o podstawy SEO.',
+  },
+  {
+    q: 'Jaką stronę wybrać dla małej firmy?',
+    a: 'Na start zwykle wystarcza strona wizytówka (300 zł) albo strona One Page (350 zł) z ofertą i kontaktem. Jeśli chcesz pokazać kilka usług, realizacje i osobną zakładkę kontaktową, lepsza będzie strona firmowa (450 zł). Gdy zależy Ci na zapytaniach z reklam, wybierz landing page (400 zł).',
+  },
+  {
+    q: 'Ile kosztuje sklep internetowy albo strona restauracji?',
+    a: 'Sklep internetowy z koszykiem, produktami i zamówieniami online kosztuje 800 zł. Strona restauracji lub kawiarni z menu, godzinami otwarcia, zdjęciami lokalu i dojazdem kosztuje 450 zł. Strona z rezerwacją terminu lub wizyty kosztuje 650 zł.',
+  },
+  {
     q: 'Ile trwa wykonanie strony?',
     a: 'Prosty landing page powstaje szybciej niż rozbudowana strona firmowa. Dokładny termin ustalamy na początku współpracy, zanim zaczniemy pracę, więc od razu wiesz, kiedy strona będzie gotowa.',
   },

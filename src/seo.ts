@@ -45,11 +45,13 @@ const organization = {
     { '@type': 'City', name: 'Katowice' },
     { '@type': 'AdministrativeArea', name: 'Województwo śląskie' },
   ],
-  knowsAbout: ['strony internetowe', 'strony WWW', 'tworzenie stron WWW', 'projektowanie stron internetowych dla firm', 'landing page', 'SEO'],
+  knowsAbout: ['strony internetowe', 'strony WWW', 'tworzenie stron WWW', 'projektowanie stron internetowych dla firm', 'landing page', 'sklepy internetowe', 'strony dla restauracji', 'odświeżanie stron (redesign)', 'SEO', 'GEO'],
   sameAs: SOCIALS.map((s) => s.href),
   // Stronivo is a brand; services are provided by its founder as an unregistered activity (see /informacje-prawne).
   founder: { '@type': 'Person', name: COMPANY.name },
   priceRange: '300–800 zł',
+  knowsLanguage: 'pl',
+  contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', email: CONTACT.email, availableLanguage: 'Polish', areaServed: 'PL' },
   hasOfferCatalog: {
     '@type': 'OfferCatalog',
     name: 'Cennik Stronivo',
@@ -57,7 +59,8 @@ const organization = {
       '@type': 'Offer',
       price: p.price,
       priceCurrency: 'PLN',
-      itemOffered: { '@type': 'Service', name: p.name, areaServed: 'Żory i województwo śląskie' },
+      url: `${SITE_URL}/cennik`,
+      itemOffered: { '@type': 'Service', name: p.name, description: p.desc, areaServed: 'Żory i województwo śląskie' },
     })),
   },
 }

@@ -3,6 +3,7 @@ import { prerender } from 'react-dom/static'
 import App from './App'
 
 export { ROUTES, headTags } from './seo'
+export { llmsTxt, llmsFullTxt } from './llms'
 
 const tree = (path: string) => (
   <StrictMode>
