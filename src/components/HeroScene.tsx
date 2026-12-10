@@ -3,7 +3,7 @@ import { useEffect, useRef, type CSSProperties } from 'react'
 /**
  * Hero picture, assembled from layers of the hero photo (1672 × 941) so it can animate:
  * a plug slides into the laptop's port, the screen flashes, and the three website cards
- * (cut out of the photo) fly out of the screen to their exact places — the last frame is the photo.
+ * (cut out of the photo) glide out of the screen to their exact places — the last frame is the photo.
  *
  * `--u` is one photo pixel (container width / 1672), shared by the HTML and SVG layers.
  */
@@ -14,9 +14,9 @@ const ORIGIN = { x: 1330, y: 500 } // middle of the laptop screen
 
 // bounding boxes of the cut-out cards (see public/img/hero/c*.webp); back to front
 const CARDS = [
-  { id: 'c3', x: 1204, y: 246, w: 229, h: 389, d: 1850, k: 0.06 },
-  { id: 'c2', x: 864, y: 222, w: 432, h: 401, d: 2000, k: 0.12 },
-  { id: 'c1', x: 704, y: 204, w: 465, h: 403, d: 2150, k: 0.2 },
+  { id: 'c3', x: 1204, y: 246, w: 229, h: 389, d: 1000, k: 0.06 },
+  { id: 'c2', x: 864, y: 222, w: 432, h: 401, d: 1180, k: 0.12 },
+  { id: 'c1', x: 704, y: 204, w: 465, h: 403, d: 1360, k: 0.2 },
 ]
 
 const u = (n: number) => `calc(var(--u) * ${n})`
@@ -108,8 +108,9 @@ export function HeroScene({ className = '' }: { className?: string }) {
                 top: pct(c.y, H),
                 width: pct(c.w, W),
                 height: pct(c.h, H),
-                '--dx': u(ORIGIN.x - (c.x + c.w / 2)),
-                '--dy': u(ORIGIN.y - (c.y + c.h / 2)),
+                // start a short way back toward the screen, then glide straight to the final spot
+                '--dx': u(Math.round((ORIGIN.x - (c.x + c.w / 2)) * 0.3)),
+                '--dy': u(Math.round((ORIGIN.y - (c.y + c.h / 2)) * 0.3)),
                 '--d': c.d,
                 '--k': c.k,
               } as CSSProperties
