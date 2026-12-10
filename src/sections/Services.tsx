@@ -15,7 +15,7 @@ export function Services({ teaser = false }: { teaser?: boolean }) {
             </Reveal>
             <SplitText
               id="services-title"
-              text={['Strony internetowe', 'dla firm z Żor i Śląska']}
+              text={['Wszystko, czego potrzebuje', 'Twoja firma w sieci.']}
               className="text-[1.9rem] leading-[1.1] font-semibold tracking-[-0.035em] md:text-[clamp(2.2rem,3.6vw,3.2rem)] md:leading-[1.05]"
             />
           </div>

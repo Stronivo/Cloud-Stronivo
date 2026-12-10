@@ -17,9 +17,9 @@ export function Pricing({ limit }: { limit?: number }) {
             </Reveal>
             <SplitText
               id="pricing-title"
-              text={['Cennik stron', 'internetowych']}
+              text={['Jasne ceny,', 'bez niespodzianek.']}
               className="text-[1.9rem] leading-[1.1] font-semibold tracking-[-0.035em] md:text-[clamp(2.2rem,3.6vw,3.2rem)] md:leading-[1.05]"
-            />
+            lineClassName="last:text-lime" />
             <Reveal delay={100}>
               <p className="mt-6 max-w-sm text-base leading-[1.7] text-mist md:text-lg">
                 Stałe ceny za wykonanie strony. Nie wiesz, który rodzaj wybrać? Napisz — doradzimy, co będzie najlepsze dla Twojej firmy.

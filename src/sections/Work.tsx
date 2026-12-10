@@ -21,9 +21,9 @@ export function Work() {
             </Reveal>
             <SplitText
               id="work-title"
-              text="Wybrane projekty"
+              text={['Nie tylko projektujemy.', 'Tworzymy wrażenie.']}
               className="text-[1.9rem] leading-[1.1] font-semibold tracking-[-0.035em] md:text-[clamp(2.2rem,3.6vw,3.2rem)] md:leading-[1.05]"
-            />
+            lineClassName="last:text-mist" />
           </div>
           <Reveal className="md:col-span-4 md:pb-3" delay={200}>
             <p className="text-lg leading-relaxed text-mist">

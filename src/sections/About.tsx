@@ -22,9 +22,9 @@ export function About() {
           </Reveal>
           <SplitText
             id="about-title"
-            text="Kim jesteśmy"
+            text={['Małe studio.', 'Wielkie pomysły.']}
             className="text-[1.9rem] leading-[1.1] font-semibold tracking-[-0.035em] md:text-[clamp(2.2rem,3.6vw,3.2rem)] md:leading-[1.05]"
-          />
+          lineClassName="last:text-lime" />
         </div>
 
         <div className="lg:col-span-8">
