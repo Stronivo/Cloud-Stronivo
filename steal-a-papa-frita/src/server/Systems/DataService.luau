@@ -112,6 +112,15 @@ local function migrate(data: any): PlayerData
 	return data :: PlayerData
 end
 
+-- Errors that retrying can never fix (unpublished place / Studio API access off).
+local function isApiAccessError(err: any): boolean
+	local text = tostring(err)
+	return text:find("StudioAccessToApisNotAllowed") ~= nil
+		or text:find("API Services") ~= nil
+		or text:find("403") ~= nil
+		or text:find("publish") ~= nil
+end
+
 -- pcall + exponential backoff. Returns ok, result/error.
 local function withRetry(label: string, fn: () -> ...any): (boolean, any)
 	local delaySeconds = 1
@@ -123,6 +132,9 @@ local function withRetry(label: string, fn: () -> ...any): (boolean, any)
 		end
 		lastError = result
 		warn(`[DataService] {label} intento {attempt}/{CALL_ATTEMPTS} falló: {result}`)
+		if isApiAccessError(result) then
+			break
+		end
 		if attempt < CALL_ATTEMPTS then
 			task.wait(delaySeconds)
 			delaySeconds = math.min(delaySeconds * 2, 16)
@@ -133,13 +145,6 @@ end
 
 local function keyFor(player: Player): string
 	return "u_" .. player.UserId
-end
-
-local function isApiAccessError(err: any): boolean
-	local text = tostring(err)
-	return text:find("StudioAccessToApisNotAllowed") ~= nil
-		or text:find("API Services") ~= nil
-		or text:find("403") ~= nil
 end
 
 type LoadResult = "ok" | "locked" | "error"

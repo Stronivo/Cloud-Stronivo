@@ -10,18 +10,33 @@ type System = {
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Remotes")).setup()
 
+-- Systems whose init() others depend on run first, in this order.
+local FIRST = { "MapBuilder", "DataService" }
+
 local systemsFolder = script:FindFirstChild("Systems")
 local systems: { [string]: System } = {}
+local order: { string } = {}
 
 if systemsFolder then
 	for _, child in systemsFolder:GetChildren() do
 		if child:IsA("ModuleScript") then
 			systems[child.Name] = (require :: any)(child)
+			table.insert(order, child.Name)
 		end
 	end
 end
 
-for name, system in systems do
+table.sort(order, function(a: string, b: string)
+	local ia = table.find(FIRST, a) or math.huge
+	local ib = table.find(FIRST, b) or math.huge
+	if ia ~= ib then
+		return ia < ib
+	end
+	return a < b
+end)
+
+for _, name in order do
+	local system = systems[name]
 	if system.init then
 		local ok, err = pcall(system.init, system)
 		if not ok then
@@ -30,7 +45,8 @@ for name, system in systems do
 	end
 end
 
-for name, system in systems do
+for _, name in order do
+	local system = systems[name]
 	if system.start then
 		task.spawn(function()
 			local ok, err = pcall(system.start, system)

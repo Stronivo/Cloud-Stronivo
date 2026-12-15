@@ -223,7 +223,7 @@ function SpeedService.init(_self: any)
 	DataService.ProfileLoaded:Connect(function(player)
 		SpeedService.applyWalkSpeed(player)
 	end)
-	Players.PlayerAdded:Connect(function(player)
+	local function hook(player: Player)
 		player.CharacterAdded:Connect(function(character)
 			character:WaitForChild("Humanoid", 5)
 			SpeedService.applyWalkSpeed(player)
@@ -231,7 +231,11 @@ function SpeedService.init(_self: any)
 		player:GetAttributeChangedSignal("Carrying"):Connect(function()
 			SpeedService.applyWalkSpeed(player)
 		end)
-	end)
+	end
+	Players.PlayerAdded:Connect(hook)
+	for _, player in Players:GetPlayers() do
+		hook(player)
+	end
 	Players.PlayerRemoving:Connect(function(player)
 		track[player] = nil
 		lockedHint[player] = nil
