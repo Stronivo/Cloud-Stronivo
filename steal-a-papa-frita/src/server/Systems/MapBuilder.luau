@@ -1102,7 +1102,9 @@ local function buildDesert(f: Folder, center: Vector3)
 		parent = f,
 	})
 	exitPad:SetAttribute("TeleportTo", pyramidCenter + Vector3.new(0, 3, -32))
-	table.insert(MapBuilder.secretSpots, CFrame.new(roomCenter + Vector3.new(0, 3, 0)))
+	-- Rey spot in the corner opposite Fantasma: both prompts use E and the nearer
+	-- one wins, so they must not share the spot where the drop lands you.
+	table.insert(MapBuilder.secretSpots, CFrame.new(roomCenter + Vector3.new(7, 3, -7)))
 	MapBuilder.fantasmaSpot = CFrame.new(roomCenter + Vector3.new(-6, 3, -6))
 
 	for _ = 1, 12 do
