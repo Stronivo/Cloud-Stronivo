@@ -1,7 +1,7 @@
 # STEAL A PAPA FRITA — stan budowy
 
-Status: **kod wszystkich etapów 1–10 napisany**. Testy statyczne przechodzą (StyLua, Selene, luau-lsp `--!strict`, `rojo build`).
-**Nie było jeszcze testu w Roblox Studio.** Pierwsze uruchomienie może pokazać błędy w Output. Do naprawy w następnej sesji z MCP.
+Status: **kod etapów 1–10 napisany i przetestowany w Roblox Studio** (15.12.2026, przez Studio MCP, jeden gracz).
+Testy statyczne przechodzą (StyLua, Selene, luau-lsp `--!strict`, `rojo build`). Po Play w Output nie ma błędów z kodu gry.
 
 ## Jak uruchomić
 
@@ -10,7 +10,9 @@ Status: **kod wszystkich etapów 1–10 napisany**. Testy statyczne przechodzą 
    ```powershell
    rojo serve
    ```
-3. W Studio: zakładka **Plugins → Rojo → Connect**.
+   Wersja Rojo w `rokit.toml` to **7.7.1**. Musi się zgadzać z pluginem w Studio, bo 7.4.4 nie łączy się z pluginem 7.7.1.
+3. W Studio: zakładka **Plugins → Rojo → Connect**, potem **Accept**.
+   Za pierwszym razem pluginowi Rojo trzeba nadać uprawnienie **Script Injection** (*Plugins → Manage Plugins*).
 4. **Play**. Mapa buduje się z kodu przy starcie serwera (folder `Workspace.PapaMap`).
 5. Alternatywa bez synchronizacji: `rojo build -o build/StealAPapaFrita.rbxl`, potem otwórz plik w Studio.
 
@@ -22,29 +24,47 @@ Zapis danych (DataStore) działa po pierwszej publikacji i po włączeniu *Game 
 |---|---|
 | `/monedas 1000000` | dodaje monety |
 | `/velocidad 5000000` | dodaje Speed (odblokowuje światy) |
-| `/evento Viernes` (`Invasion`, `GoldenRain`, `SpeedRush`, `SecretFry`) | odpala event od razu |
+| `/evento Viernes` (`Invasion`, `GoldenRain`, `SpeedRush`, `SecretFry`) | odpala event od razu (nic nie robi, gdy inny event trwa) |
 | `/papa Rey dorada` | dodaje postać do bazy (id z `Config/Papas.luau`) |
-| `/mundo Space` | teleport do świata |
+| `/mundo Space` | teleport do świata (tylko odblokowanego, więc najpierw `/velocidad`) |
 | `/renacer`, `/reset` | rebirth +1 / reset postępu |
 
 ## Checklista testów w Studio
 
-- [ ] Output bez czerwonych błędów po Play; widać `[Server] Steal a Papa Frita listo`.
-- [ ] Spawn w swojej bazie, tabliczka „Base de …”, 10 jasnych slotów + 10 przyciemnionych.
-- [ ] Taśmociąg w hubie: papas jadą, billboard z ceną i $/s, prompt „Comprar”.
-- [ ] Zakup za `/monedas`: papa nad głową, zielona wiązka do bazy, po wejściu do bazy pojawia się na slocie.
-- [ ] Monety rosną na slocie; płytka COBRAR przenosi je do licznika.
-- [ ] Bieżnia T1: bieg na niej daje +Speed/s; WalkSpeed rośnie; wyższe bieżnie w Tienda.
-- [ ] Speed track: kolejne bramki podświetlają się na zielono, okrążenie daje Speed.
-- [ ] Orby w hubie dają Speed.
-- [ ] Portale: zablokowany pokazuje próg; po `/velocidad 5000000` teleport działa; zmienia się światło.
-- [ ] Okna: Tienda, Colección (podglądy 3D), Mejoras, Mundos, Renacer, Premios.
-- [ ] **2 graczy** (*Test → Clients and Servers → 2 Players*): kradzież (przytrzymaj E), alert „¡TE ROBAN!” + wiązka, dotknięcie złodzieja zwraca papę, dostarczenie przenosi papę.
-- [ ] Candado: lasery zabijają obcych, timer w prawym dolnym rogu, cooldown 60 s.
-- [ ] Ochrona nowego gracza (5 min) blokuje kradzież.
-- [ ] Każdy event przez `/evento …`: banner, timer, deszcz frytek / złote kule / niebieski filtr, Taco na taśmie, dzikie papas, Rey w sekretnym miejscu.
-- [ ] Sekrety: przycisk za wodospadem (PAPOI!), luźna cegła w piramidzie → pokój z Fantasmą, krater wulkanu.
-- [ ] Telefon: *Test → Device* (np. iPhone SE), UI się mieści.
+Wynik testu z 15.12.2026 (MCP, 1 gracz). [x] działa, [ ] nieprzetestowane.
+
+- [x] Output bez czerwonych błędów po Play; widać `[Server] Steal a Papa Frita listo`. (Jedyny komunikat `rbxassetid://203785492 … Asset type does not match` pochodzi z awatara gracza, nie z kodu gry.)
+- [x] Spawn w swojej bazie, tabliczka „Base de …”, 10 jasnych slotów + 10 przyciemnionych.
+- [x] Taśmociąg w hubie: papas jadą, billboard z rzadkością, ceną i $/s, prompt „Comprar”.
+- [x] Zakup za `/monedas`: papa nad głową, komunikat, po wejściu do bazy papa stoi na slocie.
+- [x] Monety rosną na slocie; płytka COBRAR przenosi je do licznika.
+- [x] Bieżnia T1: bieg daje +Speed, WalkSpeed rośnie, gracz utrzymuje się na taśmie (po poprawce).
+- [x] Speed track: bramki 1→8→1 liczą się po kolei, okrążenie daje Speed.
+- [x] Orby w hubie dają Speed.
+- [x] Portale: zablokowany pokazuje próg; po `/velocidad 5000000` teleport do Golden Desert działa, niesiona papa leci razem z graczem.
+- [x] Okna: Tienda, Colección (podglądy 3D, sylwetki nieodkrytych), Mejoras (zakup Más Espacio: 10→12 slotów), Mundos, Renacer (rebirth działa: reset Speed, papas zostają), Premios (odbiór dnia 1: +$500).
+- [ ] **2 graczy** (*Test → Clients and Servers → 2 Players*): kradzież, alert „¡TE ROBAN!”, odbicie, dostarczenie. **MCP nie uruchamia testu wielu graczy, do sprawdzenia ręcznie.**
+- [x] Candado: przycisk włącza lasery, timer „Candado: 0:58” w prawym dolnym rogu, cooldown 60 s. Zabijanie obcych wymaga 2 graczy (nieprzetestowane).
+- [ ] Ochrona nowego gracza (5 min) blokuje kradzież: timer „Protegido” działa, blokada kradzieży wymaga 2 graczy.
+- [x] Eventy przez `/evento …`: banner i timer dla wszystkich 5; Viernes (Taco na taśmie, deszcz frytek), GoldenRain (złote papas, deszcz), SpeedRush (niebieski filtr), Invasion (20 dzikich papas, złapanie daje monety), SecretFry (Rey w sekretnym miejscu, zakup działa).
+- [x] Sekrety: przycisk za wodospadem (PAPOI! +$5K), luźna cegła w piramidzie → pokój z Fantasmą (złapanie i wyjście działają). Krater wulkanu: tylko jako miejsce Reya, nie trafił się w losowaniu.
+- [~] Telefon (Galaxy A06, 705×338): wszystko mieści się na ekranie, czat nie zasłania menu. Przyciski menu mają tylko ~63×23 px (zalecane ≥ 44 px dla dotyku). Okien na telefonie nie udało się otworzyć przez MCP.
+
+## Poprawki po teście w Studio
+
+- Rojo 7.4.4 → 7.7.1 (`rokit.toml`), bo stary serwer nie łączył się z pluginem.
+- Billboardy: `string.upper` psuł akcenty („COMúN”, „MíTICA”). Nowa funkcja `Format.upper`.
+- Bieżnia pchała z prędkością 22 studs/s przy WalkSpeed 16, więc nowy gracz spadał z taśmy. Teraz pcha z prędkością 12.
+- Menu boczne było zasłonięte przez okno czatu Robloxa i TIENDA nie dało się kliknąć. Menu przesunięte niżej.
+- Rey (SecretFry) pod piramidą pojawiał się obok Fantasmy, której prompt (też na E) wygrywał, więc nie dało się kupić Reya. Przeniesiony do przeciwnego rogu pokoju.
+
+## Do sprawdzenia / znane uwagi
+
+- Test 2 graczy (kradzież, lasery, ochrona) tylko ręcznie.
+- Przyciski menu na małych telefonach są niskie (~23 px).
+- Toast z powiadomieniem nachodzi na dolny przycisk otwartego okna (np. RECLAMAR). Kosmetyka.
+- Niesiona papa wisi wysoko nad głową (szczególnie duże modele, np. Rey).
+- W czasie testu raz pojawił się zakup bez wyraźnego naciśnięcia E. Najpewniej był to efekt syntetycznego wejścia z MCP (klawisze z nieudanego wpisu na czacie), ale warto obserwować przy ręcznym teście.
 
 ## Placeholdery (do podmiany przed publikacją)
 
