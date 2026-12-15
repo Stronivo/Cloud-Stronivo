@@ -113,7 +113,7 @@ local function migrate(data: any): PlayerData
 end
 
 -- pcall + exponential backoff. Returns ok, result/error.
-local function withRetry<T>(label: string, fn: () -> T): (boolean, any)
+local function withRetry(label: string, fn: () -> ...any): (boolean, any)
 	local delaySeconds = 1
 	local lastError: any = nil
 	for attempt = 1, CALL_ATTEMPTS do

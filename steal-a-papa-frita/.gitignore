@@ -8,3 +8,6 @@ sourcemap.json
 roblox.yml
 .DS_Store
 Thumbs.db
+
+.luau-types/
+build/
