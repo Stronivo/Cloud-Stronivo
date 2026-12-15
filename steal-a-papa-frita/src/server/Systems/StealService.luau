@@ -65,7 +65,7 @@ local function decorateThief(thief: Player)
 		text.Font = Enum.Font.FredokaOne
 		text.TextScaled = true
 		text.TextColor3 = Color3.fromRGB(255, 60, 40)
-		text.Text = "¡LADRÓN!"
+		text.Text = "THIEF!"
 		local stroke = Instance.new("UIStroke")
 		stroke.Thickness = 3
 		stroke.Color = Color3.new(1, 1, 1)
@@ -99,8 +99,8 @@ local function finishSteal(steal: Steal, reason: CarryService.EndReason)
 				local thiefData = DataService.get(thief) :: any
 				thiefData.totalStolen += 1
 				StateService.markDirty(thief)
-				Notify.send(thief, "¡Robaste " .. name .. "!", "good")
-				Notify.send(owner, thief.DisplayName .. " te robó " .. name .. ".", "bad")
+				Notify.send(thief, "You stole " .. name .. "!", "good")
+				Notify.send(owner, thief.DisplayName .. " stole your " .. name .. ".", "bad")
 				Remotes.event("StealAlert")
 					:FireClient(owner, { state = "lost", thief = thief.UserId })
 				return
@@ -111,11 +111,11 @@ local function finishSteal(steal: Steal, reason: CarryService.EndReason)
 	-- Anything else: the papa goes back to the owner's slot.
 	if owner.Parent then
 		PlotService.setHidden(owner, steal.slot, false)
-		Notify.send(owner, "¡" .. name .. " volvió a tu base!", "good")
+		Notify.send(owner, name .. " is back in your base!", "good")
 		Remotes.event("StealAlert"):FireClient(owner, { state = "returned", thief = thief.UserId })
 	end
 	if thief.Parent then
-		Notify.send(thief, "¡La papa volvió con su dueño!", "bad")
+		Notify.send(thief, "The Papa went back to its owner!", "bad")
 	end
 end
 
@@ -138,7 +138,7 @@ local function tryStart(thief: Player, prompt: ProximityPrompt)
 	if now < (cooldownUntil[thief] or 0) then
 		Notify.send(
 			thief,
-			string.format("Espera %ds para robar otra vez.", math.ceil(cooldownUntil[thief] - now)),
+			string.format("Wait %ds before stealing again.", math.ceil(cooldownUntil[thief] - now)),
 			"bad"
 		)
 		return
@@ -147,15 +147,15 @@ local function tryStart(thief: Player, prompt: ProximityPrompt)
 		return
 	end
 	if PlotService.isLocked(plotIndex) then
-		Notify.send(thief, "¡Esta base tiene el candado activo!", "bad")
+		Notify.send(thief, "This base is locked!", "bad")
 		return
 	end
 	if PlotService.isProtected(plotIndex) then
-		Notify.send(thief, "Esta base está protegida (jugador nuevo).", "bad")
+		Notify.send(thief, "This base is protected (new player).", "bad")
 		return
 	end
 	if not PlotService.freeSlot(thief) then
-		Notify.send(thief, "Tu base está llena.", "bad")
+		Notify.send(thief, "Your base is full.", "bad")
 		return
 	end
 	local owned = PlotService.findOwned(ownerData, slot)
@@ -195,7 +195,7 @@ local function tryStart(thief: Player, prompt: ProximityPrompt)
 	cooldownUntil[thief] = now + Economy.STEAL_COOLDOWN
 	PlotService.setHidden(owner, slot, true)
 	decorateThief(thief)
-	Notify.send(thief, "¡Corre a tu base!", "good")
+	Notify.send(thief, "Run to your base!", "good")
 	Remotes.event("StealAlert"):FireClient(owner, {
 		state = "stealing",
 		thief = thief.UserId,
@@ -236,7 +236,7 @@ function StealService.start(_self: any)
 				local b = Character.position(steal.owner)
 				if a and b and (a - b).Magnitude <= TAG_DISTANCE then
 					CarryService.cancel(thief, "cancelled")
-					Notify.send(steal.owner, "¡Atrapaste al ladrón!", "good")
+					Notify.send(steal.owner, "You caught the thief!", "good")
 				end
 			end
 		end

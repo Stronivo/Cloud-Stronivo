@@ -91,7 +91,7 @@ local function treadmillTick()
 						SpeedService.addSpeed(player, def.speedPerTick)
 					elseif def and os.clock() - (lockedHint[player] or 0) > 5 then
 						lockedHint[player] = os.clock()
-						Notify.send(player, "Compra la " .. def.name .. " en la tienda.", "bad")
+						Notify.send(player, "Buy the " .. def.name .. " in the shop.", "bad")
 					end
 				end
 			end
@@ -120,7 +120,7 @@ local function onGate(player: Player, gate: number)
 			local gained = SpeedService.addSpeed(player, Economy.TRACK_LAP_BONUS * tierBonus(data))
 			Notify.send(
 				player,
-				string.format("¡Vuelta en %.1fs! +%s velocidad", lapTime, Format.short(gained)),
+				string.format("Lap in %.1fs! +%s Speed", lapTime, Format.short(gained)),
 				"good"
 			)
 		end
@@ -171,7 +171,7 @@ local function spawnOrb()
 		end
 		taken = true
 		local gained = SpeedService.addSpeed(player, Economy.ORB_SPEED * tierBonus(data))
-		Notify.send(player, "+" .. Format.short(gained) .. " velocidad", "good")
+		Notify.send(player, "+" .. Format.short(gained) .. " Speed", "good")
 		orb:Destroy()
 		task.delay(Economy.ORB_RESPAWN, spawnOrb)
 	end)
@@ -190,25 +190,21 @@ local function buyTreadmill(player: Player, tier: unknown)
 		return
 	end
 	if def.tier ~= data.treadmillTier + 1 then
-		Notify.send(player, "Compra primero la cinta anterior.", "bad")
+		Notify.send(player, "Buy the previous treadmill first.", "bad")
 		return
 	end
 	if data.speed < def.speedRequired then
-		Notify.send(
-			player,
-			"Necesitas " .. Format.short(def.speedRequired) .. " de velocidad.",
-			"bad"
-		)
+		Notify.send(player, "You need " .. Format.short(def.speedRequired) .. " Speed.", "bad")
 		return
 	end
 	if data.coins < def.price then
-		Notify.send(player, "Necesitas " .. Format.coins(def.price), "bad")
+		Notify.send(player, "You need " .. Format.coins(def.price), "bad")
 		return
 	end
 	data.coins -= def.price
 	data.treadmillTier = def.tier
 	StateService.markDirty(player)
-	Notify.send(player, "¡" .. def.name .. " desbloqueada!", "good")
+	Notify.send(player, def.name .. " unlocked!", "good")
 end
 
 function SpeedService.init(_self: any)

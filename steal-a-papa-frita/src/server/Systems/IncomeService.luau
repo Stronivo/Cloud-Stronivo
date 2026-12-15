@@ -58,7 +58,7 @@ function IncomeService.init(_self: any)
 			data.totalEarned += earned
 			StateService.markDirty(player)
 			task.delay(3, function()
-				Notify.send(player, "Tu freidora nocturna ganó " .. Format.coins(earned), "money")
+				Notify.send(player, "Your night fryer earned " .. Format.coins(earned), "money")
 			end)
 		end
 	end)

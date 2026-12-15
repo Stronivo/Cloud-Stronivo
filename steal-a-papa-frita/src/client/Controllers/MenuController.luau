@@ -77,7 +77,7 @@ end
 ---------------------------------------------------------------------------
 
 local function buildShop()
-	local window = Windows.create("Shop", "TIENDA DE CINTAS", Theme.Orange)
+	local window = Windows.create("Shop", "TREADMILL SHOP", Theme.Orange)
 	local scroll = list(window.content, 0.82)
 	local rows: { Row } = {}
 	for _, def in Treadmills.LIST do
@@ -95,7 +95,7 @@ local function buildShop()
 	palette.BackgroundTransparency = 1
 	palette.Parent = window.content
 	Components.text({
-		text = "Color de base:",
+		text = "Base color:",
 		size = UDim2.fromScale(0.28, 0.8),
 		position = UDim2.fromScale(0, 0.1),
 		color = Theme.Brown,
@@ -117,12 +117,12 @@ local function buildShop()
 				local owned = tier <= state.treadmillTier
 				local isNext = tier == state.treadmillTier + 1
 				if owned then
-					r.subtitle.Text = "¡Tuya! Corre en ella para ganar velocidad."
-					r.button.Text = "TUYA"
+					r.subtitle.Text = "Owned! Run on it to gain Speed."
+					r.button.Text = "OWNED"
 					Components.setDisabled(r.button, true, r.color)
 				else
 					r.subtitle.Text =
-						string.format("Requiere %s de velocidad", Format.short(def.speedRequired))
+						string.format("Requires %s Speed", Format.short(def.speedRequired))
 					r.button.Text = Format.coins(def.price)
 					local affordable = isNext
 						and state.coins >= def.price
@@ -135,7 +135,7 @@ local function buildShop()
 end
 
 local function buildUpgrades()
-	local window = Windows.create("Upgrades", "MEJORAS DE BASE", Theme.Green)
+	local window = Windows.create("Upgrades", "BASE UPGRADES", Theme.Green)
 	local scroll = list(window.content)
 	local rows: { [string]: Row } = {}
 	for i, def in Upgrades.LIST do
@@ -149,10 +149,10 @@ local function buildUpgrades()
 		for _, def in Upgrades.LIST do
 			local r = rows[def.id]
 			local level = (state.upgrades :: any)[def.id] :: number
-			r.title.Text = string.format("%s  (Nv. %d/%d)", def.name, level, def.maxLevel)
+			r.title.Text = string.format("%s  (Lv. %d/%d)", def.name, level, def.maxLevel)
 			r.subtitle.Text = def.description
 			if level >= def.maxLevel then
-				r.button.Text = "MÁX"
+				r.button.Text = "MAX"
 				Components.setDisabled(r.button, true, r.color)
 			else
 				local cost = def.cost(level)
@@ -164,7 +164,7 @@ local function buildUpgrades()
 end
 
 local function buildWorlds()
-	local window = Windows.create("Worlds", "MUNDOS", Theme.Purple)
+	local window = Windows.create("Worlds", "WORLDS", Theme.Purple)
 	local scroll = list(window.content)
 	local rows: { [string]: Row } = {}
 	for _, def in Worlds.LIST do
@@ -180,16 +180,16 @@ local function buildWorlds()
 			local r = rows[def.id]
 			local unlocked = table.find(state.unlockedWorlds, def.id) ~= nil
 			if unlocked then
-				r.subtitle.Text = "Desbloqueado"
-				r.button.Text = "IR"
+				r.subtitle.Text = "Unlocked"
+				r.button.Text = "GO"
 				Components.setDisabled(r.button, false, r.color)
 			else
 				r.subtitle.Text = string.format(
-					"Necesitas %s de velocidad (tienes %s)",
+					"Needs %s Speed (you have %s)",
 					Format.short(def.speedRequired),
 					Format.short(state.speed)
 				)
-				r.button.Text = "BLOQUEADO"
+				r.button.Text = "LOCKED"
 				Components.setDisabled(r.button, true, r.color)
 			end
 		end
@@ -197,7 +197,7 @@ local function buildWorlds()
 end
 
 local function buildRebirth()
-	local window = Windows.create("Rebirth", "RENACER", Theme.Ketchup)
+	local window = Windows.create("Rebirth", "REBIRTH", Theme.Ketchup)
 	local info = Components.text({
 		text = "",
 		size = UDim2.fromScale(1, 0.62),
@@ -206,7 +206,7 @@ local function buildRebirth()
 		maxTextSize = 26,
 		parent = window.content,
 	})
-	local button = Components.button("¡RENACER!", Theme.Ketchup, function()
+	local button = Components.button("REBIRTH!", Theme.Ketchup, function()
 		Remotes.event("Rebirth"):FireServer()
 	end, window.content)
 	button.AnchorPoint = Vector2.new(0.5, 1)
@@ -217,8 +217,8 @@ local function buildRebirth()
 		local nextSpeedBonus = math.floor(Economy.REBIRTH_SPEED_BONUS * 100)
 		local nextIncomeBonus = math.floor(Economy.REBIRTH_INCOME_BONUS * 100)
 		info.Text = string.format(
-			"Renacimientos: %d\n\nNecesitas: %s velocidad y %s\n\nPIERDES: monedas, velocidad, mundos y cintas\n"
-				.. "CONSERVAS: todas tus papas\nGANAS: +%d%% velocidad y +%d%% monedas para siempre",
+			"Rebirths: %d\n\nRequires: %s Speed and %s\n\nYOU LOSE: cash, Speed, worlds and treadmills\n"
+				.. "YOU KEEP: all your Papas\nYOU GAIN: +%d%% Speed and +%d%% cash forever",
 			state.rebirths,
 			Format.short(speedNeeded),
 			Format.coins(coinsNeeded),
@@ -234,7 +234,7 @@ local function buildRebirth()
 end
 
 local function buildDaily()
-	local window = Windows.create("Daily", "PREMIOS DIARIOS", Theme.Gold)
+	local window = Windows.create("Daily", "DAILY REWARDS", Theme.Gold)
 	local grid = Instance.new("Frame")
 	grid.Size = UDim2.fromScale(1, 0.7)
 	grid.BackgroundTransparency = 1
@@ -253,7 +253,7 @@ local function buildDaily()
 		Components.corner(card)
 		Components.stroke(card, Theme.Gold, 3)
 		Components.text({
-			text = "Día " .. day,
+			text = "Day " .. day,
 			size = UDim2.fromScale(0.9, 0.3),
 			position = UDim2.fromScale(0.05, 0.05),
 			color = Theme.Brown,
@@ -261,10 +261,8 @@ local function buildDaily()
 		})
 		local what = if reward.kind == "Coins"
 			then Format.coins(reward.amount)
-			elseif reward.kind == "SpeedBoost" then "Velocidad x2\n"
-				.. (reward.amount // 60)
-				.. " min"
-			else "Papa Rara"
+			elseif reward.kind == "SpeedBoost" then "Speed x2\n" .. (reward.amount // 60) .. " min"
+			else "Rare Papa"
 		Components.text({
 			text = what,
 			size = UDim2.fromScale(0.9, 0.55),
@@ -283,7 +281,7 @@ local function buildDaily()
 		font = Theme.BodyFont,
 		parent = window.content,
 	})
-	local claim = Components.button("RECLAMAR", Theme.Gold, function()
+	local claim = Components.button("CLAIM", Theme.Gold, function()
 		Remotes.event("ClaimDaily"):FireServer()
 	end, window.content)
 	claim.AnchorPoint = Vector2.new(0.5, 1)
@@ -310,14 +308,15 @@ local function buildDaily()
 				stroke.Color = if day == nextDay then Theme.Ketchup else Theme.Gold
 				stroke.Thickness = if day == nextDay then 5 else 3
 			end
-			card.BackgroundColor3 = if day < nextDay and ready or (day <= streak and not ready)
+			card.BackgroundColor3 = if day < nextDay and ready
+					or (day <= streak and not ready)
 				then Color3.fromRGB(220, 255, 220)
 				else Theme.White
 		end
 		Components.setDisabled(claim, not ready, Theme.Gold)
 		status.Text = if ready
-			then "¡Tu premio del día " .. nextDay .. " está listo!"
-			else "Siguiente premio en " .. Format.time(
+			then "Your day " .. nextDay .. " reward is ready!"
+			else "Next reward in " .. Format.time(
 				Economy.DAILY_COOLDOWN - (now - daily.lastClaim)
 			)
 	end

@@ -1,8 +1,8 @@
 --!strict
 -- STUDIO-ONLY test commands (never active in a published server). Type in chat:
---   /monedas 1000000     /velocidad 5000000    /renacer
---   /evento Viernes|Invasion|GoldenRain|SpeedRush|SecretFry
---   /papa <id> [dorada]  /mundo Desert          /reset
+--   /cash 1000000        /speed 5000000        /rebirth
+--   /event Viernes|Invasion|GoldenRain|SpeedRush|SecretFry
+--   /papa <id> [golden]  /world Desert          /reset
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -24,19 +24,19 @@ local function handle(player: Player, message: string)
 	if not data then
 		return
 	end
-	if command == "/monedas" then
+	if command == "/cash" then
 		data.coins += tonumber(args[2]) or 1_000_000
-	elseif command == "/velocidad" then
+	elseif command == "/speed" then
 		SpeedService.addSpeed(player, tonumber(args[2]) or 1_000_000)
-	elseif command == "/renacer" then
+	elseif command == "/rebirth" then
 		data.rebirths += 1
-	elseif command == "/evento" then
+	elseif command == "/event" then
 		task.spawn(EventService.trigger, args[2], true)
 	elseif command == "/papa" and args[2] then
-		if not PlotService.addPapa(player, args[2], args[3] == "dorada", false) then
-			Notify.send(player, "No se pudo añadir " .. args[2], "bad")
+		if not PlotService.addPapa(player, args[2], args[3] == "golden", false) then
+			Notify.send(player, "Could not add " .. args[2], "bad")
 		end
-	elseif command == "/mundo" and args[2] then
+	elseif command == "/world" and args[2] then
 		WorldService.goTo(player, args[2])
 	elseif command == "/reset" then
 		data.coins = 0
@@ -65,7 +65,7 @@ function DebugService.init(_self: any)
 	for _, player in Players:GetPlayers() do
 		hook(player)
 	end
-	print("[DebugService] Comandos de prueba activos (solo Studio)")
+	print("[DebugService] Test commands active (Studio only)")
 end
 
 return DebugService

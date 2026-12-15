@@ -1,5 +1,5 @@
 --!strict
--- Stealing UI: "¡TE ROBAN!" alert with a beam to the thief, a guide beam to your
+-- Stealing UI: "YOU'RE BEING ROBBED!" alert with a beam to the thief, a guide beam to your
 -- own base while carrying, and lock / protection timers for your base.
 
 local Players = game:GetService("Players")
@@ -71,7 +71,7 @@ local function onAlert(payload: { [string]: any })
 	local token = alertToken
 	if payload.state == "stealing" then
 		alertText.Text = string.format(
-			"¡TE ROBAN!\n%s se lleva %s",
+			"YOU'RE BEING ROBBED!\n%s is taking %s",
 			tostring(payload.thiefName),
 			tostring(payload.papa)
 		)
@@ -186,7 +186,7 @@ function StealController.start(_self: any)
 	player:GetAttributeChangedSignal("Carrying"):Connect(function()
 		updateHomeBeam()
 		if player:GetAttribute("Carrying") then
-			statusLabel.Text = "¡Lleva la papa a tu base!"
+			statusLabel.Text = "Take the Papa to your base!"
 		end
 	end)
 	player.CharacterAdded:Connect(function()
@@ -203,19 +203,19 @@ function StealController.start(_self: any)
 			local now = workspace:GetServerTimeNow()
 			local parts = {}
 			if player:GetAttribute("Carrying") then
-				table.insert(parts, "¡Lleva la papa a tu base!")
+				table.insert(parts, "Take the Papa to your base!")
 			end
 			if plot then
 				local lockedUntil = plot:GetAttribute("LockedUntil")
 				local cooldownUntil = plot:GetAttribute("LockCooldownUntil")
 				local protectedUntil = plot:GetAttribute("ProtectedUntil")
 				if type(lockedUntil) == "number" and lockedUntil > now then
-					table.insert(parts, "Candado: " .. Format.time(lockedUntil - now))
+					table.insert(parts, "Lock: " .. Format.time(lockedUntil - now))
 				elseif type(cooldownUntil) == "number" and cooldownUntil > now then
-					table.insert(parts, "Candado listo en " .. Format.time(cooldownUntil - now))
+					table.insert(parts, "Lock ready in " .. Format.time(cooldownUntil - now))
 				end
 				if type(protectedUntil) == "number" and protectedUntil > now then
-					table.insert(parts, "Protegido: " .. Format.time(protectedUntil - now))
+					table.insert(parts, "Protected: " .. Format.time(protectedUntil - now))
 				end
 			end
 			statusLabel.Text = table.concat(parts, "  •  ")

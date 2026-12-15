@@ -38,7 +38,7 @@ local function checkUnlocks(player: Player)
 			table.insert(data.unlockedWorlds, def.id)
 			StateService.markDirty(player)
 			if def.speedRequired > 0 then
-				Notify.send(player, "¡Nuevo mundo desbloqueado: " .. def.name .. "!", "rare")
+				Notify.send(player, "New world unlocked: " .. def.name .. "!", "rare")
 			end
 		end
 	end
@@ -61,13 +61,13 @@ function WorldService.goTo(player: Player, worldId: string): boolean
 		return false
 	end
 	if CarryService.kindOf(player) == "stolen" then
-		Notify.send(player, "¡No puedes usar portales con una papa robada!", "bad")
+		Notify.send(player, "You can't travel with a stolen Papa!", "bad")
 		return false
 	end
 	if not WorldService.isUnlocked(player, worldId) then
 		Notify.send(
 			player,
-			def.name .. " necesita " .. Format.short(def.speedRequired) .. " de velocidad.",
+			def.name .. " needs " .. Format.short(def.speedRequired) .. " Speed.",
 			"bad"
 		)
 		teleportDebounce[player] = now

@@ -21,29 +21,29 @@ end
 local LIST: { UpgradeDef } = {
 	{
 		id = "Slots",
-		name = "Más Espacio",
-		description = "+2 espacios para papas en tu base.",
+		name = "More Space",
+		description = "+2 Papa slots in your base.",
 		maxLevel = 5, -- 10 -> 20 slots
 		cost = geometric(2_000, 6),
 	},
 	{
 		id = "LockDuration",
-		name = "Candado Largo",
-		description = "+12 s de candado láser.",
+		name = "Longer Lock",
+		description = "+12 s of base lock.",
 		maxLevel = 5, -- 60 -> 120 s
 		cost = geometric(5_000, 5),
 	},
 	{
 		id = "CollectMultiplier",
-		name = "Cosecha Doble",
-		description = "+10% de monedas al cobrar.",
+		name = "Double Harvest",
+		description = "+10% cash when collecting.",
 		maxLevel = 10,
 		cost = geometric(3_000, 3.2),
 	},
 	{
 		id = "OfflineEarnings",
-		name = "Freidora Nocturna",
-		description = "Gana monedas mientras no juegas (25%, hasta 2 h).",
+		name = "Night Fryer",
+		description = "Earn cash while offline (25%, up to 2 h).",
 		maxLevel = 4, -- 30 min per level
 		cost = geometric(20_000, 8),
 	},

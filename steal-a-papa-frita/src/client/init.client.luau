@@ -21,7 +21,7 @@ for name, controller in controllers do
 	if controller.init then
 		local ok, err = pcall(controller.init, controller)
 		if not ok then
-			warn(`[Client] {name}.init falló: {err}`)
+			warn(`[Client] {name}.init failed: {err}`)
 		end
 	end
 end
@@ -31,7 +31,7 @@ for name, controller in controllers do
 		task.spawn(function()
 			local ok, err = pcall(controller.start, controller)
 			if not ok then
-				warn(`[Client] {name}.start falló: {err}`)
+				warn(`[Client] {name}.start failed: {err}`)
 			end
 		end)
 	end

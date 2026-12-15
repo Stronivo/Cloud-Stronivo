@@ -120,15 +120,15 @@ local function tryBuy(player: Player, belt: Belt, rider: Rider)
 		return
 	end
 	if CarryService.isCarrying(player) then
-		Notify.send(player, "¡Ya llevas una papa! Llévala a tu base.", "bad")
+		Notify.send(player, "You're already carrying a Papa! Take it to your base.", "bad")
 		return
 	end
 	if data.coins < def.price then
-		Notify.send(player, "Necesitas " .. Format.coins(def.price), "bad")
+		Notify.send(player, "You need " .. Format.coins(def.price), "bad")
 		return
 	end
 	if not PlotService.freeSlot(player) then
-		Notify.send(player, "Tu base está llena. ¡Compra más espacio!", "bad")
+		Notify.send(player, "Your base is full. Buy more space!", "bad")
 		return
 	end
 
@@ -165,12 +165,9 @@ local function tryBuy(player: Player, belt: Belt, rider: Rider)
 		PlotService.setHidden(player, slot, false)
 	end
 	local info = Rarity.get(def.rarity)
-	Notify.send(player, "¡Compraste " .. def.name .. "! Llévala a tu base.", "good")
+	Notify.send(player, "You bought " .. def.name .. "! Take it to your base.", "good")
 	if info.order >= 5 then
-		Notify.all(
-			player.DisplayName .. " consiguió " .. def.name .. " (" .. info.label .. ")",
-			"rare"
-		)
+		Notify.all(player.DisplayName .. " got " .. def.name .. " (" .. info.label .. ")", "rare")
 	end
 end
 
@@ -203,7 +200,7 @@ function ConveyorService.spawn(world: string, id: string?, golden: boolean?): bo
 
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "BuyPrompt"
-	prompt.ActionText = "Comprar " .. Format.coins(def.price)
+	prompt.ActionText = "Buy " .. Format.coins(def.price)
 	prompt.ObjectText = def.name
 	prompt.HoldDuration = 0
 	prompt.MaxActivationDistance = Economy.BUY_DISTANCE - 2
@@ -217,7 +214,7 @@ function ConveyorService.spawn(world: string, id: string?, golden: boolean?): bo
 	model.Parent = MapBuilder.papaFolder
 	table.insert(belt.riders, rider)
 	if def.rarity == "Secret" then
-		Notify.all("¡Una papa SECRETA apareció en " .. world .. "!", "rare")
+		Notify.all("A SECRET Papa appeared in " .. world .. "!", "rare")
 	end
 	return true
 end

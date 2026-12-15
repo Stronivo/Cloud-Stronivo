@@ -22,12 +22,12 @@ Zapis danych (DataStore) działa po pierwszej publikacji i po włączeniu *Game 
 
 | Komenda | Działanie |
 |---|---|
-| `/monedas 1000000` | dodaje monety |
-| `/velocidad 5000000` | dodaje Speed (odblokowuje światy) |
-| `/evento Viernes` (`Invasion`, `GoldenRain`, `SpeedRush`, `SecretFry`) | odpala event od razu (nic nie robi, gdy inny event trwa) |
-| `/papa Rey dorada` | dodaje postać do bazy (id z `Config/Papas.luau`) |
-| `/mundo Space` | teleport do świata (tylko odblokowanego, więc najpierw `/velocidad`) |
-| `/renacer`, `/reset` | rebirth +1 / reset postępu |
+| `/cash 1000000` | dodaje monety |
+| `/speed 5000000` | dodaje Speed (odblokowuje światy) |
+| `/event Viernes` (`Invasion`, `GoldenRain`, `SpeedRush`, `SecretFry`) | odpala event od razu (nic nie robi, gdy inny event trwa) |
+| `/papa Rey golden` | dodaje postać do bazy (id z `Config/Papas.luau`) |
+| `/world Space` | teleport do świata (tylko odblokowanego, więc najpierw `/speed`) |
+| `/rebirth`, `/reset` | rebirth +1 / reset postępu |
 
 ## Checklista testów w Studio
 

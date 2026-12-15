@@ -131,7 +131,7 @@ local function withRetry(label: string, fn: () -> ...any): (boolean, any)
 			return true, result
 		end
 		lastError = result
-		warn(`[DataService] {label} intento {attempt}/{CALL_ATTEMPTS} falló: {result}`)
+		warn(`[DataService] {label} attempt {attempt}/{CALL_ATTEMPTS} failed: {result}`)
 		if isApiAccessError(result) then
 			break
 		end
@@ -222,8 +222,8 @@ local function onPlayerAdded(player: Player)
 			else
 				if RunService:IsStudio() and isApiAccessError(err) then
 					warn(
-						"[DataService] Sin acceso a DataStore en Studio. Datos temporales (no se guardan). "
-							.. "Activa Game Settings > Security > Enable Studio Access to API Services."
+						"[DataService] No DataStore access in Studio. Using temporary data (not saved). "
+							.. "Turn on Game Settings > Security > Enable Studio Access to API Services."
 					)
 					data = defaultData()
 					persistent = false
@@ -250,7 +250,7 @@ local function onPlayerAdded(player: Player)
 	if not data then
 		-- Never let a player play on a default profile over real data.
 		player:Kick(
-			"No pudimos cargar tus datos (o siguen guardándose en otro servidor). ¡Vuelve a entrar en un momento!"
+			"We couldn't load your data (it may still be saving on another server). Please rejoin in a moment!"
 		)
 		return
 	end
@@ -317,7 +317,7 @@ function DataService.init(_self: any)
 	if ok then
 		store = result
 	else
-		warn(`[DataService] DataStore no disponible: {result}`)
+		warn(`[DataService] DataStore unavailable: {result}`)
 	end
 end
 

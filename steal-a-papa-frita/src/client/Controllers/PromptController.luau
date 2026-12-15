@@ -1,6 +1,6 @@
 --!strict
 -- World prompts on the client: kiosks with an OpenUI attribute open their window,
--- and "Robar" prompts on your own papas are hidden (the server rejects them anyway).
+-- and "Steal" prompts on your own papas are hidden (the server rejects them anyway).
 
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")

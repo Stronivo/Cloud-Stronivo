@@ -101,7 +101,7 @@ local function makeCard(parent: Instance, def: Papas.PapaDef, order: number): Ca
 end
 
 function IndexController.init(_self: any)
-	local window = Windows.create("Index", "COLECCIÓN", Theme.Blue)
+	local window = Windows.create("Index", "COLLECTION", Theme.Blue)
 
 	local scroll = Instance.new("ScrollingFrame")
 	scroll.Size = UDim2.fromScale(1, 0.78)
@@ -176,7 +176,7 @@ function IndexController.init(_self: any)
 				string.format("%s %d/%d\n%s", info.label, have, total, Format.coins(reward))
 			local claimed = state.indexRewards[info.id] == true
 			if claimed then
-				button.Text = info.label .. "\n¡RECLAMADO!"
+				button.Text = info.label .. "\nCLAIMED!"
 			end
 			Components.setDisabled(button, have < total or claimed, info.color)
 		end

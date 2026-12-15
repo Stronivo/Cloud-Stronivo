@@ -81,7 +81,7 @@ end
 local function papoi()
 	local gui = Components.screen()
 	local label = Components.text({
-		text = "¡PAPOI!",
+		text = "PAPOI!",
 		size = UDim2.fromScale(0.8, 0.3),
 		position = UDim2.fromScale(0.1, 0.3),
 		color = Theme.Gold,

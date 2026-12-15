@@ -154,8 +154,8 @@ local function addStealPrompt(model: Model, plotIndex: number, slot: number)
 	local root = model.PrimaryPart :: BasePart
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "StealPrompt"
-	prompt.ActionText = "Robar"
-	prompt.ObjectText = "¡Papa ajena!"
+	prompt.ActionText = "Steal"
+	prompt.ObjectText = "Someone else's Papa"
 	prompt.HoldDuration = Economy.STEAL_HOLD_SECONDS
 	prompt.MaxActivationDistance = 10
 	prompt.RequiresLineOfSight = false
@@ -370,13 +370,13 @@ local function activateLock(player: Player)
 	end
 	local now = os.clock()
 	if now < state.lockedUntil then
-		Notify.send(player, "El candado ya está activo.", "info")
+		Notify.send(player, "The lock is already on.", "info")
 		return
 	end
 	if now < state.lockCooldownUntil then
 		Notify.send(
 			player,
-			string.format("Candado listo en %ds", math.ceil(state.lockCooldownUntil - now)),
+			string.format("Lock ready in %ds", math.ceil(state.lockCooldownUntil - now)),
 			"bad"
 		)
 		return
@@ -391,7 +391,7 @@ local function activateLock(player: Player)
 		workspace:GetServerTimeNow() + duration + Economy.LOCK_COOLDOWN
 	)
 	setLasers(state.index, true)
-	Notify.send(player, string.format("¡Candado activado por %ds!", duration), "good")
+	Notify.send(player, string.format("Base locked for %ds!", duration), "good")
 	local index = state.index
 	task.delay(duration, function()
 		if byIndex[index] == state then
@@ -416,12 +416,12 @@ local function buyUpgrade(player: Player, upgradeId: unknown)
 	local levels = data.upgrades :: any
 	local level = levels[def.id] :: number
 	if level >= def.maxLevel then
-		Notify.send(player, "¡Ya está al máximo!", "info")
+		Notify.send(player, "Already maxed out!", "info")
 		return
 	end
 	local cost = def.cost(level)
 	if data.coins < cost then
-		Notify.send(player, "No tienes suficientes monedas.", "bad")
+		Notify.send(player, "Not enough cash.", "bad")
 		return
 	end
 	data.coins -= cost
@@ -433,7 +433,7 @@ local function buyUpgrade(player: Player, upgradeId: unknown)
 		end
 	end
 	StateService.markDirty(player)
-	Notify.send(player, string.format("%s nivel %d", def.name, level + 1), "good")
+	Notify.send(player, string.format("%s level %d", def.name, level + 1), "good")
 end
 
 ---------------------------------------------------------------------------
@@ -451,7 +451,7 @@ local function assign(player: Player, data: Types.PlayerData)
 		end
 	end
 	if not index then
-		warn("[PlotService] sin bases libres para " .. player.Name)
+		warn("[PlotService] no free base for " .. player.Name)
 		return
 	end
 	local state: PlotState = {
@@ -551,8 +551,8 @@ function PlotService.start(_self: any)
 		end)
 		-- Lock button
 		local lockPrompt = Instance.new("ProximityPrompt")
-		lockPrompt.ActionText = "Activar candado"
-		lockPrompt.ObjectText = "Candado láser"
+		lockPrompt.ActionText = "Lock base"
+		lockPrompt.ObjectText = "Security"
 		lockPrompt.MaxActivationDistance = 10
 		lockPrompt.RequiresLineOfSight = false
 		lockPrompt.Parent = plot.lockButton
@@ -563,8 +563,8 @@ function PlotService.start(_self: any)
 		end)
 		-- Upgrade station opens the client window
 		local upgradePrompt = Instance.new("ProximityPrompt")
-		upgradePrompt.ActionText = "Mejorar base"
-		upgradePrompt.ObjectText = "Mejoras"
+		upgradePrompt.ActionText = "Open"
+		upgradePrompt.ObjectText = "Upgrades"
 		upgradePrompt.MaxActivationDistance = 10
 		upgradePrompt.RequiresLineOfSight = false
 		upgradePrompt.Parent = plot.upgradeStation
@@ -580,7 +580,7 @@ function PlotService.start(_self: any)
 					local humanoid = Character.humanoid(player)
 					if humanoid then
 						humanoid.Health = 0
-						Notify.send(player, "¡Zas! El candado láser te atrapó.", "bad")
+						Notify.send(player, "Zap! The security field got you.", "bad")
 					end
 				end
 			end)

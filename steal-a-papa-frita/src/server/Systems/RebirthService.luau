@@ -31,7 +31,7 @@ local function rebirth(player: Player)
 		return
 	end
 	if CarryService.isCarrying(player) then
-		Notify.send(player, "Deja la papa en tu base antes de renacer.", "bad")
+		Notify.send(player, "Drop the Papa in your base before you rebirth.", "bad")
 		return
 	end
 	local speedNeeded, coinsNeeded = Economy.rebirthRequirement(data.rebirths)
@@ -39,7 +39,7 @@ local function rebirth(player: Player)
 		Notify.send(
 			player,
 			string.format(
-				"Necesitas %s de velocidad y %s",
+				"You need %s Speed and %s",
 				Format.short(speedNeeded),
 				Format.coins(coinsNeeded)
 			),
@@ -60,7 +60,7 @@ local function rebirth(player: Player)
 	if character and type(plotIndex) == "number" then
 		character:PivotTo(MapBuilder.plots[plotIndex].spawn)
 	end
-	Notify.all(player.DisplayName .. " renació (x" .. data.rebirths .. ")", "rare")
+	Notify.all(player.DisplayName .. " rebirthed (x" .. data.rebirths .. ")", "rare")
 end
 
 function RebirthService.init(_self: any)

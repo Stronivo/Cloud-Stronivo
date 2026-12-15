@@ -23,8 +23,7 @@ local Notify = require(script.Parent.Parent.Util.Notify)
 
 local EventService = {}
 
-local SECRET_HINTS =
-	{ "detrás de la cascada", "bajo la pirámide del desierto", "en el cráter del volcán" }
+local SECRET_HINTS = { "behind the waterfall", "under the desert pyramid", "in the volcano crater" }
 local INVASION_REWARD = 150
 local random = Random.new()
 local running = false
@@ -99,7 +98,7 @@ local function startInvasion(duration: number)
 				* (1 + data.rebirths)
 			data.coins += reward
 			StateService.markDirty(player)
-			Notify.send(player, "¡PAPOI! +" .. Format.coins(reward), "money")
+			Notify.send(player, "PAPOI! +" .. Format.coins(reward), "money")
 			model:Destroy()
 		end)
 		model.Parent = folder
@@ -156,7 +155,7 @@ local function startSecretFry()
 	)
 	local sold = false
 	local prompt = Instance.new("ProximityPrompt")
-	prompt.ActionText = "Comprar " .. Format.coins(def.price)
+	prompt.ActionText = "Buy " .. Format.coins(def.price)
 	prompt.ObjectText = def.name
 	prompt.MaxActivationDistance = 12
 	prompt.RequiresLineOfSight = false
@@ -170,11 +169,11 @@ local function startSecretFry()
 			return
 		end
 		if data.coins < def.price then
-			Notify.send(player, "Necesitas " .. Format.coins(def.price), "bad")
+			Notify.send(player, "You need " .. Format.coins(def.price), "bad")
 			return
 		end
 		if not PlotService.freeSlot(player) then
-			Notify.send(player, "Tu base está llena.", "bad")
+			Notify.send(player, "Your base is full.", "bad")
 			return
 		end
 		sold = true
@@ -198,10 +197,10 @@ local function startSecretFry()
 				PlotService.setHidden(player, slot, false)
 			end
 		end
-		Notify.all("¡" .. player.DisplayName .. " consiguió a EL REY DE LAS PAPAS!", "rare")
+		Notify.all(player.DisplayName .. " got the KING OF PAPAS!", "rare")
 	end)
 	model.Parent = MapBuilder.papaFolder
-	Notify.all("Pista: El Rey está " .. SECRET_HINTS[spotIndex] .. "…", "rare")
+	Notify.all("Hint: the King is " .. SECRET_HINTS[spotIndex] .. "…", "rare")
 	table.insert(cleanup, function()
 		if not sold and model.Parent then
 			model:Destroy()

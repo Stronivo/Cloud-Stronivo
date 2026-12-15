@@ -35,7 +35,7 @@ local function setupFantasma()
 	model:PivotTo(MapBuilder.fantasmaSpot * CFrame.new(0, 1, 0))
 	model.Parent = MapBuilder.root
 	local prompt = Instance.new("ProximityPrompt")
-	prompt.ActionText = "Atrapar"
+	prompt.ActionText = "Catch"
 	prompt.ObjectText = def.name
 	prompt.HoldDuration = 1
 	prompt.MaxActivationDistance = 10
@@ -48,7 +48,7 @@ local function setupFantasma()
 		end
 		local last = fantasmaCooldown[player.UserId]
 		if last and os.clock() - last < FANTASMA_COOLDOWN then
-			Notify.send(player, "El fantasma se escondió… vuelve más tarde.", "bad")
+			Notify.send(player, "It hid away… come back later.", "bad")
 			return
 		end
 		if CarryService.isCarrying(player) then
@@ -56,7 +56,7 @@ local function setupFantasma()
 		end
 		local owned = PlotService.addPapa(player, def.id, false, true)
 		if not owned then
-			Notify.send(player, "Tu base está llena.", "bad")
+			Notify.send(player, "Your base is full.", "bad")
 			return
 		end
 		fantasmaCooldown[player.UserId] = os.clock()
@@ -75,7 +75,7 @@ local function setupFantasma()
 			PlotService.setPending(player, slot, false)
 			PlotService.setHidden(player, slot, false)
 		end
-		Notify.send(player, "¡Encontraste a la " .. def.name .. "!", "rare")
+		Notify.send(player, "You found " .. def.name .. "!", "rare")
 	end)
 end
 
@@ -86,13 +86,13 @@ local function setupPapoi()
 		return
 	end
 	prompt.Triggered:Connect(function(player)
-		Notify.send(player, "¡PAPOI!", "papoi")
+		Notify.send(player, "PAPOI!", "papoi")
 		local data = DataService.get(player)
 		if data and not papoiClaimed[player.UserId] then
 			papoiClaimed[player.UserId] = true
 			data.coins += PAPOI_REWARD
 			StateService.markDirty(player)
-			Notify.send(player, "Secreto encontrado: +" .. Format.coins(PAPOI_REWARD), "money")
+			Notify.send(player, "Secret found: +" .. Format.coins(PAPOI_REWARD), "money")
 		end
 	end)
 end

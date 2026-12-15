@@ -814,7 +814,7 @@ function PapaModels.build(def: PapaDef, options: BuildOptions?): Model
 		if builder then
 			builder(ctx)
 		else
-			warn(`[PapaModels] accesorio desconocido: {key}`)
+			warn(`[PapaModels] unknown accessory: {key}`)
 		end
 	end
 	if opts.effects ~= false then
@@ -868,7 +868,7 @@ function PapaModels.addInfoBillboard(
 		l.Parent = gui
 	end
 
-	line((if golden then "DORADA " else "") .. Format.upper(info.label), info.color, 18)
+	line((if golden then "GOLDEN " else "") .. Format.upper(info.label), info.color, 18)
 	line(def.name, Color3.new(1, 1, 1), 24)
 	line(incomeText, Color3.fromRGB(120, 255, 120), 20)
 	line(priceText, Color3.fromRGB(255, 210, 60), 22)

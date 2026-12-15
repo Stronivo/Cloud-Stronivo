@@ -59,13 +59,13 @@ local function ensureLeaderstats(player: Player): Folder
 	local folder = Instance.new("Folder")
 	folder.Name = "leaderstats"
 	local speed = Instance.new("StringValue")
-	speed.Name = "Velocidad"
+	speed.Name = "Speed"
 	speed.Parent = folder
 	local coins = Instance.new("StringValue")
-	coins.Name = "Monedas"
+	coins.Name = "Cash"
 	coins.Parent = folder
 	local rebirths = Instance.new("IntValue")
-	rebirths.Name = "Renacer"
+	rebirths.Name = "Rebirths"
 	rebirths.Parent = folder
 	folder.Parent = player
 	return folder
@@ -77,9 +77,9 @@ local function flush(player: Player)
 		return
 	end
 	local stats = ensureLeaderstats(player);
-	(stats:FindFirstChild("Velocidad") :: StringValue).Value = Format.short(data.speed);
-	(stats:FindFirstChild("Monedas") :: StringValue).Value = Format.short(data.coins);
-	(stats:FindFirstChild("Renacer") :: IntValue).Value = data.rebirths
+	(stats:FindFirstChild("Speed") :: StringValue).Value = Format.short(data.speed);
+	(stats:FindFirstChild("Cash") :: StringValue).Value = Format.short(data.coins);
+	(stats:FindFirstChild("Rebirths") :: IntValue).Value = data.rebirths
 	player:SetAttribute("Speed", data.speed)
 	player:SetAttribute("Rebirths", data.rebirths)
 	Remotes.event("StateChanged"):FireClient(player, snapshot(data))

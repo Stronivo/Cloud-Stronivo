@@ -14,7 +14,7 @@ export type TreadmillDef = {
 local LIST: { TreadmillDef } = {
 	{
 		tier = 1,
-		name = "Cinta Básica",
+		name = "Basic Treadmill",
 		speedPerTick = 1,
 		price = 0,
 		speedRequired = 0,
@@ -22,7 +22,7 @@ local LIST: { TreadmillDef } = {
 	},
 	{
 		tier = 2,
-		name = "Cinta Salada",
+		name = "Salty Treadmill",
 		speedPerTick = 5,
 		price = 500,
 		speedRequired = 500,
@@ -30,7 +30,7 @@ local LIST: { TreadmillDef } = {
 	},
 	{
 		tier = 3,
-		name = "Cinta Crujiente",
+		name = "Crispy Treadmill",
 		speedPerTick = 25,
 		price = 15_000,
 		speedRequired = 10_000,
@@ -38,7 +38,7 @@ local LIST: { TreadmillDef } = {
 	},
 	{
 		tier = 4,
-		name = "Cinta Turbo",
+		name = "Turbo Treadmill",
 		speedPerTick = 120,
 		price = 400_000,
 		speedRequired = 150_000,
@@ -46,7 +46,7 @@ local LIST: { TreadmillDef } = {
 	},
 	{
 		tier = 5,
-		name = "Cinta Supersónica",
+		name = "Supersonic Treadmill",
 		speedPerTick = 600,
 		price = 8_000_000,
 		speedRequired = 1_500_000,

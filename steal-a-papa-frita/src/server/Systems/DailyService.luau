@@ -33,7 +33,7 @@ local function claim(player: Player)
 	local now = os.time()
 	local daily = data.daily
 	if daily.lastClaim > 0 and now - daily.lastClaim < Economy.DAILY_COOLDOWN then
-		Notify.send(player, "Vuelve más tarde para tu siguiente premio.", "bad")
+		Notify.send(player, "Come back later for your next reward.", "bad")
 		return
 	end
 	if daily.lastClaim > 0 and now - daily.lastClaim > Economy.DAILY_WINDOW then
@@ -46,17 +46,13 @@ local function claim(player: Player)
 
 	if reward.kind == "Coins" then
 		data.coins += reward.amount
-		Notify.send(
-			player,
-			string.format("Día %d: +%s", day, Format.coins(reward.amount)),
-			"money"
-		)
+		Notify.send(player, string.format("Day %d: +%s", day, Format.coins(reward.amount)), "money")
 	elseif reward.kind == "SpeedBoost" then
 		Live.speedBoostUntil[player] = math.max(Live.speedBoostUntil[player] or now, now)
 			+ reward.amount
 		Notify.send(
 			player,
-			string.format("Día %d: ¡Velocidad x2 por %d min!", day, reward.amount // 60),
+			string.format("Day %d: Speed x2 for %d min!", day, reward.amount // 60),
 			"good"
 		)
 	elseif reward.kind == "Papa" then
@@ -68,12 +64,12 @@ local function claim(player: Player)
 		end
 		local def = rares[random:NextInteger(1, #rares)]
 		if def and PlotService.addPapa(player, def.id, false, false) then
-			Notify.send(player, "Día 7: ¡" .. def.name .. " gratis!", "rare")
+			Notify.send(player, "Day 7: free " .. def.name .. "!", "rare")
 		else
 			data.coins += FALLBACK_COINS
 			Notify.send(
 				player,
-				"Día 7: base llena, recibes " .. Format.coins(FALLBACK_COINS),
+				"Day 7: base full, you get " .. Format.coins(FALLBACK_COINS),
 				"money"
 			)
 		end

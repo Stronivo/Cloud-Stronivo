@@ -91,8 +91,8 @@ local function onAnnounce(payload: { [string]: any })
 	end
 	if payload.phase == "soon" then
 		countdownTarget = payload.startsAt
-		countdownPrefix = def.title .. " en "
-		showBanner("¡PREPÁRATE!", def.title .. " empieza en 30 segundos", def.color)
+		countdownPrefix = def.title .. " in "
+		showBanner("GET READY!", def.title .. " starts in 30 seconds", def.color)
 	elseif payload.phase == "start" then
 		countdownTarget = payload.endsAt
 		countdownPrefix = def.title .. " — "

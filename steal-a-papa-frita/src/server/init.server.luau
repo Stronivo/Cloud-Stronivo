@@ -40,7 +40,7 @@ for _, name in order do
 	if system.init then
 		local ok, err = pcall(system.init, system)
 		if not ok then
-			warn(`[Server] {name}.init falló: {err}`)
+			warn(`[Server] {name}.init failed: {err}`)
 		end
 	end
 end
@@ -51,10 +51,10 @@ for _, name in order do
 		task.spawn(function()
 			local ok, err = pcall(system.start, system)
 			if not ok then
-				warn(`[Server] {name}.start falló: {err}`)
+				warn(`[Server] {name}.start failed: {err}`)
 			end
 		end)
 	end
 end
 
-print("[Server] Steal a Papa Frita listo")
+print("[Server] Steal a Papa Frita ready")

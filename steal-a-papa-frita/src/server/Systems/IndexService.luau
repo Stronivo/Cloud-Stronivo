@@ -45,22 +45,18 @@ local function claim(player: Player, rarityId: unknown)
 		return
 	end
 	if data.indexRewards[rarityId] then
-		Notify.send(player, "Ya reclamaste este premio.", "info")
+		Notify.send(player, "You already claimed this reward.", "info")
 		return
 	end
 	if not IndexService.isComplete(data.index, rarityId) then
-		Notify.send(player, "Te faltan papas " .. info.label .. ".", "bad")
+		Notify.send(player, "You are still missing some " .. info.label .. " Papas.", "bad")
 		return
 	end
 	local reward = IndexService.REWARDS[info.order] or 0
 	data.indexRewards[rarityId] = true
 	data.coins += reward
 	StateService.markDirty(player)
-	Notify.send(
-		player,
-		"¡Colección " .. info.label .. " completa! +" .. Format.coins(reward),
-		"rare"
-	)
+	Notify.send(player, info.label .. " collection complete! +" .. Format.coins(reward), "rare")
 end
 
 function IndexService.init(_self: any)

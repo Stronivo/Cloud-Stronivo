@@ -251,7 +251,7 @@ local function kiosk(
 		parent = model,
 	})
 	counter:SetAttribute("OpenUI", uiName)
-	addPrompt(counter, "Abrir", title, 0, 14)
+	addPrompt(counter, "Open", title, 0, 14)
 	model.PrimaryPart = base
 end
 
@@ -307,7 +307,7 @@ local function buildConveyor(
 		color = KETCHUP,
 		parent = f,
 	})
-	label(startArch, "PAPAS FRESCAS", Enum.NormalId.Front, CREAM, KETCHUP)
+	label(startArch, "FRESH PAPAS", Enum.NormalId.Front, CREAM, KETCHUP)
 	for side = -1, 1, 2 do
 		part({
 			name = "ArchLeg",
@@ -383,8 +383,8 @@ local function buildTrack(parent: Instance)
 			parent = f,
 		})
 		if g == 1 then
-			label(top, "META", Enum.NormalId.Front, BROWN, GOLD)
-			label(top, "META", Enum.NormalId.Back, BROWN, GOLD)
+			label(top, "FINISH", Enum.NormalId.Front, BROWN, GOLD)
+			label(top, "FINISH", Enum.NormalId.Back, BROWN, GOLD)
 		end
 		table.insert(MapBuilder.gates, gate)
 	end
@@ -472,7 +472,7 @@ local function buildTreadmills(parent: Instance)
 	end
 	local _, title = sign(
 		f,
-		"ENTRENAMIENTO DE VELOCIDAD",
+		"SPEED TRAINING",
 		CFrame.new(Layout.TREADMILL_ORIGIN + Vector3.new(14, 10, 0))
 			* CFrame.Angles(0, -math.pi / 2, 0),
 		Vector2.new(30, 5),
@@ -592,8 +592,8 @@ local function buildHub(parent: Instance)
 	buildTrack(hub)
 	buildTreadmills(hub)
 
-	kiosk(hub, "Shop", "Shop", Layout.SHOP, ORANGE, "TIENDA")
-	kiosk(hub, "Index", "Index", Layout.INDEX, Color3.fromRGB(47, 164, 255), "COLECCIÓN")
+	kiosk(hub, "Shop", "Shop", Layout.SHOP, ORANGE, "SHOP")
+	kiosk(hub, "Index", "Index", Layout.INDEX, Color3.fromRGB(47, 164, 255), "COLLECTION")
 
 	-- Rebirth temple
 	local temple = Instance.new("Model")
@@ -630,7 +630,7 @@ local function buildHub(parent: Instance)
 		color = Color3.fromRGB(180, 76, 255),
 		parent = temple,
 	})
-	label(templeRoof, "RENACER", Enum.NormalId.Front, CREAM, Color3.fromRGB(180, 76, 255))
+	label(templeRoof, "REBIRTH", Enum.NormalId.Front, CREAM, Color3.fromRGB(180, 76, 255))
 	local altar = part({
 		name = "Altar",
 		size = Vector3.new(6, 4, 6),
@@ -640,13 +640,13 @@ local function buildHub(parent: Instance)
 		parent = temple,
 	})
 	altar:SetAttribute("OpenUI", "Rebirth")
-	addPrompt(altar, "Renacer", "Templo", 0, 14)
+	addPrompt(altar, "Rebirth", "Temple", 0, 14)
 
 	-- Leaderboards
 	local boardKinds = {
-		{ "Speed", "TOP VELOCIDAD" },
-		{ "Coins", "TOP MONEDAS" },
-		{ "Rebirths", "TOP RENACIMIENTOS" },
+		{ "Speed", "TOP SPEED" },
+		{ "Coins", "TOP CASH" },
+		{ "Rebirths", "TOP REBIRTHS" },
 	}
 	for i, kind in boardKinds do
 		local position = Layout.BOARDS + Vector3.new((i - 2) * 22, 11, 0)
@@ -822,7 +822,7 @@ local function buildHub(parent: Instance)
 		shape = Enum.PartType.Cylinder,
 		parent = secret,
 	})
-	addPrompt(papoi, "¿Presionar?", "Botón misterioso", 0, 8)
+	addPrompt(papoi, "Press?", "Mystery button", 0, 8)
 	MapBuilder.papoiButton = papoi
 	table.insert(MapBuilder.secretSpots, wallCf * CFrame.new(0, 3, 7))
 end
@@ -1164,7 +1164,7 @@ local function buildWorlds(parent: Instance)
 			MapBuilder.worldSpawns[def.id] = spawnCf
 			local returnCf =
 				CFrame.lookAt(center + Vector3.new(0, 0, 112), center + Vector3.new(0, 0, 200))
-			buildPortal(f, "City", returnCf, GOLD, "VOLVER")
+			buildPortal(f, "City", returnCf, GOLD, "BACK")
 			local _, title = sign(
 				f,
 				def.name,

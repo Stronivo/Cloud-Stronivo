@@ -75,12 +75,12 @@ local function animateTo(c: Counter, target: number)
 end
 
 local MENU: { { any } } = {
-	{ "Shop", "TIENDA", Theme.Orange },
-	{ "Index", "COLECCIÓN", Theme.Blue },
-	{ "Upgrades", "MEJORAS", Theme.Green },
-	{ "Worlds", "MUNDOS", Theme.Purple },
-	{ "Rebirth", "RENACER", Theme.Ketchup },
-	{ "Daily", "PREMIOS", Theme.Gold },
+	{ "Shop", "SHOP", Theme.Orange },
+	{ "Index", "COLLECTION", Theme.Blue },
+	{ "Upgrades", "UPGRADES", Theme.Green },
+	{ "Worlds", "WORLDS", Theme.Purple },
+	{ "Rebirth", "REBIRTH", Theme.Ketchup },
+	{ "Daily", "DAILY", Theme.Gold },
 }
 
 function HudController.init(_self: any)
