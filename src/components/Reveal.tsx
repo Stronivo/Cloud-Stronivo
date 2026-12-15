@@ -47,3 +47,12 @@ export function SplitText({ as, text, className = '', lineClassName = '', delay 
     )),
   )
 }
+
+/**
+ * Group whose direct children come in one after another (stagger) once the group scrolls into view.
+ * The delay per child is set in CSS (.stagger > :nth-child).
+ */
+export function Stagger({ as = 'div', className = '', children, ...rest }: { as?: ElementType; className?: string; children: ReactNode; [k: string]: unknown }) {
+  const [ref, inView] = useInView<HTMLElement>({ threshold: 0.1 })
+  return createElement(as, { ref, className: `stagger ${inView ? 'is-in' : ''} ${className}`, ...rest }, children)
+}

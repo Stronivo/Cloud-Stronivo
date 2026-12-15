@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { CONTACT, FAQ } from '../data/site'
-import { Reveal, SplitText } from '../components/Reveal'
+import { Reveal, SplitText, Stagger } from '../components/Reveal'
 import { MagneticLink } from '../components/Magnetic'
 
 /** Accordion of common questions. Answers stay in the HTML (only visually collapsed) for search engines. */
@@ -31,7 +31,7 @@ export function Faq() {
           </div>
         </div>
 
-        <ul className="lg:col-span-7">
+        <Stagger as="ul" className="lg:col-span-7">
           {FAQ.map((item, i) => {
             const isOpen = open === i
             const id = `faq-${i}`
@@ -85,7 +85,7 @@ export function Faq() {
               </li>
             )
           })}
-        </ul>
+        </Stagger>
       </div>
     </section>
   )

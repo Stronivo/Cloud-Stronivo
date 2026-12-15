@@ -3,24 +3,25 @@ import { useFinePointer, useReducedMotion } from '../hooks/useMedia'
 
 type Variant = 'primary' | 'ghost' | 'dark'
 
+// .btn-sweep: on hover a second colour fills the button from the left (see index.css)
 const base =
-  'group/btn relative inline-flex items-center justify-center gap-3 rounded-full font-semibold tracking-[-0.01em] ' +
-  'transition-[background-color,color,border-color,box-shadow] duration-300 will-change-transform select-none ' +
+  'btn-sweep group/btn relative isolate inline-flex items-center justify-center gap-3 overflow-hidden rounded-full font-semibold tracking-[-0.01em] ' +
+  'transition-[color,border-color] duration-500 select-none ' +
   'min-h-12 px-7 text-[0.95rem] sm:min-h-14 sm:px-8 sm:text-base'
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-lime text-ink hover:bg-paper',
-  ghost: 'border-2 border-paper text-paper hover:bg-paper hover:text-ink',
-  dark: 'bg-ink text-paper hover:bg-surface',
+  primary: 'bg-lime text-ink [--sweep:var(--color-paper)]',
+  ghost: 'border-2 border-paper text-paper hover:text-ink [--sweep:var(--color-paper)]',
+  dark: 'bg-ink text-paper [--sweep:var(--color-gold)]',
 }
 
-function useMagnet(strength = 0.22) {
+function useMagnet(strength = 0.16) {
   const ref = useRef<HTMLElement | null>(null)
   const innerRef = useRef<HTMLSpanElement>(null)
   const fine = useFinePointer()
   const reduced = useReducedMotion()
-  // Magnetic pull switched off (calmer site); kept as a flag in case it comes back.
-  const active = false && fine && !reduced
+  // gentle pull towards the cursor (mouse/trackpad only)
+  const active = fine && !reduced
 
   const onPointerMove = (e: React.PointerEvent) => {
     if (!active || !ref.current) return
@@ -76,7 +77,7 @@ export function MagneticLink({ variant = 'primary', className = '', children, ar
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; children: ReactNode; arrow?: boolean }
 
 export function MagneticButton({ variant = 'primary', className = '', children, arrow = true, ...rest }: ButtonProps) {
-  const { ref, innerRef, handlers } = useMagnet(0.22)
+  const { ref, innerRef, handlers } = useMagnet()
   return (
     <button ref={ref as React.Ref<HTMLButtonElement>} data-cursor="link" className={`${base} ${variants[variant]} ${className}`} {...handlers} {...rest}>
       <span ref={innerRef} className="inline-flex items-center gap-3">

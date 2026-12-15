@@ -1,8 +1,16 @@
-import { type CSSProperties } from 'react'
+import { useRef, type CSSProperties, type ReactNode } from 'react'
 import { MagneticLink } from '../components/Magnetic'
 import { CONTACT } from '../data/site'
+import { usePointerVars, useScrollVar } from '../hooks/useMotionVars'
 
 const delay = (ms: number) => ({ '--d': ms }) as CSSProperties
+
+/** One word of the headline: rises out of its own mask, a beat after the previous word. */
+const Word = ({ i, children }: { i: number; children: ReactNode }) => (
+  <span className="hero-word" style={delay(80 + i * 95)}>
+    <span>{children}</span>
+  </span>
+)
 
 /** The font's full stop has wide side bearings; pulled in so it sits against the word at display size. */
 const Dot = () => <span className="-ml-[0.07em]">.</span>
@@ -13,12 +21,18 @@ const LAPTOP_SIZES = '(min-width: 1440px) 680px, (min-width: 1024px) 46vw, 92vw'
 
 /**
  * Hero: a big three-line headline on cream, and on a burgundy panel a laptop + phone showing
- * a real Stronivo concept project. Page load is the only orchestrated moment: the headline rises,
- * the laptop settles, the cable plugs in and the screen turns on.
+ * a real Stronivo concept project. On load the headline rises word by word, the laptop settles,
+ * the cable plugs in and the screen turns on; afterwards the devices follow the cursor and the scroll.
  */
 export function Hero() {
+  const section = useRef<HTMLElement>(null)
+  const devices = useRef<HTMLDivElement>(null)
+  // the devices lean towards the cursor and drift a little slower than the page when scrolling
+  usePointerVars(section, devices)
+  useScrollVar(devices)
+
   return (
-    <section id="start" aria-labelledby="hero-title" className="relative isolate overflow-hidden pt-24 md:pt-28 lg:min-h-[100svh] lg:pt-0">
+    <section ref={section} id="start" aria-labelledby="hero-title" className="relative isolate overflow-hidden pt-24 md:pt-28 lg:min-h-[100svh] lg:pt-0">
       {/* burgundy panel with a wavy edge behind the devices (desktop); it stays clear of the nav button at the top */}
       <svg aria-hidden viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-y-0 right-0 -z-10 hidden h-full w-[58%] text-lime lg:block">
         <path className="hx-wave" fill="currentColor" d="M100 0 L100 9 C100 19 52 13 42 32 C33 50 16 54 20 73 C23 87 34 92 30 100 L100 100 Z" />
@@ -27,16 +41,17 @@ export function Hero() {
       <div className="container-x grid items-center gap-y-12 lg:min-h-[100svh] lg:grid-cols-12 lg:gap-x-8 lg:py-28">
         <div className="lg:col-span-7">
           <h1 id="hero-title" className="font-display text-[clamp(2.6rem,11vw,4.2rem)] font-extrabold leading-[0.96] tracking-[-0.045em] [word-spacing:0.04em] lg:text-[clamp(4rem,5.7vw,6.2rem)]">
-            <span className="hero-line" style={delay(60)}>
-              <span>Podłączamy</span>
+            <span className="block">
+              <Word i={0}>Podłączamy</Word>
             </span>{' '}
-            <span className="hero-line" style={delay(170)}>
-              <span>Twoją firmę</span>
+            <span className="block">
+              <Word i={1}>Twoją</Word> <Word i={2}>firmę</Word>
             </span>{' '}
-            <span className="hero-line" style={delay(280)}>
-              <span>
-                do internetu<Dot />
-              </span>
+            <span className="block">
+              <Word i={3}>do</Word>{' '}
+              <Word i={4}>
+                internetu<Dot />
+              </Word>
             </span>
           </h1>
 
@@ -67,7 +82,9 @@ export function Hero() {
           <svg aria-hidden viewBox="0 0 400 40" preserveAspectRatio="none" className="absolute bottom-full left-1/2 -z-10 h-7 w-screen -translate-x-1/2 text-lime sm:h-10 lg:hidden">
             <path fill="currentColor" d="M0 40 L0 22 C60 2 120 2 200 18 C280 34 340 34 400 14 L400 40 Z" />
           </svg>
-          <Devices />
+          <div ref={devices} className="hx-par">
+            <Devices />
+          </div>
           <p className="intro-fade relative mt-12 text-sm text-ink/85 md:mt-14 lg:ml-auto lg:max-w-[22rem] lg:text-right" style={delay(1900)}>
             Na ekranie: Bella Italia, projekt koncepcyjny Stronivo.{' '}
             <a href="/realizacje" className="font-semibold text-ink underline underline-offset-4">
@@ -122,6 +139,7 @@ function Devices() {
 
       {/* phone */}
       <div className="hx-phone absolute -bottom-[8%] left-0 w-[21%] sm:left-[1%]">
+        <div className="hx-depth">
         <div className="hx-float rounded-[1.2rem] bg-[#1b1514] p-[5%] shadow-[0_30px_60px_-20px_rgb(36_17_15/0.65)] ring-1 ring-black/40 md:rounded-[1.9rem]">
           <div className="relative aspect-[9/19.5] overflow-hidden rounded-[0.9rem] bg-paper md:rounded-[1.45rem]">
             <picture>
@@ -138,6 +156,7 @@ function Devices() {
             </picture>
             <span aria-hidden className="absolute left-1/2 top-[2.4%] h-[3%] w-[30%] -translate-x-1/2 rounded-full bg-black" />
           </div>
+        </div>
         </div>
       </div>
     </div>

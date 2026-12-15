@@ -1,6 +1,7 @@
 import { COMPANY, CONTACT, NAV, SOCIALS } from '../data/site'
 import { Logo } from '../components/Logo'
 import { Wave } from '../components/Wave'
+import { Stagger } from '../components/Reveal'
 
 const YEAR = new Date().getFullYear()
 
@@ -10,9 +11,9 @@ export function Footer() {
     <footer className="on-dark relative bg-paper pt-20 text-ink md:pt-28">
       <Wave edge="top" className="text-paper" flip />
       <div className="container-x">
-        <div className="grid gap-12 md:grid-cols-12">
+        <Stagger className="grid gap-12 md:grid-cols-12">
           <div className="md:col-span-5">
-            <a href="/" aria-label="Stronivo — strona główna" className="text-2xl">
+            <a href="/" aria-label="Stronivo — strona główna" className="logo-link text-2xl">
               <Logo />
             </a>
             <p className="mt-5 max-w-sm leading-relaxed text-ink/75">
@@ -31,7 +32,7 @@ export function Footer() {
             <ul className="mt-5 space-y-2.5">
               {NAV.map((n) => (
                 <li key={n.id}>
-                  <a href={n.href} className="text-ink/75 transition-colors hover:text-gold">
+                  <a href={n.href} className="link-u text-ink/75 transition-colors hover:text-gold">
                     {n.label}
                   </a>
                 </li>
@@ -43,12 +44,12 @@ export function Footer() {
             <p className="text-sm font-semibold text-ink/55">Kontakt</p>
             <ul className="mt-5 space-y-2.5">
               <li>
-                <a href={`mailto:${CONTACT.email}`} className="text-ink/75 transition-colors hover:text-gold">
+                <a href={`mailto:${CONTACT.email}`} className="link-u text-ink/75 transition-colors hover:text-gold">
                   {CONTACT.email}
                 </a>
               </li>
               <li>
-                <a href={CONTACT.siteUrl} className="text-ink/75 transition-colors hover:text-gold">
+                <a href={CONTACT.siteUrl} className="link-u text-ink/75 transition-colors hover:text-gold">
                   {CONTACT.site}
                 </a>
               </li>
@@ -57,7 +58,7 @@ export function Footer() {
             <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2.5">
               {SOCIALS.map((s) => (
                 <li key={s.label}>
-                  <a href={s.href} target="_blank" rel="noopener noreferrer" className="text-ink/75 transition-colors hover:text-gold">
+                  <a href={s.href} target="_blank" rel="noopener noreferrer" className="link-u text-ink/75 transition-colors hover:text-gold">
                     {s.label}
                     <span className="sr-only"> — {s.handle} (otwiera się w nowej karcie)</span>
                   </a>
@@ -70,18 +71,18 @@ export function Footer() {
             <p className="text-sm font-semibold text-ink/55">Informacje</p>
             <ul className="mt-5 space-y-2.5">
               <li>
-                <a href="/polityka-prywatnosci" className="text-ink/75 transition-colors hover:text-gold">
+                <a href="/polityka-prywatnosci" className="link-u text-ink/75 transition-colors hover:text-gold">
                   Polityka prywatności
                 </a>
               </li>
               <li>
-                <a href="/informacje-prawne" className="text-ink/75 transition-colors hover:text-gold">
+                <a href="/informacje-prawne" className="link-u text-ink/75 transition-colors hover:text-gold">
                   Informacje prawne
                 </a>
               </li>
             </ul>
           </div>
-        </div>
+        </Stagger>
       </div>
 
 

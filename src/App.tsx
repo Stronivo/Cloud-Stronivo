@@ -18,6 +18,7 @@ import { SITE_PAGES, isSitePath, type SitePath } from './pages/sitePages'
 import { PageIntro } from './components/PageIntro'
 import { PageHeadingContext } from './components/headingLevel'
 import { CtaBand } from './components/CtaBand'
+import { ScrollProgress } from './components/ScrollProgress'
 
 /** Suspense boundary: code-split parts (legal pages, cursor) and per-section hydration units. */
 const Lazy = ({ children }: { children: ReactNode }) => <Suspense fallback={null}>{children}</Suspense>
@@ -58,6 +59,7 @@ export default function App({ path }: { path: string }) {
       >
         Przejdź do treści
       </a>
+      <ScrollProgress />
       <Navbar path={path} />
       <main id="main" tabIndex={-1} className="outline-none">
         {legal ? (

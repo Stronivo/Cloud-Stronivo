@@ -66,7 +66,7 @@ export function Navbar({ path }: { path: string }) {
         aria-label="Główna nawigacja"
         className={`container-x flex items-center justify-between transition-[height] duration-500 ${scrolled ? 'h-16 md:h-[4.5rem]' : 'h-20 md:h-24'}`}
       >
-        <a href="/" className="relative z-10 text-2xl md:text-[1.7rem]" aria-label="Stronivo — strona główna">
+        <a href="/" className={`logo-link relative z-10 text-2xl transition-colors duration-500 md:text-[1.7rem] ${open ? 'text-ink' : ''}`} aria-label="Stronivo — strona główna">
           <Logo />
         </a>
 
@@ -95,15 +95,15 @@ export function Navbar({ path }: { path: string }) {
           <button
             ref={toggleRef}
             type="button"
-            className="relative z-10 inline-flex size-12 items-center justify-center rounded-full border border-line lg:hidden"
+            className={`relative z-10 inline-flex size-12 items-center justify-center rounded-full border transition-colors duration-500 lg:hidden ${open ? 'border-ink/30' : 'border-line'}`}
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? 'Zamknij menu' : 'Otwórz menu'}
             onClick={() => setOpen((o) => !o)}
           >
             <span aria-hidden className="relative block h-3 w-5">
-              <span className={`absolute left-0 h-[1.5px] w-5 bg-paper transition-all duration-500 ease-out-expo ${open ? 'top-1.5 rotate-45' : 'top-0'}`} />
-              <span className={`absolute left-0 h-[1.5px] bg-paper transition-all duration-500 ease-out-expo ${open ? 'top-1.5 w-5 -rotate-45' : 'top-3 w-3'}`} />
+              <span className={`absolute left-0 h-[1.5px] w-5 transition-all duration-500 ease-out-expo ${open ? 'top-1.5 rotate-45 bg-ink' : 'top-0 bg-paper'}`} />
+              <span className={`absolute left-0 h-[1.5px] transition-all duration-500 ease-out-expo ${open ? 'top-1.5 w-5 -rotate-45 bg-ink' : 'top-3 w-3 bg-paper'}`} />
             </span>
           </button>
         </div>
@@ -114,17 +114,16 @@ export function Navbar({ path }: { path: string }) {
         id="mobile-menu"
         ref={panelRef}
         aria-hidden={!open}
-        className={`fixed inset-0 top-0 -z-10 flex flex-col bg-ink px-5 pb-8 pt-28 transition-[opacity,visibility] duration-500 lg:hidden ${
-          open ? 'visible opacity-100' : 'invisible opacity-0'
-        }`}
+        className={`menu-panel on-dark fixed inset-0 top-0 -z-10 flex flex-col bg-paper px-5 pb-8 pt-28 text-ink lg:hidden ${open ? 'is-open visible' : 'invisible'}`}
       >
         <ul className="relative flex flex-1 flex-col justify-center gap-1">
           {NAV.map((n, i) => (
             <li key={n.id} className="overflow-hidden">
               <a
                 href={n.href}
+                aria-current={path === n.href ? 'page' : undefined}
                 onClick={() => setOpen(false)}
-                className={`flex items-baseline gap-4 py-2 font-display text-[clamp(1.9rem,8.5vw,2.6rem)] font-semibold leading-none tracking-[-0.04em] transition-[transform,color] duration-700 ease-out-expo hover:text-lime ${
+                className={`flex items-baseline gap-4 py-2 font-display text-[clamp(1.9rem,8.5vw,2.6rem)] font-semibold leading-none tracking-[-0.04em] transition-[transform,color] duration-700 ease-out-expo hover:text-gold aria-[current]:text-gold ${
                   open ? 'translate-y-0' : 'translate-y-full'
                 }`}
                 style={{ transitionDelay: open ? `${120 + i * 60}ms` : '0ms' }}
@@ -134,11 +133,11 @@ export function Navbar({ path }: { path: string }) {
             </li>
           ))}
         </ul>
-        <div className="relative flex flex-col gap-4 border-t border-line pt-6">
-          <a href="/kontakt" onClick={() => setOpen(false)} className="inline-flex min-h-14 items-center justify-center rounded-full bg-lime font-display font-medium text-ink">
+        <div className="relative flex flex-col gap-4 border-t border-ink/15 pt-6">
+          <a href="/kontakt" onClick={() => setOpen(false)} className="inline-flex min-h-14 items-center justify-center rounded-full bg-lime font-semibold text-ink">
             Rozpocznij projekt
           </a>
-          <a href="mailto:kontakt@stronivo.com" className="text-center text-mist">
+          <a href="mailto:kontakt@stronivo.com" className="text-center text-ink/70">
             kontakt@stronivo.com
           </a>
         </div>

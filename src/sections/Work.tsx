@@ -1,7 +1,9 @@
 import { PROJECTS, type Project } from '../data/site'
 import { Reveal, SplitText } from '../components/Reveal'
 import { Arrow } from '../components/Magnetic'
+import { useRef } from 'react'
 import { useInView } from '../hooks/useInView'
+import { usePointerVars, useScrollVar } from '../hooks/useMotionVars'
 import { Wave } from '../components/Wave'
 
 const DESKTOP_SIZES = '(min-width: 1440px) 1100px, (min-width: 1024px) 76vw, 92vw'
@@ -51,16 +53,23 @@ function ProjectItem({ project: p, index }: { project: Project; index: number })
   const flip = index % 2 === 1
   const [category, detail] = p.industry.split(' · ')
   const titleId = `project-${p.slug}`
+  const card = useRef<HTMLAnchorElement>(null)
+  const item = useRef<HTMLLIElement>(null)
+  // 3D tilt + light following the cursor on the preview, and a slower-scrolling phone
+  usePointerVars(card)
+  useScrollVar(item)
 
   return (
-    <li aria-labelledby={titleId}>
+    <li ref={item} aria-labelledby={titleId}>
       <a
+        ref={card}
         href={p.url}
         target="_blank"
         rel="noopener noreferrer"
-        className={`group/shot relative block lg:w-[86%] ${flip ? 'lg:ml-auto' : ''}`}
+        className={`tilt-card group/shot relative block lg:w-[86%] ${flip ? 'lg:ml-auto' : ''}`}
       >
         <span className="sr-only">Otwórz projekt {p.name} (w nowej karcie)</span>
+        <div className="tilt-inner">
         {/* observe an unclipped wrapper: the clip-path on .img-reveal hides it from IntersectionObserver */}
         <div ref={ref}>
         <div className={`img-reveal ${inView ? 'is-in' : ''}`}>
@@ -87,13 +96,26 @@ function ProjectItem({ project: p, index }: { project: Project; index: number })
                   className="shot size-full object-cover object-top"
                 />
               </picture>
+              {/* light that follows the cursor */}
+              <span aria-hidden className="tilt-glare pointer-events-none absolute inset-0" />
+              {/* on hover: what the project is and where the link goes */}
+              <span aria-hidden className={`shot-overlay pointer-events-none absolute inset-x-0 bottom-0 hidden flex-col items-start gap-5 bg-gradient-to-t from-[#120908]/90 via-[#120908]/55 to-transparent p-6 pt-24 md:flex md:p-8 md:pt-32 ${flip ? 'md:pl-[24%]' : 'md:pr-[24%]'}`}>
+                <span className="max-w-md text-left text-ink">
+                  <span className="block text-sm font-semibold text-gold">{p.industry}</span>
+                  <span className="mt-2 block text-lg leading-snug">{p.summary}</span>
+                </span>
+                <span className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-full bg-ink px-6 font-semibold text-paper">
+                  Otwórz projekt
+                  <svg viewBox="0 0 20 20" className="size-5"><path d="M6 14 14 6M7 6h7v7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                </span>
+              </span>
             </div>
           </div>
         </div>
         </div>
 
-        {/* phone, overlapping the preview's lower corner */}
-        <div className={`absolute -bottom-[10%] w-[22%] max-w-[240px] md:w-[18%] ${flip ? '-left-[2%] md:-left-[5%]' : '-right-[2%] md:-right-[5%]'}`}>
+        {/* phone, overlapping the preview's lower corner; sits in front (depth) and scrolls a little slower */}
+        <div className={`tilt-phone absolute -bottom-[10%] w-[22%] max-w-[240px] md:w-[18%] ${flip ? '-left-[2%] md:-left-[5%]' : '-right-[2%] md:-right-[5%]'}`}>
           <Reveal delay={350}>
             <div className="rounded-[1.4rem] bg-[#120908] p-[5%] shadow-[0_30px_60px_-20px_rgb(0_0_0/0.6)] ring-1 ring-ink/15 md:rounded-[2rem]">
               <div className="relative aspect-[9/19.5] overflow-hidden rounded-[1.05rem] bg-ink md:rounded-[1.55rem]">
@@ -113,6 +135,7 @@ function ProjectItem({ project: p, index }: { project: Project; index: number })
               </div>
             </div>
           </Reveal>
+        </div>
         </div>
       </a>
 
