@@ -129,9 +129,11 @@ function HudController.init(_self: any)
 	-- Left menu
 	local menu = Instance.new("Frame")
 	menu.Name = "Menu"
+	-- Kept below the Roblox chat window (top-left), which otherwise covers the
+	-- first button and swallows its clicks.
 	menu.AnchorPoint = Vector2.new(0, 0.5)
-	menu.Position = UDim2.fromScale(0.01, 0.5)
-	menu.Size = UDim2.fromScale(0.09, 0.62)
+	menu.Position = UDim2.fromScale(0.01, 0.64)
+	menu.Size = UDim2.fromScale(0.09, 0.56)
 	menu.BackgroundTransparency = 1
 	local menuLayout = Instance.new("UIListLayout")
 	menuLayout.Padding = UDim.new(0.02, 0)

@@ -29,7 +29,9 @@ local SpeedService = {
 	SpeedChanged = Signal.new() :: Signal.Signal<Player, number>,
 }
 
-local TREADMILL_PUSH = 22 -- studs/s the belt pushes you backwards
+-- studs/s the belt pushes you backwards; below Economy.BASE_WALKSPEED (16) so a
+-- new player can keep up instead of being thrown off the belt
+local TREADMILL_PUSH = 12
 
 local track: { [Player]: TrackState } = {}
 local lockedHint: { [Player]: number } = {}
