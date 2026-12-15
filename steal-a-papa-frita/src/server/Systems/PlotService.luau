@@ -240,7 +240,7 @@ end
 local function applyBaseColor(index: number, colorIndex: number)
 	local color = Economy.BASE_COLORS[colorIndex] or Economy.BASE_COLORS[1]
 	for _, accent in MapBuilder.plots[index].accents do
-		if accent.Name == "Wall" then
+		if accent.Name == "Accent" then
 			accent.Color = color
 		end
 	end
@@ -248,7 +248,7 @@ end
 
 local function setSign(index: number, text: string)
 	local model = MapBuilder.plots[index].model
-	local signPart = model:FindFirstChild("NameSign")
+	local signPart = model:FindFirstChild("NameSign", true)
 	if signPart then
 		for _, d in signPart:GetDescendants() do
 			if d:IsA("TextLabel") then
@@ -474,7 +474,7 @@ local function assign(player: Player, data: Types.PlayerData)
 		"ProtectedUntil",
 		workspace:GetServerTimeNow() + Economy.NEW_PLAYER_PROTECTION
 	)
-	setSign(index, "Base de " .. player.DisplayName)
+	setSign(index, string.upper(player.DisplayName) .. "'S BASE")
 	applyBaseColor(index, data.baseColor)
 	refreshSlotVisuals(state)
 	for _, owned in data.papas do
@@ -505,7 +505,7 @@ local function unassign(player: Player)
 	byPlayer[player] = nil
 	byIndex[state.index] = nil
 	setLasers(state.index, false)
-	setSign(state.index, "LIBRE")
+	setSign(state.index, "AVAILABLE")
 	local model = MapBuilder.plots[state.index].model
 	model:SetAttribute("OwnerId", nil)
 	model:SetAttribute("LockedUntil", nil)

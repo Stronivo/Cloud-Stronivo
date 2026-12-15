@@ -13,21 +13,9 @@ local Treadmills = require(Shared.Config.Treadmills)
 local Worlds = require(Shared.Config.Worlds)
 local PapaModels = require(Shared.PapaModels)
 local Papas = require(Shared.Config.Papas)
+local Base = require(script.Parent.Parent.Map.Base)
 
-export type PlotRefs = {
-	index: number,
-	model: Model,
-	cframe: CFrame,
-	floor: BasePart,
-	slots: { BasePart },
-	collect: BasePart,
-	lasers: { BasePart },
-	lockButton: BasePart,
-	upgradeStation: BasePart,
-	signLabel: TextLabel,
-	accents: { BasePart },
-	spawn: CFrame,
-}
+export type PlotRefs = Base.PlotRefs
 
 export type ConveyorRefs = {
 	world: string,
@@ -840,166 +828,6 @@ local function buildHub(parent: Instance)
 end
 
 ---------------------------------------------------------------------------
--- Plots
----------------------------------------------------------------------------
-
-local function buildPlot(parent: Instance, index: number): PlotRefs
-	local cf = Layout.plotCFrame(index)
-	local size = Layout.PLOT_SIZE
-	local model = Instance.new("Model")
-	model.Name = "Plot" .. index
-	model:SetAttribute("PlotIndex", index)
-	model.Parent = parent
-
-	local floor = part({
-		name = "Floor",
-		size = Vector3.new(size.X, 2, size.Z),
-		cframe = cf * CFrame.new(0, -1, 0),
-		color = Color3.fromRGB(235, 225, 205),
-		material = Enum.Material.Concrete,
-		parent = model,
-	})
-	model.PrimaryPart = floor
-	part({
-		name = "Underside",
-		size = Vector3.new(size.X - 6, 10, size.Z - 6),
-		cframe = cf * CFrame.new(0, -7, 0),
-		color = Color3.fromRGB(120, 95, 70),
-		material = Enum.Material.Rock,
-		parent = model,
-	})
-
-	local accents: { BasePart } = {}
-	-- Walls (front side, local -Z, faces the hub and has the entrance)
-	local wallHeight = 8
-	local halfX = size.X / 2
-	local halfZ = size.Z / 2
-	local doorWidth = 16
-	local walls = {
-		{ Vector3.new(size.X, wallHeight, 1.5), Vector3.new(0, wallHeight / 2, halfZ) },
-		{ Vector3.new(1.5, wallHeight, size.Z), Vector3.new(-halfX, wallHeight / 2, 0) },
-		{ Vector3.new(1.5, wallHeight, size.Z), Vector3.new(halfX, wallHeight / 2, 0) },
-		{
-			Vector3.new(halfX - doorWidth / 2, wallHeight, 1.5),
-			Vector3.new(-(halfX + doorWidth / 2) / 2, wallHeight / 2, -halfZ),
-		},
-		{
-			Vector3.new(halfX - doorWidth / 2, wallHeight, 1.5),
-			Vector3.new((halfX + doorWidth / 2) / 2, wallHeight / 2, -halfZ),
-		},
-	}
-	for _, spec in walls do
-		local wall = part({
-			name = "Wall",
-			size = spec[1],
-			cframe = cf * CFrame.new(spec[2]),
-			color = GOLD,
-			parent = model,
-		})
-		table.insert(accents, wall)
-	end
-
-	-- Laser door (enabled by PlotService while locked)
-	local lasers: { BasePart } = {}
-	for i = 1, 5 do
-		local laser = part({
-			name = "Laser",
-			size = Vector3.new(doorWidth, 0.3, 0.3),
-			cframe = cf * CFrame.new(0, i * 1.5, -halfZ),
-			color = Color3.fromRGB(255, 30, 30),
-			material = Enum.Material.Neon,
-			transparency = 1,
-			collide = false,
-			parent = model,
-		})
-		laser.CanQuery = false
-		laser.CanTouch = true
-		table.insert(lasers, laser)
-	end
-
-	-- Slots: 4 rows x 5 columns, filled from the back
-	local slots: { BasePart } = {}
-	local slotsFolder = folder("Slots", model)
-	local maxSlots = 20
-	for i = 1, maxSlots do
-		local column = (i - 1) % Layout.SLOT_COLUMNS
-		local row = (i - 1) // Layout.SLOT_COLUMNS
-		local x = (column - (Layout.SLOT_COLUMNS - 1) / 2) * Layout.SLOT_SPACING
-		local z = halfZ - 10 - row * Layout.SLOT_SPACING
-		local slot = part({
-			name = "Slot" .. i,
-			size = Vector3.new(8, 0.4, 8),
-			cframe = cf * CFrame.new(x, 0.2, z),
-			color = CREAM,
-			parent = slotsFolder,
-		})
-		slot:SetAttribute("SlotIndex", i)
-		table.insert(slots, slot)
-	end
-
-	-- Collect pad
-	local collect = part({
-		name = "CollectPad",
-		size = Vector3.new(10, 0.5, 10),
-		cframe = cf * CFrame.new(-halfX + 9, 0.25, -halfZ + 12),
-		color = Color3.fromRGB(76, 217, 100),
-		material = Enum.Material.Neon,
-		parent = model,
-	})
-	label(collect, "COBRAR", Enum.NormalId.Top, BROWN, Color3.fromRGB(76, 217, 100))
-
-	-- Lock button
-	local lockButton = part({
-		name = "LockButton",
-		size = Vector3.new(4, 4, 4),
-		cframe = cf * CFrame.new(halfX - 7, 2, -halfZ + 7),
-		color = KETCHUP,
-		parent = model,
-	})
-	label(lockButton, "CANDADO", Enum.NormalId.Front, CREAM, KETCHUP)
-	label(lockButton, "CANDADO", Enum.NormalId.Back, CREAM, KETCHUP)
-
-	-- Upgrade station
-	local upgradeStation = part({
-		name = "UpgradeStation",
-		size = Vector3.new(6, 5, 3),
-		cframe = cf * CFrame.new(halfX - 7, 2.5, -halfZ + 16),
-		color = Color3.fromRGB(47, 164, 255),
-		parent = model,
-	})
-	upgradeStation:SetAttribute("OpenUI", "Upgrades")
-	label(upgradeStation, "MEJORAS", Enum.NormalId.Front, CREAM, Color3.fromRGB(47, 164, 255))
-
-	-- Name sign above the entrance
-	local signPart = part({
-		name = "NameSign",
-		size = Vector3.new(doorWidth + 4, 4, 1),
-		cframe = cf * CFrame.new(0, wallHeight + 3, -halfZ),
-		color = BROWN,
-		parent = model,
-	})
-	local signLabel = label(signPart, "LIBRE", Enum.NormalId.Front, CREAM, BROWN)
-	label(signPart, "LIBRE", Enum.NormalId.Back, CREAM, BROWN).Name = "BackLabel"
-	signLabel.Name = "FrontLabel"
-	table.insert(accents, signPart)
-
-	return {
-		index = index,
-		model = model,
-		cframe = cf,
-		floor = floor,
-		slots = slots,
-		collect = collect,
-		lasers = lasers,
-		lockButton = lockButton,
-		upgradeStation = upgradeStation,
-		signLabel = signLabel,
-		accents = accents,
-		spawn = cf * CFrame.new(0, 3, -halfZ + 6),
-	}
-end
-
----------------------------------------------------------------------------
 -- Worlds
 ---------------------------------------------------------------------------
 
@@ -1400,7 +1228,7 @@ function MapBuilder.init(_self: any)
 	buildHub(root)
 	local plotsFolder = folder("Plots", root)
 	for i = 1, Layout.PLOT_COUNT do
-		MapBuilder.plots[i] = buildPlot(plotsFolder, i)
+		MapBuilder.plots[i] = Base.build(plotsFolder, i)
 	end
 	buildWorlds(root)
 

@@ -11,9 +11,7 @@ Layout.TRACK_GATES = 8
 
 Layout.PLOT_COUNT = 8
 Layout.PLOT_RADIUS = 290
-Layout.PLOT_SIZE = Vector3.new(70, 1, 80)
-Layout.SLOT_COLUMNS = 5
-Layout.SLOT_SPACING = 12
+Layout.PLOT_SIZE = Vector3.new(96, 1, 72)
 
 Layout.SPAWN = Vector3.new(0, 3, 95)
 Layout.STATUE = Vector3.new(0, 0, 0)
