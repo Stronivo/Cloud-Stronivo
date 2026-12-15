@@ -8,6 +8,7 @@
 -- Root - FOOT_OFFSET * scale.
 
 local Papas = require(script.Parent.Config.Papas)
+local Format = require(script.Parent.Format)
 local Rarity = require(script.Parent.Rarity)
 
 type PapaDef = Papas.PapaDef
@@ -867,7 +868,7 @@ function PapaModels.addInfoBillboard(
 		l.Parent = gui
 	end
 
-	line((if golden then "DORADA " else "") .. info.label:upper(), info.color, 18)
+	line((if golden then "DORADA " else "") .. Format.upper(info.label), info.color, 18)
 	line(def.name, Color3.new(1, 1, 1), 24)
 	line(incomeText, Color3.fromRGB(120, 255, 120), 20)
 	line(priceText, Color3.fromRGB(255, 210, 60), 22)

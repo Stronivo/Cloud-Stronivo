@@ -43,4 +43,23 @@ function Format.time(seconds: number): string
 	return string.format("%d:%02d", m, r)
 end
 
+-- string.upper only handles ASCII; this also uppercases Spanish accented letters.
+local ACCENTS: { [string]: string } = {
+	["á"] = "Á",
+	["é"] = "É",
+	["í"] = "Í",
+	["ó"] = "Ó",
+	["ú"] = "Ú",
+	["ñ"] = "Ñ",
+	["ü"] = "Ü",
+}
+
+function Format.upper(text: string): string
+	local result = string.upper(text)
+	for lower, upper in ACCENTS do
+		result = string.gsub(result, lower, upper)
+	end
+	return result
+end
+
 return table.freeze(Format)
