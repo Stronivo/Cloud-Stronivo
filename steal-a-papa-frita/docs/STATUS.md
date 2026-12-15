@@ -38,7 +38,7 @@ Wynik testu z 15.12.2026 (MCP, 1 gracz). [x] działa, [ ] nieprzetestowane.
 - [x] Taśmociąg w hubie: papas jadą, billboard z rzadkością, ceną i $/s, prompt „Comprar”.
 - [x] Zakup za `/monedas`: papa nad głową, komunikat, po wejściu do bazy papa stoi na slocie.
 - [x] Monety rosną na slocie; płytka COBRAR przenosi je do licznika.
-- [x] Bieżnia T1: bieg daje +Speed, WalkSpeed rośnie, gracz utrzymuje się na taśmie (po poprawce).
+- [x] Bieżnia **w bazie** (faza 3): wejście na taśmę uruchamia automatyczny bieg w miejscu (animacja biegu, przewijana taśma, panel „TRAINING +N Speed/s”, ekran na konsoli). Speed nalicza serwer co 0,25 s na podstawie pozycji, tylko we własnej bazie. Zejście: ruch w bok lub do tyłu; skok to podskok i bieg dalej. Poziom z TREADMILL SHOP przyspiesza trening (sprawdzone: T1 +1/s, T2 +5/s). Rząd bieżni w hubie usunięty.
 - [x] Speed track: bramki 1→8→1 liczą się po kolei, okrążenie daje Speed.
 - [x] Orby w hubie dają Speed.
 - [x] Portale: zablokowany pokazuje próg; po `/velocidad 5000000` teleport do Golden Desert działa, niesiona papa leci razem z graczem.
