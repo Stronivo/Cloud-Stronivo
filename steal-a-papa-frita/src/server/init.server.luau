@@ -7,6 +7,9 @@ type System = {
 	start: ((self: any) -> ())?,
 }
 
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Remotes")).setup()
+
 local systemsFolder = script:FindFirstChild("Systems")
 local systems: { [string]: System } = {}
 
