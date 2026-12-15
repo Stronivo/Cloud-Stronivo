@@ -48,6 +48,7 @@ export type ClientState = {
 	unlockedWorlds: { string },
 	upgrades: UpgradeLevels,
 	index: { [string]: boolean },
+	indexRewards: { [string]: boolean },
 	slotCount: number,
 	daily: DailyState,
 }

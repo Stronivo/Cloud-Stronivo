@@ -45,6 +45,7 @@ local function snapshot(data: Types.PlayerData): Types.ClientState
 		unlockedWorlds = data.unlockedWorlds,
 		upgrades = data.upgrades,
 		index = data.index,
+		indexRewards = data.indexRewards,
 		slotCount = Upgrades.slotCount(data.upgrades.Slots),
 		daily = data.daily,
 	}

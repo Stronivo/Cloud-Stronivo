@@ -754,6 +754,7 @@ function PapaModels.build(def: PapaDef, options: BuildOptions?): Model
 	model.Name = def.id
 	model:SetAttribute("PapaId", def.id)
 	model:SetAttribute("Golden", golden)
+	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic -- never half-streamed
 
 	local boxColor = if golden then GOLD else def.box
 
