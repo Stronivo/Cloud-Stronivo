@@ -240,8 +240,9 @@ function Base.build(parent: Instance, index: number): PlotRefs
 			entrance
 		)
 		panel.Transparency = 0.6
-		panel:SetAttribute("Side", side)
-		panel:SetAttribute("ClosedX", side * doorHalf / 2)
+		panel.CanCollide = false -- visual only: the owner walks through, the field stops intruders
+		panel:SetAttribute("OpenCFrame", panel.CFrame)
+		panel:SetAttribute("ClosedCFrame", at(side * doorHalf / 2, DOOR_HEIGHT / 2, -halfZ + 1.4))
 		local frame = Instance.new("SelectionBox")
 		frame.Adornee = panel
 		frame.Color3 = P.Frame
@@ -256,7 +257,7 @@ function Base.build(parent: Instance, index: number): PlotRefs
 		size = Vector3.new(DOOR_WIDTH, DOOR_HEIGHT, 0.4),
 		cframe = at(0, DOOR_HEIGHT / 2, -halfZ),
 		color = P.Red,
-		material = Enum.Material.ForceField,
+		material = Enum.Material.Neon,
 		transparency = 1,
 		collide = false,
 		query = false,

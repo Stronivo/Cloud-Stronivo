@@ -3,6 +3,7 @@
 -- upgrades and colour. Owns the mapping data.papas <-> slot models.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Economy = require(Shared.Config.Economy)
@@ -355,11 +356,21 @@ local function collect(player: Player)
 	Notify.send(player, "+" .. Format.coins(total), "money")
 end
 
+local DOOR_TWEEN = TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+
+-- Lock visuals: a red glowing field in the doorway and the glass doors slide shut.
 local function setLasers(index: number, on: boolean)
-	for _, laser in MapBuilder.plots[index].lasers do
-		laser.Transparency = if on then 0.15 else 1
+	local plot = MapBuilder.plots[index]
+	for _, laser in plot.lasers do
+		laser.Transparency = if on then 0.55 else 1
 	end
-	MapBuilder.plots[index].model:SetAttribute("Locked", on)
+	for _, door in plot.doors do
+		local target = door:GetAttribute(if on then "ClosedCFrame" else "OpenCFrame")
+		if typeof(target) == "CFrame" then
+			TweenService:Create(door, DOOR_TWEEN, { CFrame = target }):Play()
+		end
+	end
+	plot.model:SetAttribute("Locked", on)
 end
 
 local function activateLock(player: Player)
