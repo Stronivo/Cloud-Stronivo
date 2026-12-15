@@ -117,7 +117,7 @@ local function buildShop()
 				local owned = tier <= state.treadmillTier
 				local isNext = tier == state.treadmillTier + 1
 				if owned then
-					r.subtitle.Text = "Owned! Run on it to gain Speed."
+					r.subtitle.Text = "Owned! Installed in your base's training room."
 					r.button.Text = "OWNED"
 					Components.setDisabled(r.button, true, r.color)
 				else

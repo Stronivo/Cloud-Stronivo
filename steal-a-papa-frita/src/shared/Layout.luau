@@ -29,10 +29,6 @@ local WORLD_CENTERS: { [string]: Vector3 } = {
 Layout.WORLD_CENTERS = table.freeze(WORLD_CENTERS)
 Layout.WORLD_RADIUS = 130
 
--- Treadmill row, inside the hub, west side.
-Layout.TREADMILL_ORIGIN = Vector3.new(-110, 0, -30)
-Layout.TREADMILL_SPACING = 14
-
 -- Hub buildings
 Layout.SHOP = Vector3.new(105, 0, -40)
 Layout.INDEX = Vector3.new(105, 0, 40)

@@ -1,6 +1,6 @@
 --!strict
--- Treadmill tiers. Owning tier N lets you use treadmills 1..N.
--- speedPerTick is granted once per second while running on it (server-checked).
+-- Treadmill tiers: the treadmill in your base runs at your highest owned tier.
+-- speedPerTick is the Speed gained per second while training (server-checked).
 
 export type TreadmillDef = {
 	tier: number,

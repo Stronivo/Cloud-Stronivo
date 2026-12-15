@@ -536,7 +536,7 @@ function Base.build(parent: Instance, index: number): PlotRefs
 	for side = -1, 1, 2 do
 		accent(
 			"DeckSkirt",
-			Vector3.new(0.4, 0.35, beltLength + 2),
+			Vector3.new(0.4, 0.35, beltLength + 2.2),
 			at(tmX + side * 5, 0.18, tmZ),
 			training
 		)
@@ -566,8 +566,8 @@ function Base.build(parent: Instance, index: number): PlotRefs
 	stripes.Face = Enum.NormalId.Top
 	stripes.StudsPerTileU = 7
 	stripes.StudsPerTileV = 1.5
-	stripes.Transparency = 0.75
-	stripes.Color3 = P.FrameLight
+	stripes.Transparency = 0.35
+	stripes.Color3 = Color3.fromRGB(150, 156, 170)
 	stripes.Parent = belt
 	for side = -1, 1, 2 do
 		Kit.part({

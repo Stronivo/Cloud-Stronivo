@@ -36,7 +36,6 @@ function Economy.incomeMultiplier(rebirths: number): number
 end
 
 -- Speed sources
-Economy.TREADMILL_TICK = 1 -- seconds between treadmill grants
 Economy.TRACK_LAP_BONUS = 50 -- Speed per lap, multiplied by owned treadmill tier^2
 Economy.TRACK_MIN_LAP_SECONDS = 6
 Economy.ORB_SPEED = 25 -- per orb, multiplied by owned treadmill tier^2

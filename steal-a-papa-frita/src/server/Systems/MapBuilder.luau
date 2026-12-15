@@ -1,5 +1,5 @@
 --!strict
--- Builds the whole map from code into Workspace.PapaMap: hub island, speed training,
+-- Builds the whole map from code into Workspace.PapaMap: hub island, speed track,
 -- 8 bases, 4 world islands with portals, 3 secret rooms. Other systems read the
 -- references exposed here (only after every init() has run).
 
@@ -9,7 +9,6 @@ local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Layout = require(Shared.Layout)
-local Treadmills = require(Shared.Config.Treadmills)
 local Worlds = require(Shared.Config.Worlds)
 local PapaModels = require(Shared.PapaModels)
 local Papas = require(Shared.Config.Papas)
@@ -27,7 +26,6 @@ local MapBuilder = {
 	root = (nil :: any) :: Folder,
 	plots = {} :: { PlotRefs },
 	conveyors = {} :: { [string]: ConveyorRefs },
-	treadmills = {} :: { BasePart },
 	gates = {} :: { BasePart },
 	portals = {} :: { BasePart },
 	worldSpawns = {} :: { [string]: CFrame },
@@ -390,97 +388,6 @@ local function buildTrack(parent: Instance)
 	end
 end
 
-local function buildTreadmills(parent: Instance)
-	local f = folder("Treadmills", parent)
-	for _, def in Treadmills.LIST do
-		local origin = Layout.TREADMILL_ORIGIN
-			+ Vector3.new(0, 0, (def.tier - 3) * Layout.TREADMILL_SPACING)
-		local cf = CFrame.new(origin + Vector3.new(0, 1, 0)) * CFrame.Angles(0, math.pi / 2, 0)
-		part({
-			name = "Frame",
-			size = Vector3.new(8, 1.6, 16),
-			cframe = cf * CFrame.new(0, -0.3, 0),
-			color = Color3.fromRGB(60, 60, 65),
-			material = Enum.Material.Metal,
-			parent = f,
-		})
-		local belt = part({
-			name = "Treadmill" .. def.tier,
-			size = Vector3.new(6, 0.4, 14),
-			cframe = cf * CFrame.new(0, 0.7, 0),
-			color = Color3.fromRGB(30, 30, 30),
-			material = Enum.Material.Rubber,
-			parent = f,
-		})
-		belt:SetAttribute("TreadmillTier", def.tier)
-		local stripe = Instance.new("Texture")
-		stripe.Texture = "rbxasset://textures/ui/Scroll/scroll-middle.png" -- built-in Roblox texture
-		stripe.Face = Enum.NormalId.Top
-		stripe.StudsPerTileU = 6
-		stripe.StudsPerTileV = 2
-		stripe.Transparency = 0.6
-		stripe.Color3 = def.color
-		stripe.Parent = belt
-		-- handrails + console
-		for side = -1, 1, 2 do
-			part({
-				name = "Rail",
-				size = Vector3.new(0.5, 4, 0.5),
-				cframe = cf * CFrame.new(side * 3.5, 2.5, -6),
-				color = def.color,
-				parent = f,
-			})
-		end
-		local console = part({
-			name = "Console",
-			size = Vector3.new(7.5, 2.5, 0.6),
-			cframe = cf * CFrame.new(0, 4.5, -6.5),
-			color = def.color,
-			parent = f,
-		})
-		label(
-			console,
-			string.format("%s\n+%d/s", def.name, def.speedPerTick),
-			Enum.NormalId.Back,
-			BROWN,
-			def.color
-		)
-		table.insert(MapBuilder.treadmills, belt)
-	end
-	-- Decorative dumbbells
-	for i = 1, 4 do
-		local base = Layout.TREADMILL_ORIGIN + Vector3.new(-14, 0.8, (i - 2.5) * 16)
-		part({
-			name = "Bar",
-			size = Vector3.new(0.6, 0.6, 6),
-			cframe = CFrame.new(base),
-			color = Color3.fromRGB(80, 80, 85),
-			material = Enum.Material.Metal,
-			parent = f,
-		})
-		for side = -1, 1, 2 do
-			part({
-				name = "Weight",
-				size = Vector3.new(1, 3, 3),
-				cframe = CFrame.new(base + Vector3.new(0, 0.7, side * 2.6))
-					* CFrame.Angles(0, math.pi / 2, 0),
-				color = Color3.fromRGB(35, 35, 40),
-				shape = Enum.PartType.Cylinder,
-				parent = f,
-			})
-		end
-	end
-	local _, title = sign(
-		f,
-		"SPEED TRAINING",
-		CFrame.new(Layout.TREADMILL_ORIGIN + Vector3.new(14, 10, 0))
-			* CFrame.Angles(0, -math.pi / 2, 0),
-		Vector2.new(30, 5),
-		GOLD
-	)
-	title.Name = "TrainingTitle"
-end
-
 local function buildPortal(
 	parent: Instance,
 	worldId: string,
@@ -590,7 +497,6 @@ local function buildHub(parent: Instance)
 
 	buildConveyor(hub, "City", Vector3.zero, Layout.CONVEYOR_RADIUS, 28)
 	buildTrack(hub)
-	buildTreadmills(hub)
 
 	kiosk(hub, "Shop", "Shop", Layout.SHOP, ORANGE, "SHOP")
 	kiosk(hub, "Index", "Index", Layout.INDEX, Color3.fromRGB(47, 164, 255), "COLLECTION")
@@ -733,7 +639,6 @@ local function buildHub(parent: Instance)
 				Layout.REBIRTH,
 				Layout.PORTALS_CENTER,
 				Layout.BOARDS,
-				Layout.TREADMILL_ORIGIN,
 			}
 		do
 			if (special - position).Magnitude < 40 then

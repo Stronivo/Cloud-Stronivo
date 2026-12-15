@@ -1,11 +1,10 @@
 --!strict
--- Speed stat: treadmills (server tick, must be standing on one and moving), the
+-- Speed stat: the treadmill in your own base (server tick, position based), the
 -- speed track (gates in order + minimum lap time), speed orbs, WalkSpeed from Speed,
 -- and buying treadmill tiers.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Workspace = game:GetService("Workspace")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Economy = require(Shared.Config.Economy)
@@ -29,12 +28,12 @@ local SpeedService = {
 	SpeedChanged = Signal.new() :: Signal.Signal<Player, number>,
 }
 
--- studs/s the belt pushes you backwards; below Economy.BASE_WALKSPEED (16) so a
--- new player can keep up instead of being thrown off the belt
-local TREADMILL_PUSH = 12
+-- Training ticks run several times a second so Speed climbs smoothly; the per-tier
+-- rate (speedPerTick, per second) is split across ticks with a fractional carry.
+local TRAINING_TICK = 0.25
 
 local track: { [Player]: TrackState } = {}
-local lockedHint: { [Player]: number } = {}
+local trainingCarry: { [Player]: number } = {}
 local buyLimiter = RateLimiter.new(3, 1)
 local random = Random.new()
 local orbsFolder: Folder
@@ -73,28 +72,49 @@ end
 ---------------------------------------------------------------------------
 -- Treadmills
 
-local rayParams = RaycastParams.new()
-rayParams.FilterType = Enum.RaycastFilterType.Include
+-- Each base has one treadmill. Standing in its TrainingZone (only your own base)
+-- trains you automatically: no button, no movement needed. The client plays the
+-- run-in-place animation; the server only trusts the character's position.
 
-local function treadmillTick()
-	rayParams.FilterDescendantsInstances = table.clone(MapBuilder.treadmills) :: { any }
+local function inZone(zone: BasePart, position: Vector3): boolean
+	local p = zone.CFrame:PointToObjectSpace(position)
+	local half = zone.Size / 2
+	return math.abs(p.X) <= half.X
+		and math.abs(p.Z) <= half.Z
+		and p.Y >= -half.Y - 1
+		and p.Y <= half.Y
+end
+
+function SpeedService.isTraining(player: Player): boolean
+	local plotIndex = player:GetAttribute("PlotIndex")
+	local plot = if type(plotIndex) == "number" then MapBuilder.plots[plotIndex] else nil
+	local root = Character.root(player)
+	local humanoid = Character.humanoid(player)
+	return plot ~= nil
+		and root ~= nil
+		and humanoid ~= nil
+		and humanoid.Health > 0
+		and inZone(plot.trainingZone, root.Position)
+end
+
+local function trainingTick()
 	for player, data in DataService.loadedPlayers() do
-		local root = Character.root(player)
-		local humanoid = Character.humanoid(player)
-		if root and humanoid and humanoid.MoveDirection.Magnitude > 0.1 then
-			local hit = Workspace:Raycast(root.Position, Vector3.new(0, -6, 0), rayParams)
-			if hit then
-				local tier = hit.Instance:GetAttribute("TreadmillTier")
-				if type(tier) == "number" then
-					local def = Treadmills.get(tier)
-					if def and tier <= data.treadmillTier then
-						SpeedService.addSpeed(player, def.speedPerTick)
-					elseif def and os.clock() - (lockedHint[player] or 0) > 5 then
-						lockedHint[player] = os.clock()
-						Notify.send(player, "Buy the " .. def.name .. " in the shop.", "bad")
-					end
+		local training = SpeedService.isTraining(player)
+		if player:GetAttribute("Training") ~= training then
+			player:SetAttribute("Training", training)
+		end
+		if training then
+			local def = Treadmills.get(data.treadmillTier) or Treadmills.get(1)
+			if def then
+				local carry = (trainingCarry[player] or 0) + def.speedPerTick * TRAINING_TICK
+				local whole = math.floor(carry)
+				trainingCarry[player] = carry - whole
+				if whole > 0 then
+					SpeedService.addSpeed(player, whole)
 				end
 			end
+		else
+			trainingCarry[player] = nil
 		end
 	end
 end
@@ -212,10 +232,6 @@ function SpeedService.init(_self: any)
 	orbsFolder.Name = "SpeedOrbs"
 	orbsFolder.Parent = MapBuilder.root
 
-	for _, belt in MapBuilder.treadmills do
-		belt.AssemblyLinearVelocity = -belt.CFrame.LookVector * TREADMILL_PUSH
-	end
-
 	Remotes.event("BuyTreadmill").OnServerEvent:Connect(buyTreadmill)
 
 	DataService.ProfileLoaded:Connect(function(player)
@@ -236,7 +252,7 @@ function SpeedService.init(_self: any)
 	end
 	Players.PlayerRemoving:Connect(function(player)
 		track[player] = nil
-		lockedHint[player] = nil
+		trainingCarry[player] = nil
 	end)
 end
 
@@ -257,8 +273,8 @@ function SpeedService.start(_self: any)
 	end
 	task.spawn(function()
 		while true do
-			task.wait(Economy.TREADMILL_TICK)
-			local ok, err = pcall(treadmillTick)
+			task.wait(TRAINING_TICK)
+			local ok, err = pcall(trainingTick)
 			if not ok then
 				warn("[SpeedService] " .. tostring(err))
 			end
