@@ -12,6 +12,7 @@ Layout.TRACK_GATES = 8
 Layout.PLOT_COUNT = 8
 Layout.PLOT_RADIUS = 290
 Layout.PLOT_SIZE = Vector3.new(96, 1, 72)
+Layout.PLOT_LANDING = 9 -- depth of the stone landing in front of each base door
 
 Layout.SPAWN = Vector3.new(0, 3, 95)
 Layout.STATUE = Vector3.new(0, 0, 0)

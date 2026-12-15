@@ -268,16 +268,17 @@ function Base.build(parent: Instance, index: number): PlotRefs
 	-- Red carpet and stone landing outside the door
 	Kit.part({
 		name = "Landing",
-		size = Vector3.new(DOOR_WIDTH + 10, 1, 8),
-		cframe = at(0, -0.5, -halfZ - 5),
+		size = Vector3.new(DOOR_WIDTH + 10, 1, Layout.PLOT_LANDING - 1),
+		cframe = at(0, -0.5, -halfZ - 1 - (Layout.PLOT_LANDING - 1) / 2),
 		color = P.StoneDark,
 		material = Enum.Material.Cobblestone,
 		parent = entrance,
 	})
 	Kit.part({
 		name = "Carpet",
-		size = Vector3.new(DOOR_WIDTH - 4, 0.1, 18),
-		cframe = at(0, 0.05, -halfZ - 1),
+		-- top at 0.14, above the walkway (0.1), so the two never share a plane
+		size = Vector3.new(DOOR_WIDTH - 4, 0.14, 18),
+		cframe = at(0, 0.07, -halfZ - 1),
 		color = Color3.fromRGB(196, 40, 40),
 		material = Enum.Material.Fabric,
 		collide = false,

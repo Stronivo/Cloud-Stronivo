@@ -703,7 +703,8 @@ local function buildHub(parent: Instance)
 	for i = 1, Layout.PLOT_COUNT do
 		local plotCf = Layout.plotCFrame(i)
 		local startR = Layout.HUB_RADIUS - 4
-		local endR = Layout.PLOT_RADIUS - Layout.PLOT_SIZE.Z / 2 + 2
+		-- ends exactly at the base landing: overlapping coplanar floors flicker
+		local endR = Layout.PLOT_RADIUS - Layout.PLOT_SIZE.Z / 2 - Layout.PLOT_LANDING
 		local dir = plotCf.Position.Unit
 		local mid = dir * (startR + endR) / 2
 		part({
