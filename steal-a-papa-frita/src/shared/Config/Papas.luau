@@ -59,6 +59,7 @@ local LIST: { PapaDef } = {
 		acc = { "tricorn", "eyepatch" },
 		anim = "sway",
 		quip = "Sails the seven fryers.",
+		assetId = 94576152022052,
 	},
 	{
 		id = "BabyPotato",
@@ -73,6 +74,7 @@ local LIST: { PapaDef } = {
 		acc = { "pacifier" },
 		anim = "bounce",
 		quip = "Small spud, big dreams.",
+		assetId = 82650606375308,
 	},
 	{
 		id = "SleepyPapa",
@@ -87,6 +89,7 @@ local LIST: { PapaDef } = {
 		acc = { "zzz" },
 		anim = "sway",
 		quip = "Five more minutes in the bag.",
+		assetId = 77234439557532,
 	},
 	-- UNCOMMON --------------------------------------------------------------
 	{
@@ -102,6 +105,7 @@ local LIST: { PapaDef } = {
 		acc = {},
 		anim = "shake",
 		quip = "Someone ate the last fry.",
+		assetId = 102734099033031,
 	},
 	{
 		id = "NinjaPapa",
@@ -116,6 +120,7 @@ local LIST: { PapaDef } = {
 		acc = { "ninjamask" },
 		anim = "spin",
 		quip = "You never saw it coming. Or leaving.",
+		assetId = 77464143791280,
 	},
 	{
 		id = "SirPotato",
@@ -130,6 +135,7 @@ local LIST: { PapaDef } = {
 		acc = { "tophat", "mustache" },
 		anim = "sway",
 		quip = "Eats fries with a knife and fork.",
+		assetId = 119476945738195,
 	},
 	{
 		id = "PapaCowboy",
@@ -144,6 +150,7 @@ local LIST: { PapaDef } = {
 		acc = { "cowboyhat", "bandana", "mustache" },
 		anim = "sway",
 		quip = "Fastest spud in the desert.",
+		assetId = 130104851472286,
 	},
 	-- RARE ------------------------------------------------------------------
 	{
@@ -159,6 +166,7 @@ local LIST: { PapaDef } = {
 		acc = { "heromask", "cape" },
 		anim = "flex",
 		quip = "Faster than a speeding fryer.",
+		assetId = 88001209463070,
 	},
 	{
 		id = "GoldenPotato",
@@ -174,6 +182,7 @@ local LIST: { PapaDef } = {
 		acc = { "smallcrown", "sparkle" },
 		anim = "float",
 		quip = "Shines brighter than the desert sun.",
+		assetId = 126706119080019,
 	},
 	{
 		id = "PiratePapa",
@@ -188,6 +197,7 @@ local LIST: { PapaDef } = {
 		acc = { "redbandana", "eyepatch" },
 		anim = "sway",
 		quip = "Arr! Where be the ketchup?",
+		assetId = 88963688233163,
 	},
 	{
 		id = "DiscoPapa",
@@ -202,6 +212,7 @@ local LIST: { PapaDef } = {
 		acc = { "discoglasses", "discoball" },
 		anim = "dance",
 		quip = "Only dances to potato pop.",
+		assetId = 100536561174264,
 	},
 	-- EPIC ------------------------------------------------------------------
 	{
@@ -217,6 +228,7 @@ local LIST: { PapaDef } = {
 		acc = { "crown", "royalcape", "mustache" },
 		anim = "bob",
 		quip = "Long live the king of the fryer.",
+		assetId = 114176874862333,
 	},
 	{
 		id = "ShadowPapa",
@@ -231,6 +243,7 @@ local LIST: { PapaDef } = {
 		acc = { "glowingeyes", "aura" },
 		anim = "float",
 		quip = "It lives at the bottom of the bag.",
+		assetId = 102458916307923,
 	},
 	{
 		id = "FrozenPapa",
@@ -246,6 +259,7 @@ local LIST: { PapaDef } = {
 		acc = { "icecrown", "frost" },
 		anim = "float",
 		quip = "Cold outside, crispy inside.",
+		assetId = 80380125848952,
 	},
 	{
 		id = "FirePotato",
@@ -260,6 +274,7 @@ local LIST: { PapaDef } = {
 		acc = { "flames" },
 		anim = "bounce",
 		quip = "Fried at 1200 degrees.",
+		assetId = 109054719941825,
 	},
 	-- LEGENDARY -------------------------------------------------------------
 	{
@@ -276,6 +291,7 @@ local LIST: { PapaDef } = {
 		acc = { "crown", "sparkle" },
 		anim = "float",
 		quip = "Forged under a mountain of salt.",
+		assetId = 116276807627309,
 	},
 	{
 		id = "CyberPotato",
@@ -290,6 +306,7 @@ local LIST: { PapaDef } = {
 		acc = { "visor", "headphones" },
 		anim = "dance",
 		quip = "Downloaded the fries. All of them.",
+		assetId = 111921348110672,
 	},
 	{
 		id = "MegaPapa",
@@ -304,6 +321,7 @@ local LIST: { PapaDef } = {
 		acc = { "headband", "cape", "muscles" },
 		anim = "flex",
 		quip = "Lifts sacks of potatoes for fun.",
+		assetId = 95968523840370,
 	},
 	{
 		id = "DarkEmperor",
@@ -318,6 +336,7 @@ local LIST: { PapaDef } = {
 		acc = { "darkcrown", "darkcape", "glowingeyes" },
 		anim = "float",
 		quip = "Rules the dark side of the fryer.",
+		assetId = 115565742641650,
 	},
 	-- MYTHIC ----------------------------------------------------------------
 	{
@@ -348,6 +367,7 @@ local LIST: { PapaDef } = {
 		acc = { "crown", "royalcape", "scepter" },
 		anim = "bob",
 		quip = "Supreme ruler of every fryer.",
+		assetId = 91318176679543,
 	},
 	{
 		id = "CosmicPotato",
@@ -363,6 +383,7 @@ local LIST: { PapaDef } = {
 		acc = { "orbit", "sparkle" },
 		anim = "float",
 		quip = "Contains 4 constellations and sea salt.",
+		assetId = 119706140929071,
 	},
 	-- SECRET ----------------------------------------------------------------
 	{

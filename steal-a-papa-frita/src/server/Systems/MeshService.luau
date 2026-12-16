@@ -47,24 +47,34 @@ end
 function MeshService.init(_self: any)
 	local folder = Instance.new("Folder")
 	folder.Name = PapaModels.MESH_FOLDER
+	-- Load every model in parallel (one request each), then wait for all of them.
+	local pending = 0
 	for _, def in Papas.LIST do
 		local assetId = def.assetId
 		if assetId then
-			local ok, result = pcall(function()
-				return InsertService:LoadAsset(assetId)
-			end)
-			if ok and result then
-				local model = normalise(result, def.id)
-				if model then
-					model.Parent = folder
+			pending += 1
+			task.spawn(function()
+				local ok, result = pcall(function()
+					return InsertService:LoadAsset(assetId)
+				end)
+				if ok and result then
+					local model = normalise(result, def.id)
+					if model then
+						model.Parent = folder
+					end
+					result:Destroy()
+				else
+					warn(
+						`[MeshService] {def.id}: model {assetId} did not load ({result}); using the procedural look`
+					)
 				end
-				result:Destroy()
-			else
-				warn(
-					`[MeshService] {def.id}: model {assetId} did not load ({result}); using the procedural look`
-				)
-			end
+				pending -= 1
+			end)
 		end
+	end
+	local started = os.clock()
+	while pending > 0 and os.clock() - started < 20 do
+		task.wait(0.05)
 	end
 	folder.Parent = ReplicatedStorage
 end
