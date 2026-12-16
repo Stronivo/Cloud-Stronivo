@@ -1,6 +1,6 @@
 --!strict
--- Per-world atmosphere: tweens Lighting and switches music when you move between
--- the hub and the world islands.
+-- Per-zone atmosphere: tweens Lighting and switches music when you walk from one
+-- zone of the road into the next.
 
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
@@ -13,12 +13,18 @@ local Worlds = require(Shared:WaitForChild("Config"):WaitForChild("Worlds"))
 local SoundController = require(script.Parent.SoundController)
 
 local ZoneController = {
-	current = "City",
+	current = "Home",
 	overrideSky = false, -- EventController takes over the sky during Viernes
 }
 
-local MUSIC: { [string]: string } =
-	{ City = "Hub", Desert = "Desert", Frozen = "Frozen", Volcano = "Volcano", Space = "Space" }
+local MUSIC: { [string]: string } = {
+	Home = "Hub",
+	Farm = "Hub",
+	Desert = "Desert",
+	Frozen = "Frozen",
+	Mushroom = "Space",
+	Volcano = "Volcano",
+}
 
 function ZoneController.apply(worldId: string)
 	local def = Worlds.get(worldId)
@@ -41,7 +47,7 @@ end
 
 function ZoneController.start(_self: any)
 	local player = Players.LocalPlayer
-	ZoneController.apply("City")
+	ZoneController.apply("Home")
 	task.spawn(function()
 		while true do
 			task.wait(0.5)

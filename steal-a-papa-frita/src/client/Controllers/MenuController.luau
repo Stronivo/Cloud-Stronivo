@@ -1,5 +1,5 @@
 --!strict
--- Shop (treadmills + base colour), Upgrades, Worlds, Rebirth and Daily windows.
+-- Shop (treadmills + base colour), Upgrades, Zones, Rebirth and Daily windows.
 -- Every button only sends a request; the server validates and answers via State.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -163,35 +163,39 @@ local function buildUpgrades()
 	end)
 end
 
+-- Zones along the road: how fast the parents run and whether you can outrun them.
+-- No teleports into zones (you run there); the first row sends you to your base.
 local function buildWorlds()
-	local window = Windows.create("Worlds", "WORLDS", Theme.Purple)
+	local window = Windows.create("Worlds", "ZONES", Theme.Purple)
 	local scroll = list(window.content)
+	local home = row(scroll, 0, Theme.Gold, function()
+		Remotes.event("TeleportWorld"):FireServer("Home")
+		Windows.close()
+	end)
+	home.title.Text = "My Base"
+	home.subtitle.Text = "Back to your base (not while carrying a Papa)"
+	home.button.Text = "GO HOME"
 	local rows: { [string]: Row } = {}
 	for _, def in Worlds.LIST do
-		local r = row(scroll, def.order, def.color, function()
-			Remotes.event("TeleportWorld"):FireServer(def.id)
-			Windows.close()
-		end)
-		r.title.Text = def.name
+		local r = row(scroll, def.order, def.color, function() end)
+		r.title.Text = string.format("%d. %s", def.order, def.name)
 		rows[def.id] = r
 	end
 	State.observe(function(state: Types.ClientState)
+		local walk = Economy.walkSpeed(state.speed) * Economy.WILD_CARRY_SLOWDOWN
 		for _, def in Worlds.LIST do
 			local r = rows[def.id]
-			local unlocked = table.find(state.unlockedWorlds, def.id) ~= nil
-			if unlocked then
-				r.subtitle.Text = "Unlocked"
-				r.button.Text = "GO"
-				Components.setDisabled(r.button, false, r.color)
-			else
-				r.subtitle.Text = string.format(
-					"Needs %s Speed (you have %s)",
+			local fastEnough = walk > def.parentSpeed
+			r.subtitle.Text = if def.speedRequired > 0
+				then string.format(
+					"Parents run %d. Needs %s Speed (you: %s)",
+					def.parentSpeed,
 					Format.short(def.speedRequired),
 					Format.short(state.speed)
 				)
-				r.button.Text = "LOCKED"
-				Components.setDisabled(r.button, true, r.color)
-			end
+				else string.format("Parents run %d. Easy start!", def.parentSpeed)
+			r.button.Text = if fastEnough then "FAST ENOUGH" else "TOO SLOW"
+			Components.setDisabled(r.button, not fastEnough, r.color)
 		end
 	end)
 end

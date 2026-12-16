@@ -1,8 +1,21 @@
 # STEAL A PAPA FRITA — stan budowy
 
-Status: **przebudowa (16.12.2026)** według grafik koncepcyjnych i mechanik z prośby użytkownika. Przetestowane w Studio przez MCP, jeden gracz.
+Status: **nowa mapa „długa droga” (16.12.2026)** według grafik koncepcyjnych i mechanik z prośby użytkownika. Przetestowane w Studio przez MCP, jeden gracz.
 
-## Co nowego (16.12.2026)
+## Nowa mapa: długa droga (16.12.2026, według NEXT-MAP.md)
+
+- **Okrągły hub, tor i portale usunięte.** Cała mapa to jedna prosta droga (`Shared/Layout.luau`, oś −Z, `s` = odległość od wejścia):
+  wejście (strumień z mostkiem, dwie tablice „PAPA FRITA” z koroną) → **Home**: 8 baz po obu stronach drogi, taśma sklepu przez środek (świecące krążki, sprzedaje wszystkie Papy według rzadkości), Shop i Rebirth przy wejściu, Papas City i Leaderboards na placu → **brama PAPA FRITA** z dwoma wielkimi Papa → 7 stref po 300 studs, każda z własnym łukiem: **Farm** (stodoła, wiatrak, pola, siano), **Desert** (piramida z sekretem), **Candy** (lizaki, laski, żelki, drzewa z waty), **Frozen** (lodowe łuki, bałwany), **Mushroom** (świecące grzyby), **Jungle** (drzewa z lianami, zielone łuki), **Volcano** (lawa, a na końcu drogi wulkan ze schodami do krateru).
+  Po bokach wysokie klify z tarasami (rosną w głąb mapy), wodospady, „kamienne ziemniaki”. Kod: `Map/Road.luau` (teren, łuki, dekoracje stref), `Systems/MapBuilder.luau` (układ).
+- **Pościg zamiast odblokowywania światów.** W każdej strefie 4 rodziny na łące przy drodze (28 rodzin). Rodzic goni złodzieja aż do bramy PAPA FRITA (albo 150 s). Prędkość rodzica zależy od strefy (`Config/Worlds.luau`): 13 / 18 / 24 / 30 / 37 / 44 / 51. Gracz z maluchem biegnie z 90% swojej prędkości, więc dalsze strefy wymagają treningu (Speed ok. 0 / 300 / 2K / 12K / 85K / 600K / 4,5M).
+- **Papy przypisane do stref** (`world` w `Config/Papas.luau`): Farm = Common, Desert = Uncommon, Candy = Rare, Frozen = Epic, Mushroom/Jungle = Legendary, Volcano = Mythic.
+- **Menu ZONES** (dawniej WORLDS): lista stref z prędkością rodziców i wymaganym Speed („FAST ENOUGH” / „TOO SLOW”) + przycisk **GO HOME** (teleport do własnej bazy, zablokowany przy niesieniu Papy). Teleportów do stref nie ma: tam się biegnie.
+- Żetony Speed: 18 na drodze w Home + 8 w każdej strefie. Inwazja pojawia się na drodze w Home.
+- Sekrety przeniesione: pokój za wodospadem (lewy klif farmy), piramida z luźną cegłą (pustynia), krater wulkanu (koniec drogi).
+
+**Test w Studio (MCP, 16.12.2026):** Play bez błędów z kodu gry; mapa ~4900 części. Farm przy Speed 0: ucieczka, rodzic odpuścił przy bramie, maluch dostarczony („NEW PAPA!”). Desert przy Speed 0: złapany po 5 s. Desert przy Speed 1000 (WalkSpeed 22,8 z maluchem): rodzic 73 studs z tyłu, ucieczka i dostarczenie. Uwaga: przy bramie stoją filary i posągi, więc przez bramę trzeba biec środkiem drogi.
+
+## Wcześniej (16.12.2026)
 
 - **25 postaci z planszy** (`Config/Papas.luau`). 22 mają wygenerowane modele 3D (Roblox, `assetId`, wczytywane przez `MeshService`); El Papador, The Forgotten Papa i Ultimate Papa są proceduralne (ich poświata na planszy psuła generator).
 - **Dorastanie** (`Config/Growth.luau`): Baby → Teen (3 min) → Adult (10 min). Postać rośnie, dochód ×1 / ×2,5 / ×5. **Ukraść można tylko Baby.**
@@ -31,10 +44,10 @@ Zapis danych (DataStore) działa po pierwszej publikacji i po włączeniu *Game 
 | Komenda | Działanie |
 |---|---|
 | `/cash 1000000` | dodaje monety |
-| `/speed 5000000` | dodaje Speed (odblokowuje światy) |
+| `/speed 5000000` | dodaje Speed |
 | `/event Viernes` (`Invasion`, `GoldenRain`, `SpeedRush`, `SecretFry`) | odpala event od razu (nic nie robi, gdy inny event trwa) |
 | `/papa KingPotato golden` | dodaje postać do bazy (id z `Config/Papas.luau`) |
-| `/world Space` | teleport do świata (tylko odblokowanego, więc najpierw `/speed`) |
+| `/world Volcano` | teleport na początek strefy (`Farm`, `Desert`, `Candy`, `Frozen`, `Mushroom`, `Jungle`, `Volcano`, `Home`), tylko do testów |
 | `/rebirth`, `/reset` | rebirth +1 / reset postępu |
 | `/grow 200` | przyspiesza dorastanie wszystkich postaci w bazie o 200 s |
 

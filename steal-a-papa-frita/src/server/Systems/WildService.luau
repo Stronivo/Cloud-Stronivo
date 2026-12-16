@@ -1,8 +1,9 @@
 --!strict
--- Wild Papa families. In the hub and in every world a big parent Papa guards its
--- baby. Hold E on the baby to catch it: the parent chases you. Reach your base and
--- the baby is yours (it grows up there); get caught and the baby runs back home.
--- Rarer families have faster parents, so Speed training decides what you can catch.
+-- Wild Papa families. In every zone along the road a big parent Papa guards its
+-- baby. Hold E on the baby to catch it: the parent chases you down the road. Get
+-- back past the PAPA FRITA gate and into your base and the baby is yours (it grows
+-- up there); get caught and the baby runs back home. Parents further down the road
+-- run faster (Worlds parentSpeed), so Speed training decides how far you can go.
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -11,6 +12,7 @@ local RunService = game:GetService("RunService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Growth = require(Shared.Config.Growth)
 local Layout = require(Shared.Layout)
+local Worlds = require(Shared.Config.Worlds)
 local Papas = require(Shared.Config.Papas)
 local PapaModels = require(Shared.PapaModels)
 local Rarity = require(Shared.Rarity)
@@ -27,23 +29,16 @@ local WildService = {}
 local PARENT_SCALE = 1.6
 local BABY_SCALE = Growth.STAGES[1].scale
 local CATCH_DISTANCE = 4.5 -- parent reaching the thief
-local LEASH = 220 -- parent gives up this far from home
-local CHASE_TIME = 25 -- seconds before the parent gives up
+local SAFE_S = Layout.HOME_END - 10 -- past the main gate the parent gives up
+local CHASE_TIME = 150 -- seconds before the parent gives up anyway
 local HEAD_START = 1.5 -- seconds the parent only glares before it runs
-local RETURN_SPEED = 12
 local RESPAWN_SECONDS = 20
-local CARRY_TIMEOUT = 90
+local CARRY_TIMEOUT = 300 -- long road: the run home can take a while
 
--- Parent running speed by rarity (players walk at 16 and get faster with Speed).
-local PARENT_SPEED: { [string]: number } = {
-	Common = 13,
-	Uncommon = 15,
-	Rare = 18,
-	Epic = 22,
-	Legendary = 26,
-	Mythic = 30,
-	Secret = 34,
-}
+local function parentSpeed(zone: string): number
+	local def = Worlds.get(zone)
+	return if def and def.parentSpeed > 0 then def.parentSpeed else 14
+end
 
 type Family = {
 	world: string,
@@ -269,16 +264,15 @@ local function stepFamily(family: Family, dt: number)
 	local thief = family.thief
 	if thief then
 		local position = Character.position(thief)
-		local fromHome = position and (position - family.home.Position).Magnitude or math.huge
 		if
 			not position
 			or not thief.Parent
-			or fromHome > LEASH
+			or Layout.sOf(position) < SAFE_S
 			or os.clock() - family.chaseStart > CHASE_TIME
 		then
 			-- escaped: the thief keeps the baby once they reach their base
 			if thief.Parent then
-				Notify.send(thief, "You escaped! Take the baby to your base.", "good")
+				Notify.send(thief, "You escaped! Take the baby into your base.", "good")
 			end
 			endChase(family)
 			return
@@ -292,7 +286,7 @@ local function stepFamily(family: Family, dt: number)
 			return
 		end
 		target = position
-		speed = PARENT_SPEED[def.rarity] or 15
+		speed = parentSpeed(family.world)
 		if flat.Magnitude < CATCH_DISTANCE then
 			Notify.send(thief, "The big " .. def.name .. " caught you! The baby ran home.", "bad")
 			Remotes.event("Effect"):FireClient(thief, { kind = "busted", text = "CAUGHT!" })
@@ -301,7 +295,7 @@ local function stepFamily(family: Family, dt: number)
 		end
 	elseif family.returning then
 		target = family.home.Position
-		speed = RETURN_SPEED
+		speed = parentSpeed(family.world)
 		if
 			(Vector3.new(here.Position.X, 0, here.Position.Z) - Vector3.new(target.X, 0, target.Z)).Magnitude
 			< 1
@@ -330,9 +324,7 @@ local function stepFamily(family: Family, dt: number)
 	)
 end
 
-local function addFamily(world: string, position: Vector3, center: Vector3)
-	-- the parent faces the middle of the island
-	local home = CFrame.lookAt(position, Vector3.new(center.X, position.Y, center.Z))
+local function addFamily(world: string, home: CFrame)
 	local family: Family = {
 		world = world,
 		home = home,
@@ -353,19 +345,9 @@ function WildService.start(_self: any)
 	folder = Instance.new("Folder")
 	folder.Name = "WildPapas"
 	folder.Parent = MapBuilder.root
-	-- Hub: four families on the grass between the plaza and the landmarks
-	for i = 0, 3 do
-		local a = math.rad(11.25 + 22.5 + i * 90)
-		addFamily("City", Vector3.new(math.cos(a), 0, math.sin(a)) * 100, Vector3.zero)
-	end
-	-- Worlds: three families each, away from the arrival gate
-	for world, center in Layout.WORLD_CENTERS do
-		if world ~= "City" then
-			for _, deg in { 200, 270, 340 } do
-				local a = math.rad(deg)
-				addFamily(world, center + Vector3.new(math.cos(a), 0, math.sin(a)) * 88, center)
-			end
-		end
+	-- Families graze on the meadows beside the road, facing it
+	for _, spot in MapBuilder.familySpots do
+		addFamily(spot.zone, spot.cframe)
 	end
 	Players.PlayerRemoving:Connect(function(player)
 		for _, family in families do

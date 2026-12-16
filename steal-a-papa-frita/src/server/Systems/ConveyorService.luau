@@ -1,5 +1,5 @@
 --!strict
--- Conveyors: papas spawn at the start of each world's belt loop, ride one lap and
+-- Conveyors: papas spawn at the start of the belt loop, ride one lap and
 -- disappear. Buying (ProximityPrompt) is fully validated on the server; the bought
 -- papa is reserved in the base immediately and carried there above the head.
 
@@ -70,9 +70,9 @@ local function positionAt(belt: Belt, distance: number): CFrame
 	return CFrame.new(points[1])
 end
 
--- Weighted rarity roll restricted to the rarities this world actually has.
+-- Weighted rarity roll. The "Shop" belt in the base area sells every Papa.
 local function rollPapa(world: string): Papas.PapaDef?
-	local pool = Papas.forWorld(world)
+	local pool = if world == "Shop" then Papas.forShop() else Papas.forWorld(world)
 	local byRarity: { [string]: { Papas.PapaDef } } = {}
 	local totalWeight = 0
 	for _, def in pool do

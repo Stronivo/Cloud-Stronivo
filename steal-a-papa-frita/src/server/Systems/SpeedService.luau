@@ -161,16 +161,20 @@ end
 ---------------------------------------------------------------------------
 -- Orbs
 
--- Speed tokens: glowing coins scattered over the hub and the worlds. The client
+-- Speed tokens: glowing coins along the road (Home and every zone). The client
 -- spins them and plays the pickup burst; the server only checks distance.
 local function spawnOrb(world: string?)
-	local where = world or "City"
-	local center = Layout.WORLD_CENTERS[where] or Vector3.zero
-	local angle = random:NextNumber(0, math.pi * 2)
-	local radius = if where == "City"
-		then random:NextNumber(60, Layout.TRACK_INNER - 8)
-		else random:NextNumber(50, Layout.WORLD_RADIUS - 15)
-	local position = center + Vector3.new(math.cos(angle) * radius, 3.2, math.sin(angle) * radius)
+	local position: Vector3
+	if world then
+		local s0, s1 = Layout.zoneRange(world)
+		local x = random:NextNumber(-Layout.HALF_WIDTH + 25, Layout.HALF_WIDTH - 25)
+		position = Layout.point(random:NextNumber(s0 + 10, s1 - 10), x, 3.2)
+	else
+		-- Home: on the road and the plaza, clear of the bases and the shop belt
+		local side = if random:NextNumber() < 0.5 then -1 else 1
+		local s = random:NextNumber(-30, Layout.HOME_END - 20)
+		position = Layout.point(s, side * random:NextNumber(13, Layout.ROAD_WIDTH / 2 - 2), 3.2)
+	end
 	local orb = Instance.new("Part")
 	orb.Name = "SpeedOrb"
 	orb.Shape = Enum.PartType.Cylinder
@@ -315,11 +319,9 @@ function SpeedService.start(_self: any)
 	for _ = 1, Economy.ORB_MAX do
 		spawnOrb(nil)
 	end
-	for world in Layout.WORLD_CENTERS do
-		if world ~= "City" then
-			for _ = 1, Economy.ORB_PER_WORLD do
-				spawnOrb(world)
-			end
+	for _, zone in Layout.ZONE_ORDER do
+		for _ = 1, Economy.ORB_PER_WORLD do
+			spawnOrb(zone)
 		end
 	end
 	task.spawn(function()

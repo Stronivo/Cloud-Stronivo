@@ -13,7 +13,7 @@ export type PapaDef = {
 	id: string,
 	name: string,
 	rarity: string,
-	world: string, -- "City" | "Desert" | "Frozen" | "Volcano" | "Space" | "Secret"
+	world: string, -- zone id from Config/Worlds (where its wild family lives) or "Secret"
 	price: number,
 	income: number, -- coins per second
 	scale: number,
@@ -35,7 +35,7 @@ local LIST: { PapaDef } = {
 		id = "PapaClassic",
 		name = "Papa Classic",
 		rarity = "Common",
-		world = "City",
+		world = "Farm",
 		price = 25,
 		income = 1,
 		scale = 1,
@@ -50,7 +50,7 @@ local LIST: { PapaDef } = {
 		id = "CaptainPapa",
 		name = "Captain Papa",
 		rarity = "Common",
-		world = "City",
+		world = "Farm",
 		price = 60,
 		income = 2,
 		scale = 1,
@@ -65,7 +65,7 @@ local LIST: { PapaDef } = {
 		id = "BabyPotato",
 		name = "Baby Potato",
 		rarity = "Common",
-		world = "City",
+		world = "Farm",
 		price = 120,
 		income = 4,
 		scale = 0.8,
@@ -80,7 +80,7 @@ local LIST: { PapaDef } = {
 		id = "SleepyPapa",
 		name = "Sleepy Papa",
 		rarity = "Common",
-		world = "City",
+		world = "Farm",
 		price = 250,
 		income = 8,
 		scale = 1,
@@ -96,7 +96,7 @@ local LIST: { PapaDef } = {
 		id = "AngryPapa",
 		name = "Angry Papa",
 		rarity = "Uncommon",
-		world = "City",
+		world = "Desert",
 		price = 600,
 		income = 18,
 		scale = 1,
@@ -111,7 +111,7 @@ local LIST: { PapaDef } = {
 		id = "NinjaPapa",
 		name = "Ninja Papa",
 		rarity = "Uncommon",
-		world = "City",
+		world = "Desert",
 		price = 1_200,
 		income = 35,
 		scale = 1,
@@ -157,7 +157,7 @@ local LIST: { PapaDef } = {
 		id = "SuperPapa",
 		name = "Super Papa",
 		rarity = "Rare",
-		world = "Desert",
+		world = "Candy",
 		price = 12_000,
 		income = 300,
 		scale = 1,
@@ -172,7 +172,7 @@ local LIST: { PapaDef } = {
 		id = "GoldenPotato",
 		name = "Golden Potato",
 		rarity = "Rare",
-		world = "Desert",
+		world = "Candy",
 		price = 25_000,
 		income = 600,
 		scale = 1,
@@ -188,7 +188,7 @@ local LIST: { PapaDef } = {
 		id = "PiratePapa",
 		name = "Pirate Papa",
 		rarity = "Rare",
-		world = "Frozen",
+		world = "Candy",
 		price = 60_000,
 		income = 1_300,
 		scale = 1,
@@ -203,7 +203,7 @@ local LIST: { PapaDef } = {
 		id = "DiscoPapa",
 		name = "Disco Papa",
 		rarity = "Rare",
-		world = "Frozen",
+		world = "Candy",
 		price = 120_000,
 		income = 2_500,
 		scale = 1,
@@ -234,7 +234,7 @@ local LIST: { PapaDef } = {
 		id = "ShadowPapa",
 		name = "Shadow Papa",
 		rarity = "Epic",
-		world = "Volcano",
+		world = "Frozen",
 		price = 600_000,
 		income = 11_000,
 		scale = 1,
@@ -265,7 +265,7 @@ local LIST: { PapaDef } = {
 		id = "FirePotato",
 		name = "Fire Potato",
 		rarity = "Epic",
-		world = "Volcano",
+		world = "Mushroom",
 		price = 2_500_000,
 		income = 38_000,
 		scale = 1,
@@ -281,7 +281,7 @@ local LIST: { PapaDef } = {
 		id = "DiamondPapa",
 		name = "Diamond Papa",
 		rarity = "Legendary",
-		world = "Volcano",
+		world = "Mushroom",
 		price = 6_000_000,
 		income = 90_000,
 		scale = 1.1,
@@ -297,7 +297,7 @@ local LIST: { PapaDef } = {
 		id = "CyberPotato",
 		name = "Cyber Potato",
 		rarity = "Legendary",
-		world = "Space",
+		world = "Mushroom",
 		price = 12_000_000,
 		income = 160_000,
 		scale = 1.1,
@@ -312,7 +312,7 @@ local LIST: { PapaDef } = {
 		id = "MegaPapa",
 		name = "Mega Papa",
 		rarity = "Legendary",
-		world = "Volcano",
+		world = "Jungle",
 		price = 25_000_000,
 		income = 300_000,
 		scale = 1.25,
@@ -327,7 +327,7 @@ local LIST: { PapaDef } = {
 		id = "DarkEmperor",
 		name = "Dark Emperor",
 		rarity = "Legendary",
-		world = "Space",
+		world = "Jungle",
 		price = 50_000_000,
 		income = 550_000,
 		scale = 1.2,
@@ -343,7 +343,7 @@ local LIST: { PapaDef } = {
 		id = "ElPapador",
 		name = "El Papador",
 		rarity = "Mythic",
-		world = "Space",
+		world = "Jungle",
 		price = 150_000_000,
 		income = 1_500_000,
 		scale = 1.2,
@@ -358,7 +358,7 @@ local LIST: { PapaDef } = {
 		id = "PapaSupremo",
 		name = "Papa Supremo",
 		rarity = "Mythic",
-		world = "Space",
+		world = "Volcano",
 		price = 300_000_000,
 		income = 2_800_000,
 		scale = 1.25,
@@ -373,7 +373,7 @@ local LIST: { PapaDef } = {
 		id = "CosmicPotato",
 		name = "Cosmic Potato",
 		rarity = "Mythic",
-		world = "Space",
+		world = "Volcano",
 		price = 600_000_000,
 		income = 5_000_000,
 		scale = 1.2,
@@ -443,6 +443,17 @@ function Papas.forWorld(world: string): { PapaDef }
 	local result = {}
 	for _, def in LIST do
 		if def.world == world then
+			table.insert(result, def)
+		end
+	end
+	return result
+end
+
+-- Everything that can roll on the shop belt (secret Papas never do).
+function Papas.forShop(): { PapaDef }
+	local result = {}
+	for _, def in LIST do
+		if def.world ~= "Secret" then
 			table.insert(result, def)
 		end
 	end

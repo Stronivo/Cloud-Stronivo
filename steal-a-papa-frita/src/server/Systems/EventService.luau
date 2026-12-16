@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Events = require(Shared.Config.Events)
 local Format = require(Shared.Format)
+local Layout = require(Shared.Layout)
 local Papas = require(Shared.Config.Papas)
 local PapaModels = require(Shared.PapaModels)
 local Remotes = require(Shared.Remotes)
@@ -68,9 +69,8 @@ local function startInvasion(duration: number)
 	type Wild = { model: Model, target: Vector3, caught: boolean, baseY: number }
 	local wilds: { Wild } = {}
 	local function randomPoint(): Vector3
-		local angle = random:NextNumber(0, math.pi * 2)
-		local r = random:NextNumber(20, 140)
-		return Vector3.new(math.cos(angle) * r, 0, math.sin(angle) * r)
+		-- on the road through Home, between the bases
+		return Layout.point(random:NextNumber(0, Layout.HOME_END - 20), random:NextNumber(-18, 18))
 	end
 	for _ = 1, Events.INVASION_COUNT do
 		local def = commons[random:NextInteger(1, #commons)]

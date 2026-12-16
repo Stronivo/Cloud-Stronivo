@@ -2,7 +2,7 @@
 -- STUDIO-ONLY test commands (never active in a published server). Type in chat:
 --   /cash 1000000        /speed 5000000        /rebirth
 --   /event Viernes|Invasion|GoldenRain|SpeedRush|SecretFry
---   /papa <id> [golden]  /world Desert          /reset
+--   /papa <id> [golden]  /world Desert (teleport to a zone)   /reset
 --   /grow [seconds]      (fast-forward Papa growth)
 
 local Players = game:GetService("Players")
@@ -39,7 +39,7 @@ local function handle(player: Player, message: string)
 			Notify.send(player, "Could not add " .. args[2], "bad")
 		end
 	elseif command == "/world" and args[2] then
-		WorldService.goTo(player, args[2])
+		WorldService.goTo(player, args[2], true)
 	elseif command == "/grow" then
 		-- fast-forward growth of every papa in your base
 		for _, owned in data.papas do
@@ -54,7 +54,7 @@ local function handle(player: Player, message: string)
 		data.speed = 0
 		data.rebirths = 0
 		data.treadmillTier = 1
-		data.unlockedWorlds = { "City" }
+		data.unlockedWorlds = { "Home" }
 	else
 		return
 	end

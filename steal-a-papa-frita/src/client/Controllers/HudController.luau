@@ -78,7 +78,7 @@ local MENU: { { any } } = {
 	{ "Shop", "SHOP", Theme.Orange },
 	{ "Index", "COLLECTION", Theme.Blue },
 	{ "Upgrades", "UPGRADES", Theme.Green },
-	{ "Worlds", "WORLDS", Theme.Purple },
+	{ "Worlds", "ZONES", Theme.Purple },
 	{ "Rebirth", "REBIRTH", Theme.Ketchup },
 	{ "Daily", "DAILY", Theme.Gold },
 }
