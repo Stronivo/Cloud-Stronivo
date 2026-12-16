@@ -13,6 +13,7 @@
 --                wall all round the fence
 -- Ground top is y = 0 everywhere so players walk in from the road without steps.
 
+local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Layout = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Layout"))
@@ -751,6 +752,205 @@ function Base.build(parent: Instance, index: number): PlotRefs
 		speedScreen = speedScreen,
 		doors = doors,
 	}
+end
+
+---------------------------------------------------------------------------
+-- Prestige: the base gets grander as its owner buys upgrades (PlotService picks
+-- the level from the total upgrade levels). Everything lives in a "Prestige"
+-- folder that is rebuilt from scratch, so going down (rebirth, new owner) works.
+
+Base.PRESTIGE_LEVELS = 4
+
+function Base.applyPrestige(refs: PlotRefs, level: number, color: Color3)
+	local old = refs.model:FindFirstChild("Prestige")
+	if old then
+		old:Destroy()
+	end
+	if level <= 0 then
+		return
+	end
+	local f = Kit.folder("Prestige", refs.model)
+	local size = Layout.PLOT_SIZE
+	local halfX, halfZ = size.X / 2, size.Z / 2
+	local function at(x: number, y: number, z: number): CFrame
+		return refs.cframe * CFrame.new(x, y, z)
+	end
+	local function part(
+		name: string,
+		s: Vector3,
+		c: CFrame,
+		col: Color3,
+		material: Enum.Material?
+	): Part
+		return Kit.part({
+			name = name,
+			size = s,
+			cframe = c,
+			color = col,
+			material = material or Enum.Material.SmoothPlastic,
+			parent = f,
+		})
+	end
+	local function glow(name: string, s: Vector3, c: CFrame): Part
+		return Kit.part({
+			name = name,
+			size = s,
+			cframe = c,
+			color = color,
+			material = Enum.Material.Neon,
+			castShadow = false,
+			parent = f,
+		})
+	end
+	local gold = Color3.fromRGB(255, 196, 46)
+	local wood = Color3.fromRGB(110, 75, 45)
+
+	-- Level 1: flag in the front corner and lanterns along the path
+	part(
+		"FlagPole",
+		Vector3.new(0.6, 16, 0.6),
+		at(-halfX + 4, 8, -halfZ + 4),
+		Color3.fromRGB(230, 230, 235),
+		Enum.Material.Metal
+	)
+	part(
+		"FlagTop",
+		Vector3.new(1.2, 1.2, 1.2),
+		at(-halfX + 4, 16.4, -halfZ + 4),
+		gold,
+		Enum.Material.Metal
+	).Shape =
+		Enum.PartType.Ball
+	local flag = glow("Flag", Vector3.new(0.2, 3.4, 6), at(-halfX + 4, 14, -halfZ + 7.2))
+	flag.Material = Enum.Material.Fabric
+	CollectionService:AddTag(flag, "Pulse")
+	for i = 0, 2 do
+		for side = -1, 1, 2 do
+			local z = -halfZ + 8 + i * 7
+			part(
+				"LanternPost",
+				Vector3.new(0.5, 4, 0.5),
+				at(side * 6.2, 2, z),
+				wood,
+				Enum.Material.Wood
+			)
+			glow("Lantern", Vector3.new(1.1, 1.1, 1.1), at(side * 6.2, 4.4, z))
+		end
+	end
+	if level < 2 then
+		return
+	end
+
+	-- Level 2: a round tower beside the house with a glowing roof ring
+	local tx, tz = 27, halfZ - 13
+	Kit.cylinder(
+		"Tower",
+		at(tx, 11, tz),
+		9,
+		22,
+		Color3.fromRGB(240, 232, 218),
+		Enum.Material.Plaster,
+		f
+	)
+	Kit.cylinder(
+		"TowerTop",
+		at(tx, 22.6, tz),
+		10.4,
+		1.2,
+		Color3.fromRGB(80, 70, 90),
+		Enum.Material.Slate,
+		f
+	)
+	for i = 0, 7 do
+		local a = i / 8 * math.pi * 2
+		part(
+			"Battlement",
+			Vector3.new(1.6, 1.8, 1.6),
+			at(tx + math.cos(a) * 4.4, 24.1, tz + math.sin(a) * 4.4),
+			Color3.fromRGB(240, 232, 218),
+			Enum.Material.Plaster
+		)
+	end
+	Kit.cylinder("TowerGlow", at(tx, 21.7, tz), 9.6, 0.5, color, Enum.Material.Neon, f)
+	glow("TowerWindow", Vector3.new(2, 3, 0.3), at(tx, 15, tz - 4.55))
+	if level < 3 then
+		return
+	end
+
+	-- Level 3: golden gate (gilded posts, star tops)
+	local gateHalf = GATE_WIDTH / 2
+	for side = -1, 1, 2 do
+		part(
+			"GoldCladding",
+			Vector3.new(2.6, 12.4, 2.6),
+			at(side * (gateHalf + 1), 6.2, -halfZ + 0.3),
+			gold,
+			Enum.Material.Metal
+		)
+		local star = glow(
+			"GateStar",
+			Vector3.new(1.8, 1.8, 0.6),
+			at(side * (gateHalf + 1), 14.2, -halfZ + 0.3) * CFrame.Angles(0, 0, math.rad(45))
+		)
+		star.Color = gold
+		CollectionService:AddTag(star, "Pulse")
+	end
+	part(
+		"GoldBeam",
+		Vector3.new(GATE_WIDTH + 4.6, 1.6, 2),
+		at(0, 11.4, -halfZ + 0.3),
+		gold,
+		Enum.Material.Metal
+	)
+	if level < 4 then
+		return
+	end
+
+	-- Level 4: giant crown on the roof ridge and two spotlights into the sky
+	local hz = halfZ - 13
+	local crown = at(0, 22.5, hz)
+	Kit.cylinder("CrownRing", crown, 9, 2, gold, Enum.Material.Metal, f)
+	for i = 0, 4 do
+		local a = i / 5 * math.pi * 2
+		part(
+			"CrownSpike",
+			Vector3.new(1.4, 3.4, 1.4),
+			crown * CFrame.new(math.cos(a) * 3.8, 2.6, math.sin(a) * 3.8) * CFrame.Angles(0, a, 0),
+			gold,
+			Enum.Material.Metal
+		)
+		glow(
+			"CrownGem",
+			Vector3.new(1, 1, 1),
+			crown * CFrame.new(math.cos(a) * 3.8, 4.6, math.sin(a) * 3.8)
+		)
+	end
+	for side = -1, 1, 2 do
+		local lamp = part(
+			"Spotlight",
+			Vector3.new(2, 1.4, 2),
+			at(side * (halfX - 5), 0.7, halfZ - 5),
+			Color3.fromRGB(50, 52, 60),
+			Enum.Material.Metal
+		)
+		local a0 = Instance.new("Attachment")
+		a0.Position = Vector3.new(0, 0.7, 0)
+		a0.Parent = lamp
+		local sky = Instance.new("Attachment")
+		sky.Position = Vector3.new(side * -14, 70, 10)
+		sky.Parent = lamp
+		local beam = Instance.new("Beam")
+		beam.Attachment0 = a0
+		beam.Attachment1 = sky
+		beam.Width0 = 2
+		beam.Width1 = 8
+		beam.Color = ColorSequence.new(color)
+		beam.Transparency = NumberSequence.new(0.55, 1)
+		beam.LightEmission = 1
+		beam.FaceCamera = true
+		beam.Segments = 4
+		beam.Parent = lamp
+	end
 end
 
 return Base

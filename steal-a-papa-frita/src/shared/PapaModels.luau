@@ -783,18 +783,80 @@ local function addRarityEffects(ctx: Ctx)
 		l.Parent = ctx.root
 	end
 
-	if rarity == "Rare" then
+	-- Glowing disc under the feet (Epic and up), welded to the root.
+	local function aura(color: Color3, diameter: number, transparency: number)
+		local disc = Instance.new("Part")
+		disc.Name = "Aura"
+		disc.Shape = Enum.PartType.Cylinder
+		disc.Size = Vector3.new(0.15, diameter * ctx.s, diameter * ctx.s)
+		disc.CFrame = ctx.root.CFrame
+			* CFrame.new(0, -PapaModels.FOOT_OFFSET * ctx.s + 0.08, 0)
+			* CFrame.Angles(0, 0, math.pi / 2)
+		disc.Color = color
+		disc.Material = Enum.Material.Neon
+		disc.Transparency = transparency
+		disc.CastShadow = false
+		disc.CanCollide = false
+		disc.CanQuery = false
+		disc.CanTouch = false
+		disc.Massless = true
+		disc.Anchored = false
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0 = ctx.root
+		weld.Part1 = disc
+		weld.Parent = disc
+		disc.Parent = ctx.root.Parent
+	end
+	-- Column of light rising from the feet (Mythic and Secret).
+	local function pillar(color: ColorSequence, width: number)
+		local bottom = Instance.new("Attachment")
+		bottom.Name = "PillarBottom"
+		bottom.Position = Vector3.new(0, -PapaModels.FOOT_OFFSET * ctx.s, 0)
+		bottom.Parent = ctx.root
+		local top = Instance.new("Attachment")
+		top.Name = "PillarTop"
+		top.Position = Vector3.new(0, 16 * ctx.s, 0)
+		top.Parent = ctx.root
+		local beam = Instance.new("Beam")
+		beam.Name = "LightPillar"
+		beam.Attachment0 = bottom
+		beam.Attachment1 = top
+		beam.Color = color
+		beam.Width0 = width * ctx.s
+		beam.Width1 = width * 0.4 * ctx.s
+		beam.LightEmission = 1
+		beam.FaceCamera = true
+		beam.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0.45),
+			NumberSequenceKeypoint.new(1, 1),
+		})
+		beam.Parent = ctx.root
+	end
+
+	-- Each tier reads differently at a glance, without turning Papas into glowing balls:
+	-- Common nothing, Uncommon a few twinkles, Rare sparkles + soft light, Epic an
+	-- aura and rising motes, Legendary golden rays, Mythic a light pillar, Secret a
+	-- rainbow pillar and glitter.
+	if rarity == "Uncommon" then
+		emitter(ColorSequence.new(info.color), 1.5, 0.15, 1)
+	elseif rarity == "Rare" then
 		emitter(ColorSequence.new(info.color), 4, 0.25, 1.5)
+		light(info.color, 6, 0.6)
 	elseif rarity == "Epic" then
-		emitter(ColorSequence.new(info.color), 8, 0.35, 1.5)
+		local motes = emitter(ColorSequence.new(info.color), 8, 0.35, 1.5)
+		motes.Acceleration = Vector3.new(0, 3, 0)
 		light(info.color, 8, 1)
+		aura(info.color, 3.6, 0.55)
 	elseif rarity == "Legendary" then
 		local rays = emitter(ColorSequence.new(Color3.fromRGB(255, 210, 60)), 6, 0.5, 2.5)
 		rays.Texture = "rbxasset://textures/particles/sparkles_main.dds"
 		light(Color3.fromRGB(255, 200, 60), 10, 1.3)
+		aura(Color3.fromRGB(255, 200, 60), 4.2, 0.45)
 	elseif rarity == "Mythic" then
 		emitter(ColorSequence.new(info.color, Color3.fromRGB(255, 200, 240)), 10, 0.45, 2)
 		light(info.color, 12, 1.6)
+		aura(info.color, 4.6, 0.4)
+		pillar(ColorSequence.new(info.color, Color3.fromRGB(255, 220, 250)), 3)
 	elseif rarity == "Secret" then
 		local rainbow = ColorSequence.new({
 			ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 60, 60)),
@@ -805,7 +867,11 @@ local function addRarityEffects(ctx: Ctx)
 			ColorSequenceKeypoint.new(1, Color3.fromRGB(200, 80, 255)),
 		})
 		emitter(rainbow, 16, 0.45, 2.5)
+		local glitter = emitter(ColorSequence.new(WHITE), 10, 0.2, 4)
+		glitter.Texture = "rbxasset://textures/particles/sparkles_main.dds"
 		light(WHITE, 12, 1.8)
+		aura(Color3.fromRGB(255, 255, 255), 5, 0.35)
+		pillar(rainbow, 3.4)
 	end
 end
 

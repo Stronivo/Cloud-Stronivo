@@ -18,6 +18,7 @@ local Upgrades = require(Shared.Config.Upgrades)
 
 local DataService = require(script.Parent.DataService)
 local MapBuilder = require(script.Parent.MapBuilder)
+local Base = require(script.Parent.Parent.Map.Base)
 local StateService = require(script.Parent.StateService)
 local Signal = require(Shared.Signal)
 local Character = require(script.Parent.Parent.Util.Character)
@@ -269,6 +270,7 @@ function PlotService.setHidden(player: Player, slot: number, hidden: boolean)
 				or d:IsA("Fire")
 				or d:IsA("Sparkles")
 				or d:IsA("PointLight")
+				or d:IsA("Beam")
 			then
 				(d :: any).Enabled = not hidden
 			end
@@ -307,6 +309,45 @@ local function refreshSlotVisuals(state: PlotState)
 	end
 end
 
+-- Prestige level 0..4 from the total of all upgrade levels: the base visibly grows.
+local PRESTIGE_THRESHOLDS = { 2, 6, 12, 18 }
+
+local function prestigeLevel(data: Types.PlayerData): number
+	local total = 0
+	for _, level in data.upgrades :: any do
+		if type(level) == "number" then
+			total += level
+		end
+	end
+	local result = 0
+	for i, threshold in PRESTIGE_THRESHOLDS do
+		if total >= threshold then
+			result = i
+		end
+	end
+	return result
+end
+
+local function refreshPrestige(index: number, data: Types.PlayerData?)
+	local plot = MapBuilder.plots[index]
+	if not plot then
+		return
+	end
+	local level = if data then prestigeLevel(data) else 0
+	local color = if data
+		then (Economy.BASE_COLORS[data.baseColor] or Economy.BASE_COLORS[1])
+		else Economy.BASE_COLORS[1]
+	if
+		plot.model:GetAttribute("Prestige") == level
+		and plot.model:GetAttribute("PrestigeColor") == color
+	then
+		return
+	end
+	plot.model:SetAttribute("Prestige", level)
+	plot.model:SetAttribute("PrestigeColor", color)
+	Base.applyPrestige(plot, level, color)
+end
+
 local function applyBaseColor(index: number, colorIndex: number)
 	local color = Economy.BASE_COLORS[colorIndex] or Economy.BASE_COLORS[1]
 	for _, accent in MapBuilder.plots[index].accents do
@@ -314,6 +355,8 @@ local function applyBaseColor(index: number, colorIndex: number)
 			accent.Color = color
 		end
 	end
+	local owner = byIndex[index]
+	refreshPrestige(index, if owner then DataService.get(owner.owner) else nil)
 end
 
 local function setSign(index: number, text: string)
@@ -534,10 +577,15 @@ local function buyUpgrade(player: Player, upgradeId: unknown)
 	end
 	data.coins -= cost
 	levels[def.id] = level + 1
-	if def.id == "Slots" then
-		local state = byPlayer[player]
-		if state then
+	local state = byPlayer[player]
+	if state then
+		if def.id == "Slots" then
 			refreshSlotVisuals(state)
+		end
+		local before = MapBuilder.plots[state.index].model:GetAttribute("Prestige")
+		refreshPrestige(state.index, data)
+		if MapBuilder.plots[state.index].model:GetAttribute("Prestige") ~= before then
+			Notify.send(player, "Your base got an upgrade look!", "rare")
 		end
 	end
 	StateService.markDirty(player)
@@ -614,6 +662,7 @@ local function unassign(player: Player)
 	byIndex[state.index] = nil
 	setLasers(state.index, false)
 	setSign(state.index, "AVAILABLE")
+	refreshPrestige(state.index, nil)
 	local model = MapBuilder.plots[state.index].model
 	model:SetAttribute("OwnerId", nil)
 	model:SetAttribute("LockedUntil", nil)

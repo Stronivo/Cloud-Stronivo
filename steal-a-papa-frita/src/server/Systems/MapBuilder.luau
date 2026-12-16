@@ -143,7 +143,7 @@ local function buildConveyor(parent: Instance, world: string, points: { Vector3 
 				size = Vector3.new(0.8, 1.4, length),
 				cframe = belt.CFrame * CFrame.new(side * 4.9, 0.5, 0),
 				color = GOLD,
-				material = Enum.Material.Neon,
+				material = Enum.Material.Metal,
 				castShadow = false,
 				parent = f,
 			})
@@ -871,7 +871,7 @@ function MapBuilder.init(_self: any)
 		end
 		e.Parent = Lighting
 	end
-	effect("BloomEffect", { Intensity = 0.35, Size = 24, Threshold = 1.6 })
+	effect("BloomEffect", { Intensity = 0.22, Size = 20, Threshold = 2.2 })
 	effect("SunRaysEffect", { Intensity = 0.05, Spread = 0.6 })
 	effect("ColorCorrectionEffect", { Saturation = 0.12, Contrast = 0.06, Brightness = 0.01 })
 	if not Lighting:FindFirstChildOfClass("Atmosphere") then

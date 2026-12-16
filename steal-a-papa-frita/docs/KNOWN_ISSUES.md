@@ -8,9 +8,8 @@
 - Wydajność na słabych urządzeniach: mapa ma ok. 6500 części (z bazami); StreamingEnabled jest włączone.
 
 ## Etapy briefu jeszcze niezrobione
-- **Etap 4 (bazy):** wizualna progresja bazy po ulepszeniach (piętra, lepsze wejście), animowane
-  monety przy slotach, oznaczenie rzadkości przy stanowisku.
-- **Etap 5 (postacie):** silniejsze efekty rzadkości (Epic+), prezentacja zdobycia postaci.
+- **Etapy 4–5:** zrobione. Prestiż liczy tylko ulepszenia (nie Rebirth ani bieżnie). Efekty rzadkości
+  oglądane z bliska tylko dla Mythic; pozostałe tiery sprawdzone w kodzie, nie na zrzutach.
 - **Etap 6 (UI):** zrobiony. Zostało: okno kolekcji na telefonie nie było oglądane (tylko strefy), tablet
   i konsola nie były testowane, ikony to emoji (wyglądają różnie na różnych systemach), brak dźwięku
   otwierania okna.

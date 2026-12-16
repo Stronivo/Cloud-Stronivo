@@ -1,5 +1,22 @@
 # Changelog
 
+## 16.12.2026 — etapy 4–5: bazy i postacie
+
+- **Prestiż bazy** (`Base.applyPrestige`, `PlotService.refreshPrestige`): poziom 0–4 z sumy poziomów ulepszeń
+  (progi 2 / 6 / 12 / 18). 1: flaga w kolorze bazy i latarenki przy ścieżce; 2: wieża z blankami i świecącym
+  pierścieniem; 3: złota brama z gwiazdami; 4: wielka korona na dachu i dwa reflektory w niebo. Odświeżane
+  przy kupnie ulepszenia, zmianie koloru, przejęciu i zwolnieniu bazy; komunikat „Your base got an upgrade look!”.
+- **Stanowiska:** nad każdą Papą w bazie co ok. 3 s wylatuje złota moneta; nad własnymi z kwotą („+$18”).
+  Cokół świeci w kolorze rzadkości (było).
+- **Efekty rzadkości** (`PapaModels`): Common bez efektu, Uncommon kilka błysków, Rare iskry + światło,
+  Epic aura pod stopami + unoszące się drobinki, Legendary złote promienie + złota aura, Mythic aura + słup
+  światła, Secret tęczowy słup + brokat. `PlotService.setHidden` chowa też słupy światła.
+- **Karta „NEW DISCOVERY!”** (`ShowcaseController`): przy pierwszym zdobyciu postaci karta z obracającym się
+  modelem 3D, promieniami w kolorze rzadkości, nazwą, rzadkością i dochodem; kolejka, gdy jest kilka naraz.
+- Bloom osłabiony (0,22 / próg 2,2), szyny taśmy sklepu metalowe zamiast neonu: mniej oślepiających żółtych poświat.
+- Test w Studio: `/papa CosmicPotato` → karta Mythic, moneta „+$5M”, aura i słup nad cokołem; kupno 22 ulepszeń
+  przez remote `BuyUpgrade` → prestiż 4 z wieżą, złotą bramą, koroną i reflektorami.
+
 ## 16.12.2026 — etap 6: nowy interfejs
 
 - Nowy system stylu (`Theme`, `Components`, `Windows`, nowy `Sections`): ciemne szkło w HUD, jasne karty

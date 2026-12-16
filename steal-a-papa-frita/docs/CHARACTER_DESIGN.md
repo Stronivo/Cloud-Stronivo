@@ -8,7 +8,10 @@ duże oczy, rumieńce, błękitna pieluszka-pas, białe rękawiczki, akcesorium 
   `MeshService`), El Papador, The Forgotten Papa i Ultimate Papa są proceduralne (`PapaModels`).
 - Animacje idle po stronie klienta (`PapaAnimator`): bob, bounce, spin, shake, sway, float, flex,
   dance, sob + machanie rękami.
-- Rzadkości (`Shared/Rarity.luau`): Common, Uncommon, Rare, Epic, Legendary, Mythic, Secret, każda
-  z kolorem; efekty rzadkości w `PapaModels` (poświata, cząsteczki dla wyższych).
+- Rzadkości (`Shared/Rarity.luau`): Common, Uncommon, Rare, Epic, Legendary, Mythic, Secret, każda z kolorem.
+- Efekty (`PapaModels.addRarityEffects`): Common nic; Uncommon pojedyncze błyski; Rare iskry i miękkie światło;
+  Epic aura pod stopami i unoszące się drobinki; Legendary złote promienie i złota aura; Mythic aura i słup
+  światła; Secret tęczowy słup, brokat i biała aura. Postać zawsze pozostaje czytelna (żadnych „świecących kul”).
+- Zdobycie nowej postaci: karta „NEW DISCOVERY!” (`ShowcaseController`).
 - Strefy (`world`): Dolina = Common, Miasto i Pustynia = Uncommon, Cukierki = Rare,
   Lód = Epic, Grzyby/Dżungla = Legendary, Lawowe Imperium = Mythic.
