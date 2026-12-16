@@ -21,3 +21,11 @@
 - Fontanna z maskotką stoi na środku drogi; obok jest po ok. 9 studs przejścia z każdej strony.
 - Billboardy w mieście częściowo zasłaniają szyldy wieżowców z niektórych kątów.
 - Niesiona Papa wisi wysoko nad głową (duże modele).
+
+## Papa management (16.12.2026)
+- Blocking sell/release during a **steal in progress** uses the same `hidden` flag that was tested with a
+  carried baby, but a real steal needs 2 players: not yet tested.
+- The confirmation shows stored cash from when the window opened; the server pays the current
+  (slightly higher) amount.
+- Pre-existing (not P0): `PlotService.setHidden(false)` re-enables the Steal prompt on Teen/Adult Papas,
+  so thieves see a prompt the server then refuses ("Only baby Papas can be stolen!").

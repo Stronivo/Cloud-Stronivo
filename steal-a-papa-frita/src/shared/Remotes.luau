@@ -23,6 +23,7 @@ local EVENTS = {
 	"ClaimIndexReward", -- c->s: rarity id
 	"TeleportWorld", -- c->s: world id
 	"SetBaseColor", -- c->s: palette index
+	"ManagePapa", -- c->s: action ("sell" | "release" | "move"), slot, target slot (move)
 }
 
 -- RemoteFunctions (c->s request/response)

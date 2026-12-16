@@ -1,5 +1,18 @@
 # Changelog
 
+## 16.12.2026 — P0 / Phase 1 task 1: Papa management in the base
+
+- Owner-only **Manage** prompt on every Papa in your base opens the Manage window: 3D preview,
+  rarity, growth stage, income, stored cash, **SELL**, **RELEASE** and a 20-slot grid to **move/swap**.
+- Sell price (`Economy.sellValue`, shared by server and UI): 30% of the shop price (at least 30 s of
+  income) × 1 / 1.5 / 2 for Baby / Teen / Adult × 2 if golden, plus the slot's stored cash.
+  Release: free, stored cash still paid out. Both ask for confirmation (`UI/Confirm`).
+- Server (`PlotService.onManage`, remote `ManagePapa`): rate-limited; integer slot checks; only your own
+  Papa; refuses while the slot is pending (being carried home) or hidden (being stolen); move only into
+  unlocked slots; swap re-renders both pedestals. Collection (index) keeps sold/released Papas.
+- Tested in Studio: swap 1↔2, move to an empty slot, sell (+$606K = price + live stored cash), cancel,
+  release, refusal while carrying a freshly caught baby, refusal for locked slot, bad inputs ignored.
+
 ## 16.12.2026 — etap 7: muzyka i dźwięki stref
 
 - Muzyka w każdej strefie (`Config/Sounds.Music`): Home „Little Toys”, Fry Valley „Snappy Clappy”, Fry City

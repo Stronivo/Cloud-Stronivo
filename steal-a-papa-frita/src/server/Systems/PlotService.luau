@@ -215,6 +215,22 @@ local function addStealPrompt(model: Model, plotIndex: number, slot: number)
 	prompt.Parent = root
 end
 
+-- Owner-only "Manage" prompt: opens the Manage window on the owner's client (the
+-- client hides it from everybody else; the server validates every action anyway).
+local function addManagePrompt(model: Model, slot: number)
+	local root = model.PrimaryPart :: BasePart
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = "ManagePrompt"
+	prompt.ActionText = "Manage"
+	prompt.ObjectText = "Sell, release or move"
+	prompt.HoldDuration = 0
+	prompt.MaxActivationDistance = 10
+	prompt.RequiresLineOfSight = false
+	prompt.KeyboardKeyCode = Enum.KeyCode.E
+	prompt:SetAttribute("Slot", slot)
+	prompt.Parent = root
+end
+
 local function renderSlot(state: PlotState, owned: OwnedPapa)
 	local existing = state.models[owned.slot]
 	if existing then
@@ -233,8 +249,10 @@ local function renderSlot(state: PlotState, owned: OwnedPapa)
 	model:SetAttribute("Slot", owned.slot)
 	model:SetAttribute("Anim", def.anim)
 	model:PivotTo(slotCFrame(state.index, owned.slot, def.scale * stage.scale))
+	model:SetAttribute("Stage", Growth.stageIndex(owned.growth))
 	addStoredBillboard(model, def, owned.golden, owned.growth)
 	addStealPrompt(model, state.index, owned.slot)
+	addManagePrompt(model, owned.slot)
 	-- only babies can be stolen
 	local prompt = (model.PrimaryPart :: BasePart):FindFirstChild("StealPrompt")
 	if prompt and prompt:IsA("ProximityPrompt") then
@@ -554,6 +572,113 @@ end
 local buyUpgradeLimiter = RateLimiter.new(4, 2)
 local colorLimiter = RateLimiter.new(3, 1)
 local lockLimiter = RateLimiter.new(3, 1)
+local manageLimiter = RateLimiter.new(4, 1)
+
+---------------------------------------------------------------------------
+-- Papa management: sell, release, move (swap) — fully validated here.
+
+-- A slot can be managed only when its Papa sits in the base: not being carried
+-- home (pending), not hidden by a steal in progress.
+local function slotIsFree(state: PlotState, slot: number): boolean
+	return not state.pending[slot] and not state.hidden[slot]
+end
+
+local function paySlot(data: Types.PlayerData, owned: OwnedPapa, extra: number): number
+	local total = math.floor(owned.stored) + extra
+	if total > 0 then
+		data.coins += total
+		data.totalEarned += total
+	end
+	return total
+end
+
+local function sellOrRelease(player: Player, slot: number, sell: boolean)
+	local data = DataService.get(player)
+	local state = byPlayer[player]
+	if not data or not state or not slotIsFree(state, slot) then
+		Notify.send(player, "That Papa is busy right now.", "bad")
+		return
+	end
+	local owned = PlotService.findOwned(data, slot)
+	local def = owned and Papas.get(owned.id)
+	if not owned or not def then
+		return
+	end
+	local value = if sell
+		then Economy.sellValue(def.price, def.income, Growth.stageIndex(owned.growth), owned.golden)
+		else 0
+	local paid = paySlot(data, owned, value)
+	PlotService.removePapa(player, slot)
+	StateService.markDirty(player)
+	if sell then
+		Notify.send(player, string.format("Sold %s for %s", def.name, Format.coins(paid)), "money")
+	else
+		Notify.send(
+			player,
+			if paid > 0
+				then string.format(
+					"%s was set free (+%s stored cash)",
+					def.name,
+					Format.coins(paid)
+				)
+				else def.name .. " was set free",
+			"info"
+		)
+	end
+end
+
+local function movePapa(player: Player, slot: number, target: number)
+	local data = DataService.get(player)
+	local state = byPlayer[player]
+	if not data or not state or slot == target then
+		return
+	end
+	if target < 1 or target > Upgrades.slotCount(data.upgrades.Slots) then
+		Notify.send(player, "That slot is locked. Buy More Space!", "bad")
+		return
+	end
+	if not slotIsFree(state, slot) or not slotIsFree(state, target) then
+		Notify.send(player, "That Papa is busy right now.", "bad")
+		return
+	end
+	local a = PlotService.findOwned(data, slot)
+	if not a then
+		return
+	end
+	local b = PlotService.findOwned(data, target)
+	-- clear both pedestals, swap the slot numbers, draw them again
+	for _, s in { slot, target } do
+		local model = state.models[s]
+		if model then
+			model:Destroy()
+		end
+		state.models[s] = nil
+		paintSlot(state.index, s, nil)
+	end
+	a.slot = target
+	if b then
+		b.slot = slot
+	end
+	renderSlot(state, a)
+	if b then
+		renderSlot(state, b)
+	end
+	StateService.markDirty(player)
+end
+
+local function onManage(player: Player, action: unknown, slot: unknown, target: unknown)
+	if not manageLimiter:allow(player) then
+		return
+	end
+	if type(action) ~= "string" or type(slot) ~= "number" or slot ~= math.floor(slot) then
+		return
+	end
+	if action == "sell" or action == "release" then
+		sellOrRelease(player, slot, action == "sell")
+	elseif action == "move" and type(target) == "number" and target == math.floor(target) then
+		movePapa(player, slot, target)
+	end
+end
 
 local function buyUpgrade(player: Player, upgradeId: unknown)
 	if not buyUpgradeLimiter:allow(player) or type(upgradeId) ~= "string" then
@@ -679,6 +804,7 @@ function PlotService.init(_self: any)
 	DataService.ProfileReleasing:Connect(unassign)
 
 	Remotes.event("BuyUpgrade").OnServerEvent:Connect(buyUpgrade)
+	Remotes.event("ManagePapa").OnServerEvent:Connect(onManage)
 	Remotes.event("ToggleLock").OnServerEvent:Connect(function(player)
 		if lockLimiter:allow(player) then
 			activateLock(player)

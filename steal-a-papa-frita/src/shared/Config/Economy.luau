@@ -52,6 +52,24 @@ Economy.CONVEYOR_SPEED = 6 -- studs per second
 Economy.BUY_DISTANCE = 14
 Economy.CARRY_AUTO_DELIVER = 60 -- seconds
 
+-- Selling Papas from your base (shared so the Manage window shows the same price
+-- the server pays). Value = 30% of the shop price (at least 30 s of income), more
+-- for older and golden Papas. Stored cash in the slot is paid out on top.
+Economy.SELL_RATE = 0.3
+Economy.SELL_MIN_INCOME_SECONDS = 30
+Economy.SELL_STAGE_BONUS = table.freeze({ 1, 1.5, 2 }) -- Baby, Teen, Adult
+
+function Economy.sellValue(
+	price: number,
+	income: number,
+	stageIndex: number,
+	golden: boolean
+): number
+	local base = math.max(price * Economy.SELL_RATE, income * Economy.SELL_MIN_INCOME_SECONDS)
+	local bonus = Economy.SELL_STAGE_BONUS[stageIndex] or 1
+	return math.floor(base * bonus * (if golden then 2 else 1))
+end
+
 -- Stealing
 Economy.STEAL_HOLD_SECONDS = 2.5
 Economy.STEAL_COOLDOWN = 30
