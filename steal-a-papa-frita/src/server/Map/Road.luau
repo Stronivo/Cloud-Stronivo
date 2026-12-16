@@ -266,12 +266,17 @@ function Road.sidePoint(random: Random, s0: number, s1: number): Vector3
 	return point
 end
 
-function Road.lampRow(parent: Instance, s0: number, s1: number, step: number)
+-- Lamps on both road edges. Only every `litEvery`-th pair glows and casts light
+-- (nil = all lit); the rest are unlit lamps (light budget).
+function Road.lampRow(parent: Instance, s0: number, s1: number, step: number, litEvery: number?)
 	local s = s0 + step / 2
+	local index = 0
 	while s < s1 do
+		local lit = litEvery == nil or index % litEvery == 0
 		for side = -1, 1, 2 do
-			Landmarks.lamp(parent, Layout.point(s, side * (HALF_ROAD + 2.5)))
+			Landmarks.lamp(parent, Layout.point(s, side * (HALF_ROAD + 2.5)), lit)
 		end
+		index += 1
 		s += step
 	end
 end
@@ -779,15 +784,17 @@ local function mushroom(parent: Instance, position: Vector3, seed: number, scale
 				cap.Position + Vector3.new(math.cos(a) * 3.5 * k, 2.2 * k, math.sin(a) * 3.5 * k)
 			),
 			Color3.new(1, 1, 1),
-			Enum.Material.Neon
+			Enum.Material.SmoothPlastic
 		)
 	end
-	local light = Instance.new("PointLight")
-	light.Color = glow
-	light.Range = 18
-	light.Brightness = 1.5
-	light.Shadows = false
-	light.Parent = cap
+	if (scale or 1) > 1 then -- only the big mushrooms light up the ground
+		local light = Instance.new("PointLight")
+		light.Color = glow
+		light.Range = 22
+		light.Brightness = 1.5
+		light.Shadows = false
+		light.Parent = cap
+	end
 end
 
 local function jungleTree(parent: Instance, position: Vector3, seed: number)

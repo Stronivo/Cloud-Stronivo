@@ -403,7 +403,10 @@ function Landmarks.worldProp(parent: Instance, position: Vector3, theme: string,
 	end
 end
 
-function Landmarks.lamp(parent: Instance, position: Vector3)
+-- Street lamp. `lit` (default true) adds a glowing head and a PointLight; unlit lamps
+-- get a warm frosted head instead (light budget, docs/VISUAL_DEVELOPMENT_PACKAGE.md §9.3).
+function Landmarks.lamp(parent: Instance, position: Vector3, lit: boolean?)
+	local isLit = lit ~= false
 	local lamp = Kit.model("Lamp", parent)
 	box(
 		lamp,
@@ -421,13 +424,22 @@ function Landmarks.lamp(parent: Instance, position: Vector3)
 		P.Frame,
 		Enum.Material.Metal
 	)
-	local head = neon(
-		lamp,
-		"LampHead",
-		Vector3.new(1.3, 1.3, 1.3),
-		CFrame.new(position + Vector3.new(0, 7.8, 0)),
-		P.Lamp
-	)
+	local head = if isLit
+		then neon(
+			lamp,
+			"LampHead",
+			Vector3.new(1.3, 1.3, 1.3),
+			CFrame.new(position + Vector3.new(0, 7.8, 0)),
+			P.Lamp
+		)
+		else box(
+			lamp,
+			"LampHead",
+			Vector3.new(1.3, 1.3, 1.3),
+			CFrame.new(position + Vector3.new(0, 7.8, 0)),
+			Color3.fromRGB(255, 236, 200),
+			Enum.Material.Glass
+		)
 	box(
 		lamp,
 		"LampCap",
@@ -436,12 +448,14 @@ function Landmarks.lamp(parent: Instance, position: Vector3)
 		P.Frame,
 		Enum.Material.Metal
 	)
-	local light = Instance.new("PointLight")
-	light.Color = P.Lamp
-	light.Range = 16
-	light.Brightness = 1.2
-	light.Shadows = false
-	light.Parent = head
+	if isLit then
+		local light = Instance.new("PointLight")
+		light.Color = P.Lamp
+		light.Range = 16
+		light.Brightness = 1.2
+		light.Shadows = false
+		light.Parent = head
+	end
 end
 
 function Landmarks.fence(parent: Instance, a: Vector3, b: Vector3)

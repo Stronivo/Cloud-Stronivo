@@ -286,12 +286,13 @@ local function cottage(parent: Instance, cf: CFrame, seed: number)
 		Enum.Material.WoodPlanks
 	)
 	for side = -1, 1, 2 do
-		glow(
+		box(
 			m,
 			"Window",
 			Vector3.new(2.6, 2.6, 0.2),
 			cf * CFrame.new(side * (w / 4 + 1), h * 0.6, -d / 2 - 0.1),
-			Color3.fromRGB(255, 225, 150)
+			Color3.fromRGB(255, 226, 170),
+			Enum.Material.Glass
 		)
 		box(
 			m,

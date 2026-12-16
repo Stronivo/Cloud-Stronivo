@@ -204,11 +204,7 @@ local function spawnOrb(world: string?)
 		label.Parent = gui
 		gui.Parent = orb
 	end
-	local light = Instance.new("PointLight")
-	light.Color = orb.Color
-	light.Range = 10
-	light.Brightness = 2
-	light.Parent = orb
+	-- no PointLight: the neon coin and its sparkles read fine (light budget)
 	local sparkle = Instance.new("ParticleEmitter")
 	sparkle.Texture = "rbxasset://textures/particles/sparkles_main.dds"
 	sparkle.Color = ColorSequence.new(Color3.fromRGB(150, 220, 255))

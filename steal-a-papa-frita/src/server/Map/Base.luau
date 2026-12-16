@@ -85,14 +85,16 @@ function Base.build(parent: Instance, index: number): PlotRefs
 		s: Vector3,
 		c: CFrame,
 		container: Instance,
-		shape: Enum.PartType?
+		shape: Enum.PartType?,
+		material: Enum.Material?
 	): Part
 		local a = Kit.part({
 			name = "Accent",
 			size = s,
 			cframe = c,
 			color = P.Accent,
-			material = Enum.Material.Neon, -- glowing trim, takes the owner's base colour
+			-- takes the owner's base colour; Neon by default, Metal for large/low trims
+			material = material or Enum.Material.Neon,
 			shape = shape,
 			castShadow = false,
 			parent = container,
@@ -344,7 +346,11 @@ function Base.build(parent: Instance, index: number): PlotRefs
 		entrance
 	)
 	for side = -1, 1, 2 do
-		Landmarks.lamp(entrance, (cf * CFrame.new(side * (gateHalf + 5), 0, -halfZ - 4)).Position)
+		Landmarks.lamp(
+			entrance,
+			(cf * CFrame.new(side * (gateHalf + 5), 0, -halfZ - 4)).Position,
+			false
+		)
 	end
 	-- Lock panel just inside, right of the gate
 	local lockButton = box(
@@ -432,8 +438,8 @@ function Base.build(parent: Instance, index: number): PlotRefs
 				name = "Window",
 				size = Vector3.new(4, 4, 0.3),
 				cframe = at(side * wx, 7, front),
-				color = Color3.fromRGB(255, 220, 140),
-				material = Enum.Material.Neon,
+				color = Color3.fromRGB(255, 226, 170),
+				material = Enum.Material.Glass,
 				castShadow = false,
 				parent = house,
 			})
@@ -502,7 +508,8 @@ function Base.build(parent: Instance, index: number): PlotRefs
 			Vector3.new(0.3, 6.8, 6.8),
 			at(x, 0.15, row.z) * CFrame.Angles(0, 0, math.pi / 2),
 			hall,
-			Enum.PartType.Cylinder
+			Enum.PartType.Cylinder,
+			Enum.Material.Metal -- the occupied slot top glows in the rarity colour instead
 		)
 		local slot = Kit.cylinder(
 			"Slot" .. i,
@@ -580,7 +587,9 @@ function Base.build(parent: Instance, index: number): PlotRefs
 			"DeckSkirt",
 			Vector3.new(0.4, 0.35, beltLength + 2.2),
 			at(tmX + side * 5, 0.18, tmZ),
-			training
+			training,
+			nil,
+			Enum.Material.Metal
 		)
 	end
 	Kit.part({

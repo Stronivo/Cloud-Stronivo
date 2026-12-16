@@ -162,7 +162,7 @@ local function buildConveyor(parent: Instance, world: string, points: { Vector3 
 				7,
 				0.2,
 				Color3.fromRGB(255, 220, 90),
-				Enum.Material.Neon,
+				Enum.Material.SmoothPlastic,
 				f
 			)
 			d += 24
@@ -461,7 +461,7 @@ local function buildHome(parent: Instance)
 
 	-- Lamps along the road, flower beds and trees behind the bases
 	local scenery = folder("Scenery", home)
-	Road.lampRow(scenery, -40, Layout.HOME_END - 10, 36)
+	Road.lampRow(scenery, -40, Layout.HOME_END - 10, 36, 3)
 	local random = Random.new(5)
 	for side = -1, 1, 2 do
 		local s = 10
@@ -744,7 +744,7 @@ local function buildZones(parent: Instance)
 				-- first zone: the main gate stands here, add a small sign past it
 				Road.arch(f, s0 + 40, string.upper(def.name), style, 22)
 			end
-			Road.lampRow(f, s0, s1, 50)
+			Road.lampRow(f, s0, s1, 50, 4)
 			Biomes.centreLine(
 				f,
 				s0,
@@ -871,11 +871,16 @@ function MapBuilder.init(_self: any)
 	buildZones(root)
 
 	-- Global atmosphere (per-zone tint is applied client-side by ZoneController)
+	-- V1 lighting preset (docs/VISUAL_DEVELOPMENT_PACKAGE.md §7): warm sun, soft long shadows,
+	-- full environment light and reflections, gentle exposure lift.
 	Lighting.Ambient = Color3.fromRGB(140, 130, 110)
 	Lighting.OutdoorAmbient = Color3.fromRGB(150, 150, 150)
-	Lighting.EnvironmentDiffuseScale = 0.6
-	Lighting.EnvironmentSpecularScale = 0.5
-	Lighting.ShadowSoftness = 0.25
+	Lighting.Brightness = 2.4
+	Lighting.EnvironmentDiffuseScale = 1
+	Lighting.EnvironmentSpecularScale = 1
+	Lighting.ExposureCompensation = 0.15
+	Lighting.GeographicLatitude = 35
+	Lighting.ShadowSoftness = 0.2
 	local function effect(className: string, props: { [string]: any })
 		local old = Lighting:FindFirstChild("Map" .. className)
 		if old then
@@ -888,16 +893,34 @@ function MapBuilder.init(_self: any)
 		end
 		e.Parent = Lighting
 	end
-	effect("BloomEffect", { Intensity = 0.22, Size = 20, Threshold = 2.2 })
-	effect("SunRaysEffect", { Intensity = 0.05, Spread = 0.6 })
-	effect("ColorCorrectionEffect", { Saturation = 0.12, Contrast = 0.06, Brightness = 0.01 })
-	if not Lighting:FindFirstChildOfClass("Atmosphere") then
-		local atmosphere = Instance.new("Atmosphere")
-		atmosphere.Density = 0.25
-		atmosphere.Haze = 1
-		atmosphere.Color = Color3.fromRGB(200, 225, 255)
-		atmosphere.Parent = Lighting
+	effect("BloomEffect", { Intensity = 0.25, Size = 18, Threshold = 2.0 })
+	effect("SunRaysEffect", { Intensity = 0.04, Spread = 0.5 })
+	effect("ColorCorrectionEffect", { Saturation = 0.12, Contrast = 0.08, Brightness = 0 })
+	-- Atmosphere: reuse the place's one (ZoneController tints its Color per zone) or make one.
+	local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
+	if not atmosphere then
+		local created = Instance.new("Atmosphere")
+		created.Parent = Lighting
+		atmosphere = created
 	end
+	local air = atmosphere :: Atmosphere
+	air.Density = 0.3
+	air.Offset = 0.25
+	air.Haze = 1.4
+	air.Glare = 0.35
+	air.Color = Color3.fromRGB(199, 215, 235)
+	air.Decay = Color3.fromRGB(106, 112, 125)
+	-- Dynamic clouds (built into the engine, no asset).
+	local clouds = Workspace.Terrain:FindFirstChildOfClass("Clouds")
+	if not clouds then
+		local created = Instance.new("Clouds")
+		created.Parent = Workspace.Terrain
+		clouds = created
+	end
+	local sky = clouds :: Clouds
+	sky.Cover = 0.55
+	sky.Density = 0.65
+	sky.Color = Color3.fromRGB(255, 250, 245)
 end
 
 return MapBuilder

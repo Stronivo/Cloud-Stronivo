@@ -270,6 +270,25 @@ end
 ---------------------------------------------------------------------------
 -- Accessories, keyed by the acc strings in Config/Papas
 
+-- Fine gold shimmer around a Papa (golden variants, "sparkle" accessory). Replaces the
+-- legacy Sparkles object, whose big stars covered the character's face.
+local function shimmer(ctx: Ctx, color: Color3)
+	local e = Instance.new("ParticleEmitter")
+	e.Name = "Shimmer"
+	e.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	e.Color = ColorSequence.new(color)
+	e.LightEmission = 1
+	e.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.35 * ctx.s),
+		NumberSequenceKeypoint.new(1, 0),
+	})
+	e.Lifetime = NumberRange.new(0.6, 1)
+	e.Rate = 5
+	e.Speed = NumberRange.new(0.5, 1)
+	e.SpreadAngle = Vector2.new(180, 180)
+	e.Parent = ctx.root
+end
+
 local ACCESSORIES: { [string]: (Ctx) -> () } = {}
 
 local function hatBase(ctx: Ctx, y: number)
@@ -510,9 +529,7 @@ ACCESSORIES.darkcrown = function(ctx: Ctx)
 	crown(ctx, Color3.fromRGB(40, 30, 50), Enum.Material.Metal, false, PURPLE)
 end
 ACCESSORIES.sparkle = function(ctx: Ctx)
-	local sparkles = Instance.new("Sparkles")
-	sparkles.SparkleColor = Color3.fromRGB(255, 240, 180)
-	sparkles.Parent = ctx.root
+	shimmer(ctx, Color3.fromRGB(255, 240, 180))
 end
 ACCESSORIES.redbandana = function(ctx: Ctx)
 	ctx.blob(
@@ -841,7 +858,6 @@ local function addRarityEffects(ctx: Ctx)
 		emitter(ColorSequence.new(info.color), 1.5, 0.15, 1)
 	elseif rarity == "Rare" then
 		emitter(ColorSequence.new(info.color), 4, 0.25, 1.5)
-		light(info.color, 6, 0.6)
 	elseif rarity == "Epic" then
 		local motes = emitter(ColorSequence.new(info.color), 8, 0.35, 1.5)
 		motes.Acceleration = Vector3.new(0, 3, 0)
@@ -1053,9 +1069,7 @@ function PapaModels.build(def: PapaDef, options: BuildOptions?): Model
 	if opts.effects ~= false then
 		addRarityEffects(ctx)
 		if golden then
-			local sparkles = Instance.new("Sparkles")
-			sparkles.SparkleColor = GOLD
-			sparkles.Parent = root
+			shimmer(ctx, GOLD)
 		end
 	end
 
