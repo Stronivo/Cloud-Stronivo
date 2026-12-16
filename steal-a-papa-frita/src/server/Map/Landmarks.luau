@@ -11,6 +11,15 @@ local P = Kit.Palette
 
 local Landmarks = {}
 
+-- Landmarks are built at a compact size and scaled up so they read well from
+-- across the big hub island.
+local SCALE = 1.4
+
+local function grow(m: Model, cf: CFrame)
+	m.WorldPivot = cf
+	m:ScaleTo(SCALE)
+end
+
 local function box(
 	parent: Instance,
 	name: string,
@@ -229,6 +238,52 @@ function Landmarks.palm(parent: Instance, position: Vector3)
 			parent = palm,
 		})
 	end
+end
+
+-- Round flower bed with a hedge ring and a few colourful blooms.
+function Landmarks.flowerBed(parent: Instance, position: Vector3, seed: number)
+	local bed = Kit.model("FlowerBed", parent)
+	local random = Random.new(seed)
+	Kit.cylinder(
+		"Soil",
+		CFrame.new(position + Vector3.new(0, 0.35, 0)),
+		9,
+		0.7,
+		Color3.fromRGB(110, 75, 50),
+		Enum.Material.Ground,
+		bed
+	)
+	Kit.cylinder(
+		"Rim",
+		CFrame.new(position + Vector3.new(0, 0.3, 0)),
+		10,
+		0.6,
+		Color3.fromRGB(215, 205, 185),
+		Enum.Material.Pavement,
+		bed
+	)
+	local colors = {
+		Color3.fromRGB(255, 90, 120),
+		Color3.fromRGB(255, 210, 60),
+		Color3.fromRGB(160, 110, 255),
+		Color3.fromRGB(255, 150, 60),
+		Color3.fromRGB(255, 255, 255),
+	}
+	for i = 1, 14 do
+		local a = random:NextNumber(0, math.pi * 2)
+		local r = random:NextNumber(0.5, 3.6)
+		local p = position + Vector3.new(math.cos(a) * r, 0.9, math.sin(a) * r)
+		box(bed, "Stem", Vector3.new(0.15, 0.8, 0.15), CFrame.new(p), Color3.fromRGB(70, 150, 60))
+		ball(bed, "Bloom", 0.7, CFrame.new(p + Vector3.new(0, 0.55, 0)), colors[(i % #colors) + 1])
+	end
+	ball(
+		bed,
+		"Bush",
+		2.6,
+		CFrame.new(position + Vector3.new(0, 1.6, 0)),
+		Color3.fromRGB(70, 160, 60),
+		Enum.Material.Grass
+	)
 end
 
 function Landmarks.lamp(parent: Instance, position: Vector3)
@@ -611,6 +666,7 @@ function Landmarks.worldGate(
 	local field = archway(m, cf * CFrame.new(0, 0, 4), 12, 16, t.frame, t.glow, t.material)
 	field:SetAttribute("PortalTo", worldId)
 	signBoard(m, title, cf * CFrame.new(0, 21.5, 2.2), Vector2.new(22, 4.5), t.sign)
+	grow(m, cf)
 	return field
 end
 
@@ -721,6 +777,7 @@ function Landmarks.city(parent: Instance, cf: CFrame): Part
 		Color3.fromRGB(210, 205, 215),
 		Enum.Material.Pavement
 	)
+	grow(m, cf)
 	return field
 end
 
@@ -803,6 +860,7 @@ function Landmarks.shop(parent: Instance, cf: CFrame): Part
 			Enum.Material.Metal
 		)
 	end
+	grow(m, cf)
 	return counter
 end
 
@@ -902,6 +960,7 @@ function Landmarks.rebirth(parent: Instance, cf: CFrame): Part
 		Vector2.new(16, 4),
 		Color3.fromRGB(220, 180, 255)
 	)
+	grow(m, cf)
 	return altar
 end
 
@@ -989,6 +1048,7 @@ function Landmarks.leaderboards(parent: Instance, cf: CFrame): { [string]: Frame
 		Vector2.new(20, 3),
 		gold
 	)
+	grow(m, cf)
 	return frames
 end
 

@@ -528,6 +528,11 @@ local function buildHub(parent: Instance)
 			)
 		end
 	end
+	-- Flower beds between every landmark path and base path
+	for i = 0, 15 do
+		local a = math.rad(11.25 + i * 22.5)
+		Landmarks.flowerBed(scenery, Vector3.new(math.cos(a), 0, math.sin(a)) * 120, i)
+	end
 	for i = 0, Layout.PLOT_COUNT - 1 do
 		local a0 = math.rad(22.5 + i * 45 + 4)
 		local a1 = math.rad(22.5 + (i + 1) * 45 - 4)
