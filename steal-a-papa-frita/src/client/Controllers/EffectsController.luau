@@ -116,11 +116,20 @@ local function myPosition(): Vector3?
 	return if root and root:IsA("BasePart") then root.Position else nil
 end
 
--- Big centred word that pops in and fades.
+-- Big centred word that pops in and fades. The outline (UIStroke) fades with the
+-- text and the label is hidden afterwards; a newer pop cancels an older fade.
+local popToken = 0
+
 local function pop(text: string, color: Color3)
+	popToken += 1
+	local token = popToken
+	local stroke = popLabel:FindFirstChildOfClass("UIStroke")
 	popLabel.Text = text
 	popLabel.TextColor3 = color
 	popLabel.TextTransparency = 0
+	if stroke then
+		stroke.Transparency = 0
+	end
 	popLabel.Visible = true
 	local scale = popLabel:FindFirstChildOfClass("UIScale") :: UIScale
 	scale.Scale = 0.3
@@ -130,9 +139,19 @@ local function pop(text: string, color: Color3)
 		{ Scale = 1 }
 	):Play()
 	task.delay(1.1, function()
-		if popLabel.Text == text then
-			TweenService:Create(popLabel, TweenInfo.new(0.4), { TextTransparency = 1 }):Play()
+		if token ~= popToken then
+			return
 		end
+		local fade = TweenInfo.new(0.4)
+		TweenService:Create(popLabel, fade, { TextTransparency = 1 }):Play()
+		if stroke then
+			TweenService:Create(stroke, fade, { Transparency = 1 }):Play()
+		end
+		task.delay(0.45, function()
+			if token == popToken then
+				popLabel.Visible = false
+			end
+		end)
 	end)
 end
 

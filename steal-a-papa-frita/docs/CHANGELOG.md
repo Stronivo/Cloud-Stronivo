@@ -1,5 +1,13 @@
 # Changelog
 
+## 16.12.2026 — fix: "NEW PAPA!" / "CAUGHT!" stayed on screen
+
+- `EffectsController.pop` faded only the text fill; the thick dark outline (UIStroke) stayed fully
+  visible, so the word remained on screen. Now the outline fades too, the label is hidden after the
+  fade, and a newer pop cancels an older fade (token instead of comparing the text).
+- Tested in Studio: wild baby delivered → "NEW PAPA!" visible, 2.5 s later hidden (text and outline
+  transparency 1). Output clean.
+
 ## 16.12.2026 — P0 / Phase 2: template cleanup and golden storage cap
 
 - **Task 3:** `MapBuilder.init` now removes what the Baseplate template ships next to the map: the
