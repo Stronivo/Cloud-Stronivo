@@ -202,6 +202,7 @@ function WildService.catch(player: Player, family: Family)
 		return
 	end
 	local slot = owned.slot
+	owned.unconfirmed = true -- not saved until it reaches the base
 	family.busy = true
 	family.baby = nil
 	local prompt = baby.PrimaryPart and baby.PrimaryPart:FindFirstChild("CatchPrompt")
@@ -213,7 +214,8 @@ function WildService.catch(player: Player, family: Family)
 		kind = "wild",
 		timeout = CARRY_TIMEOUT,
 		onEnd = function(reason)
-			if reason == "delivered" or reason == "timeout" then
+			if reason == "delivered" then
+				owned.unconfirmed = nil
 				PlotService.setPending(player, slot, false)
 				PlotService.setHidden(player, slot, false)
 				Notify.send(
@@ -229,7 +231,11 @@ function WildService.catch(player: Player, family: Family)
 					end
 				end)
 			else
-				-- caught by the parent (or dropped): the baby runs back home
+				-- caught by the parent, dropped (death / leaving) or too slow (timeout):
+				-- the baby runs back to its parent
+				if reason == "timeout" and player.Parent then
+					Notify.send(player, "Too slow! The baby got tired and ran back home.", "bad")
+				end
 				PlotService.removePapa(player, slot)
 				endChase(family)
 				family.busy = false

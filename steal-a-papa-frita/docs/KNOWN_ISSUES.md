@@ -29,3 +29,11 @@
   (slightly higher) amount.
 - Pre-existing (not P0): `PlotService.setHidden(false)` re-enables the Steal prompt on Teen/Adult Papas,
   so thieves see a prompt the server then refuses ("Only baby Papas can be stolen!").
+
+## Carry timeouts (16.12.2026)
+- Stolen-carry timeout (75 s) needs 2 players: not yet tested live (it uses the same CarryService timeout
+  that was tested with a wild baby, and the existing return-to-owner branch).
+- The save filter for unconfirmed wild babies runs only when DataStores work (place unpublished):
+  verify in Phase 3 (leave mid-carry, rejoin, the baby must not be in the base).
+- Leaving the game mid-carry cannot be simulated with one Studio client (stopping Play ends the server).
+- Pre-existing: the Collection marks a Papa as discovered when it is caught, before it reaches the base.

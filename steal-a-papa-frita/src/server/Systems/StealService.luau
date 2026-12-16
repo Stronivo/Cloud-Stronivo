@@ -4,7 +4,8 @@
 --
 -- Rules: hold E (StealPrompt) on a papa in someone else's base; base must not be
 -- locked or protected; thief carries nothing and is off cooldown. The owner gets an
--- alert; touching the thief, the thief dying or leaving returns the papa.
+-- alert; touching the thief, the thief dying or leaving, or taking longer than
+-- STOLEN_CARRY_TIMEOUT returns the papa.
 
 local Players = game:GetService("Players")
 local ProximityPromptService = game:GetService("ProximityPromptService")
@@ -118,7 +119,13 @@ local function finishSteal(steal: Steal, reason: CarryService.EndReason)
 		Remotes.event("StealAlert"):FireClient(owner, { state = "returned", thief = thief.UserId })
 	end
 	if thief.Parent then
-		Notify.send(thief, "The Papa went back to its owner!", "bad")
+		Notify.send(
+			thief,
+			if reason == "timeout"
+				then "Too slow! The stolen Papa ran back to its owner."
+				else "The Papa went back to its owner!",
+			"bad"
+		)
 	end
 end
 
@@ -197,6 +204,7 @@ local function tryStart(thief: Player, prompt: ProximityPrompt)
 		PapaModels.build(def, { golden = owned.golden, scale = Growth.stage(owned.growth).scale })
 	local started = CarryService.begin(thief, carried, {
 		kind = "stolen",
+		timeout = Economy.STOLEN_CARRY_TIMEOUT,
 		onEnd = function(reason)
 			finishSteal(steal, reason)
 		end,

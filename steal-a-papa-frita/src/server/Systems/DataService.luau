@@ -197,6 +197,17 @@ local function save(player: Player, profile: Profile, release: boolean): boolean
 	local activeStore = store :: DataStore
 	-- Serialize now; never yield inside the transform.
 	local snapshot = HttpService:JSONDecode(HttpService:JSONEncode(profile.data))
+	-- A wild baby that has not reached the base yet is not earned: leaving, crashing
+	-- or autosaving mid-run must never store it (no free or duplicated Papas).
+	if type(snapshot.papas) == "table" then
+		local kept = {}
+		for _, owned in snapshot.papas do
+			if not owned.unconfirmed then
+				table.insert(kept, owned)
+			end
+		end
+		snapshot.papas = kept
+	end
 	local ok = withRetry((if release then "liberar " else "guardar ") .. player.Name, function()
 		activeStore:UpdateAsync(keyFor(player), function(old: Record?)
 			local record: Record = if type(old) == "table" then old else { data = nil }

@@ -7,6 +7,9 @@ export type OwnedPapa = {
 	golden: boolean,
 	growth: number, -- seconds grown in a base (Config/Growth stages)
 	stored: number, -- uncollected coins waiting at the slot
+	-- Set while a caught wild baby is still being carried home; such Papas are
+	-- never written to the DataStore (DataService.save skips them).
+	unconfirmed: boolean?,
 }
 
 export type UpgradeLevels = {

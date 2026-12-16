@@ -73,6 +73,7 @@ end
 -- Stealing
 Economy.STEAL_HOLD_SECONDS = 2.5
 Economy.STEAL_COOLDOWN = 30
+Economy.STOLEN_CARRY_TIMEOUT = 75 -- seconds; then the stolen Papa runs back to its owner
 Economy.LOCK_COOLDOWN = 60
 Economy.NEW_PLAYER_PROTECTION = 5 * 60
 

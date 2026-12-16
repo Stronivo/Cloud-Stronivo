@@ -1,5 +1,19 @@
 # Changelog
 
+## 16.12.2026 — P0 / Phase 1 task 2: carry timeouts and disconnect safety
+
+- **Wild baby timeout** (300 s without reaching the base): the baby now runs back to its parent's spot
+  (same path as being caught) instead of being delivered. Toast: "Too slow! The baby got tired…".
+- **Stolen Papa timeout**: `Economy.STOLEN_CARRY_TIMEOUT = 75` s; then the Papa returns to its owner
+  (existing return branch of `StealService.finishSteal`), thief gets "Too slow!".
+- **No free/duplicated Papas on leave, crash or autosave**: a caught wild baby is flagged
+  `unconfirmed` until delivered; `DataService.save` leaves such Papas out of the saved copy
+  (in-memory data untouched). Bought Papas (already paid) and stolen Papas (owner data changes only on
+  delivery) were already safe and are unchanged.
+- Tested in Studio: death while carrying a wild baby → baby back at its spawn, nothing in base;
+  full 300 s timeout (chase ended at 150 s) → baby back at its spawn, nothing in base, toast shown;
+  normal delivery still works (Papa in base, Manage prompt enabled). Output clean.
+
 ## 16.12.2026 — P0 / Phase 1 task 1: Papa management in the base
 
 - Owner-only **Manage** prompt on every Papa in your base opens the Manage window: 3D preview,
