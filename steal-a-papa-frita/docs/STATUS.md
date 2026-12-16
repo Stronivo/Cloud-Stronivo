@@ -13,6 +13,8 @@ Status: **nowa mapa „długa droga” (16.12.2026)** według grafik koncepcyjny
 - Żetony Speed: 18 na drodze w Home + 8 w każdej strefie. Inwazja pojawia się na drodze w Home.
 - Sekrety przeniesione: pokój za wodospadem (lewy klif farmy), piramida z luźną cegłą (pustynia), krater wulkanu (koniec drogi).
 
+- **Bazy jako domki z ogrodzonym podwórkiem** (`Map/Base.luau`, kontrakt `PlotRefs` bez zmian): cała działka to podwórko z płotem, z tyłu domek (każda baza w innym kolorze, okna, ganek, komin, świecące krawędzie dachu w kolorze bazy), na środku 2 rzędy po 10 cokołów ze świecącym ringiem, z przodu bieżnia pod markizą, pad COLLECT i kiosk UPGRADES, nad bramą łuk z nazwą bazy i koroną. Kłódka zamyka skrzydła bramki i włącza czerwoną laserową ścianę (16 studs) dookoła całego płotu. Sprawdzone w Studio: Papa staje na cokole, kłódka (lasery + bramka), bieżnia nalicza Speed.
+
 **Test w Studio (MCP, 16.12.2026):** Play bez błędów z kodu gry; mapa ~4900 części. Farm przy Speed 0: ucieczka, rodzic odpuścił przy bramie, maluch dostarczony („NEW PAPA!”). Desert przy Speed 0: złapany po 5 s. Desert przy Speed 1000 (WalkSpeed 22,8 z maluchem): rodzic 73 studs z tyłu, ucieczka i dostarczenie. Uwaga: przy bramie stoją filary i posągi, więc przez bramę trzeba biec środkiem drogi.
 
 ## Wcześniej (16.12.2026)

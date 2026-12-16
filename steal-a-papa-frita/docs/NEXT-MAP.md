@@ -1,7 +1,6 @@
 # Mapa „długa droga” (plan od użytkownika, 16.12.2026) — ZROBIONE, opis w STATUS.md
 
-Zostało z planu: baza jako mniejszy **domek z ogrodzonym podwórkiem** (teraz bazy to dotychczasowe budynki,
-postawione wzdłuż drogi) i sklep z gigantycznym pudełkiem frytek / tunel w skale.
+Zostało z planu: sklep z gigantycznym pudełkiem frytek i tunel w skale (domki z podwórkiem są już zrobione).
 
 Grafika referencyjna od użytkownika: widok z góry na długą, prostą drogę biegnącą w głąb mapy.
 Obecny układ (okrągły hub z portalami do osobnych wysp) **ma zniknąć**.

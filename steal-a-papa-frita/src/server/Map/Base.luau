@@ -1,13 +1,17 @@
 --!strict
--- A player base: one building in the map's architecture kit.
+-- A player base: a little house with a fenced yard beside the road.
 --
--- Local frame (from Layout.plotCFrame): -Z faces the hub and holds the entrance.
---   back half  : display hall, two raised rows of 10 pedestals (slots 1-10 back,
---                11-20 front; upgrades unlock the front row)
---   front left : training room with a treadmill set into the floor
+-- Local frame (from Layout.plotCFrame): -Z faces the road and holds the gate.
+-- The whole plot (PLOT_SIZE) is the yard, so MapBuilder.isInsidePlot covers it.
+--   back       : the house (decor, coloured per plot) with a porch
+--   middle     : two rows of 10 glowing pedestals (slots 1-10 back, 11-20 front;
+--                upgrades unlock the front row)
+--   front left : treadmill under an awning
 --   front right: collect pad, upgrade kiosk
---   entrance   : sliding glass doors, lock panel, force field used by the lock
--- Floor top is y = 0 everywhere so players walk in from the road without steps.
+--   gate       : arch with the name sign and crown, two gate leaves (close when
+--                locked), lock panel just inside; the lock also raises a laser
+--                wall all round the fence
+-- Ground top is y = 0 everywhere so players walk in from the road without steps.
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -24,33 +28,48 @@ export type PlotRefs = {
 	floor: BasePart,
 	slots: { BasePart },
 	collect: BasePart,
-	lasers: { BasePart }, -- the entrance force field (one part), shown while locked
+	lasers: { BasePart }, -- laser walls round the yard, shown while locked
 	lockButton: BasePart,
 	upgradeStation: BasePart,
 	signLabel: TextLabel,
 	accents: { BasePart }, -- recoloured with the owner's base colour
 	spawn: CFrame,
-	-- Training room (wired up by SpeedService)
+	-- Training corner (wired up by SpeedService)
 	treadmill: BasePart, -- the belt
 	trainingZone: BasePart, -- invisible volume above the belt
 	speedScreen: BasePart, -- console screen in front of the runner
-	doors: { BasePart }, -- sliding door panels (open position)
+	doors: { BasePart }, -- gate leaves (open position)
 }
 
 local Base = {}
 
-local HEIGHT = 16 -- wall height (roof underside)
-local DOOR_WIDTH = 14
-local DOOR_HEIGHT = 11
-local PILLAR = 1.6
+local GATE_WIDTH = 14
+local FENCE_HEIGHT = 4
+local LASER_HEIGHT = 16
 local SLOT_COUNT = 20
 local ROW_LENGTH = 10
 local PEDESTAL_SPACING = 9
+
+-- House colours (walls, roof), one per plot, like the concept art.
+local HOUSES: { { wall: Color3, roof: Color3 } } = {
+	{ wall = Color3.fromRGB(150, 95, 220), roof = Color3.fromRGB(95, 55, 160) },
+	{ wall = Color3.fromRGB(210, 70, 60), roof = Color3.fromRGB(140, 40, 35) },
+	{ wall = Color3.fromRGB(75, 130, 215), roof = Color3.fromRGB(45, 80, 150) },
+	{ wall = Color3.fromRGB(70, 75, 100), roof = Color3.fromRGB(40, 42, 60) },
+	{ wall = Color3.fromRGB(165, 115, 70), roof = Color3.fromRGB(105, 70, 45) },
+	{ wall = Color3.fromRGB(85, 165, 100), roof = Color3.fromRGB(50, 110, 65) },
+	{ wall = Color3.fromRGB(240, 150, 60), roof = Color3.fromRGB(170, 90, 40) },
+	{ wall = Color3.fromRGB(235, 120, 175), roof = Color3.fromRGB(165, 70, 120) },
+}
+
+local WOOD = Color3.fromRGB(150, 100, 60)
+local WHITE_WOOD = Color3.fromRGB(245, 238, 225)
 
 function Base.build(parent: Instance, index: number): PlotRefs
 	local cf = Layout.plotCFrame(index)
 	local size = Layout.PLOT_SIZE
 	local halfX, halfZ = size.X / 2, size.Z / 2
+	local colors = HOUSES[(index - 1) % #HOUSES + 1]
 
 	local function at(x: number, y: number, z: number): CFrame
 		return cf * CFrame.new(x, y, z)
@@ -60,13 +79,20 @@ function Base.build(parent: Instance, index: number): PlotRefs
 	model:SetAttribute("PlotIndex", index)
 	local accents: { BasePart } = {}
 
-	local function accent(name: string, s: Vector3, c: CFrame, container: Instance): Part
+	local function accent(
+		name: string,
+		s: Vector3,
+		c: CFrame,
+		container: Instance,
+		shape: Enum.PartType?
+	): Part
 		local a = Kit.part({
 			name = "Accent",
 			size = s,
 			cframe = c,
 			color = P.Accent,
-			material = Enum.Material.Neon, -- glowing trim, like the concept art
+			material = Enum.Material.Neon, -- glowing trim, takes the owner's base colour
+			shape = shape,
 			castShadow = false,
 			parent = container,
 		})
@@ -75,314 +101,216 @@ function Base.build(parent: Instance, index: number): PlotRefs
 		return a
 	end
 
+	local function box(
+		name: string,
+		s: Vector3,
+		c: CFrame,
+		color: Color3,
+		material: Enum.Material?,
+		container: Instance
+	): Part
+		return Kit.part({
+			name = name,
+			size = s,
+			cframe = c,
+			color = color,
+			material = material or Enum.Material.SmoothPlastic,
+			parent = container,
+		})
+	end
+
 	-----------------------------------------------------------------------
-	-- Foundation
-	local shell = Kit.folder("Shell", model)
+	-- Yard ground and paths
+	local yard = Kit.folder("Yard", model)
 	local floor = Kit.part({
 		name = "Floor",
 		size = Vector3.new(size.X, 2, size.Z),
 		cframe = at(0, -1, 0),
-		color = P.Floor,
-		material = Enum.Material.Concrete,
-		parent = shell,
+		color = Color3.fromRGB(105, 195, 80),
+		material = Enum.Material.Grass,
+		parent = yard,
 	})
 	model.PrimaryPart = floor
-	Kit.part({
-		name = "Plinth",
-		size = Vector3.new(size.X + 2, 3, size.Z + 2),
-		cframe = at(0, -1.6, 0),
-		color = P.StoneDark,
-		material = Enum.Material.Cobblestone,
-		parent = shell,
-	})
-	Kit.part({
-		name = "Underside",
-		size = Vector3.new(size.X - 6, 10, size.Z - 6),
-		cframe = at(0, -8, 0),
-		color = Color3.fromRGB(120, 95, 70),
-		material = Enum.Material.Rock,
-		parent = shell,
-	})
-	-- Wooden walkway from the door to the display hall
-	Kit.part({
-		name = "Walkway",
-		size = Vector3.new(10, 0.1, 50),
-		cframe = at(0, 0.05, -halfZ + 25),
-		color = P.Wood,
-		material = Enum.Material.WoodPlanks,
-		collide = false,
-		parent = shell,
-	})
-
-	-----------------------------------------------------------------------
-	-- Walls: stone base course, glass above, dark metal pillars, top band
-	local function wallRun(name: string, from: Vector3, to: Vector3, glass: boolean)
-		-- from/to are local points at floor level along one wall line
-		local length = (to - from).Magnitude
-		local mid = (from + to) / 2
-		local look = CFrame.lookAt(mid, to)
-		local base = cf * look
-		local thick = 2
-		Kit.part({
-			name = name .. "Base",
-			size = Vector3.new(thick, 3, length),
-			cframe = base * CFrame.new(0, 1.5, 0),
-			color = P.StoneDark,
-			material = Enum.Material.Cobblestone,
-			parent = shell,
-		})
-		if glass then
-			Kit.glass(
-				name .. "Glass",
-				Vector3.new(0.4, HEIGHT - 5, length),
-				base * CFrame.new(0, 3 + (HEIGHT - 5) / 2, 0),
-				shell
-			)
-		else
+	-- stone path from the gate to the pedestals (top at 0.1, above the grass)
+	box(
+		"Path",
+		Vector3.new(10, 0.2, 22),
+		at(0, 0, -halfZ + 11),
+		Color3.fromRGB(215, 205, 185),
+		Enum.Material.Cobblestone,
+		yard
+	)
+	-- garden beds along the side fences
+	for side = -1, 1, 2 do
+		box(
+			"GardenBed",
+			Vector3.new(3, 0.6, size.Z - 30),
+			at(side * (halfX - 2.5), 0.3, 6),
+			Color3.fromRGB(110, 75, 50),
+			Enum.Material.Ground,
+			yard
+		)
+		for k = 0, 6 do
 			Kit.part({
-				name = name .. "Upper",
-				size = Vector3.new(thick, HEIGHT - 5, length),
-				cframe = base * CFrame.new(0, 3 + (HEIGHT - 5) / 2, 0),
-				color = P.Stone,
-				material = Enum.Material.Plaster,
-				parent = shell,
+				name = "Flower",
+				size = Vector3.new(1.4, 1.4, 1.4),
+				cframe = at(side * (halfX - 2.5), 1.1, -10 + k * 6),
+				color = if k % 2 == 0
+					then Color3.fromRGB(255, 120, 160)
+					else Color3.fromRGB(255, 220, 80),
+				shape = Enum.PartType.Ball,
+				parent = yard,
 			})
 		end
-		Kit.part({
-			name = name .. "Band",
-			size = Vector3.new(thick + 0.4, 2, length),
-			cframe = base * CFrame.new(0, HEIGHT - 1, 0),
-			color = P.Frame,
-			material = Enum.Material.Metal,
-			parent = shell,
-		})
 	end
 
-	local doorHalf = DOOR_WIDTH / 2
-	wallRun("BackWall", Vector3.new(-halfX, 0, halfZ), Vector3.new(halfX, 0, halfZ), false)
-	wallRun("LeftWall", Vector3.new(-halfX, 0, -halfZ), Vector3.new(-halfX, 0, halfZ), true)
-	wallRun("RightWall", Vector3.new(halfX, 0, -halfZ), Vector3.new(halfX, 0, halfZ), true)
-	wallRun(
-		"FrontWallL",
-		Vector3.new(-halfX, 0, -halfZ),
-		Vector3.new(-doorHalf - 1.2, 0, -halfZ),
-		true
-	)
-	wallRun(
-		"FrontWallR",
-		Vector3.new(doorHalf + 1.2, 0, -halfZ),
-		Vector3.new(halfX, 0, -halfZ),
-		true
-	)
-
-	-- Pillars at corners and every 12 studs along each wall
-	local pillars = Kit.folder("Pillars", model)
-	local function pillar(x: number, z: number)
-		Kit.part({
-			name = "Pillar",
-			size = Vector3.new(PILLAR, HEIGHT, PILLAR),
-			cframe = at(x, HEIGHT / 2, z),
-			color = P.Frame,
-			material = Enum.Material.Metal,
-			parent = pillars,
-		})
-	end
-	for x = -halfX, halfX, 12 do
-		pillar(x, halfZ)
-		if math.abs(x) > doorHalf + 2 then
-			pillar(x, -halfZ)
+	-----------------------------------------------------------------------
+	-- Fence with a gate in the middle of the front side
+	local fence = Kit.folder("Fence", model)
+	local gateHalf = GATE_WIDTH / 2
+	local function fenceRun(from: Vector3, to: Vector3)
+		local length = (to - from).Magnitude
+		if length < 0.5 then
+			return
+		end
+		local look = cf * CFrame.lookAt((from + to) / 2, to)
+		box(
+			"Planks",
+			Vector3.new(0.4, FENCE_HEIGHT - 1, length),
+			look * CFrame.new(0, (FENCE_HEIGHT - 1) / 2, 0),
+			WHITE_WOOD,
+			Enum.Material.WoodPlanks,
+			fence
+		)
+		box(
+			"Rail",
+			Vector3.new(0.6, 0.4, length),
+			look * CFrame.new(0, FENCE_HEIGHT - 0.6, 0),
+			WOOD,
+			Enum.Material.Wood,
+			fence
+		)
+		local posts = math.max(math.floor(length / 8), 1)
+		for i = 0, posts do
+			local p = from:Lerp(to, i / posts)
+			box(
+				"FencePost",
+				Vector3.new(0.9, FENCE_HEIGHT + 0.4, 0.9),
+				at(p.X, (FENCE_HEIGHT + 0.4) / 2, p.Z),
+				WOOD,
+				Enum.Material.Wood,
+				fence
+			)
 		end
 	end
-	for z = -halfZ + 12, halfZ - 12, 12 do
-		pillar(-halfX, z)
-		pillar(halfX, z)
-	end
-
-	-- Gold accent line running round the top band (takes the base colour)
-	local accentY = HEIGHT - 2.2
-	accent("Trim", Vector3.new(size.X + 0.8, 0.5, 0.3), at(0, accentY, -halfZ - 1.25), shell)
-	accent("Trim", Vector3.new(size.X + 0.8, 0.5, 0.3), at(0, accentY, halfZ + 1.25), shell)
-	accent("Trim", Vector3.new(0.3, 0.5, size.Z + 0.8), at(-halfX - 1.25, accentY, 0), shell)
-	accent("Trim", Vector3.new(0.3, 0.5, size.Z + 0.8), at(halfX + 1.25, accentY, 0), shell)
-
-	-----------------------------------------------------------------------
-	-- Entrance
-	local entrance = Kit.folder("Entrance", model)
-	for side = -1, 1, 2 do
-		Kit.part({
-			name = "DoorPost",
-			size = Vector3.new(2.4, HEIGHT, 2.6),
-			cframe = at(side * (doorHalf + 1.2), HEIGHT / 2, -halfZ),
-			color = P.Frame,
-			material = Enum.Material.Metal,
-			parent = entrance,
-		})
-	end
-	Kit.part({
-		name = "Lintel",
-		size = Vector3.new(DOOR_WIDTH, HEIGHT - DOOR_HEIGHT, 2.6),
-		cframe = at(0, DOOR_HEIGHT + (HEIGHT - DOOR_HEIGHT) / 2, -halfZ),
-		color = P.Frame,
-		material = Enum.Material.Metal,
-		parent = entrance,
-	})
-	accent(
-		"DoorTrim",
-		Vector3.new(DOOR_WIDTH + 4.8, 0.4, 0.3),
-		at(0, DOOR_HEIGHT + 0.2, -halfZ - 1.4),
-		entrance
-	)
-	-- Sliding door panels, parked open behind the front glass
-	local doors: { BasePart } = {}
-	for side = -1, 1, 2 do
-		local panel = Kit.glass(
-			"Door",
-			Vector3.new(doorHalf, DOOR_HEIGHT - 0.4, 0.3),
-			at(side * (doorHalf + doorHalf / 2 + 1), DOOR_HEIGHT / 2, -halfZ + 1.4),
-			entrance
+	local x0, x1 = -halfX + 0.3, halfX - 0.3
+	local z0, z1 = -halfZ + 0.3, halfZ - 0.3
+	fenceRun(Vector3.new(x0, 0, z1), Vector3.new(x1, 0, z1))
+	fenceRun(Vector3.new(x0, 0, z0), Vector3.new(x0, 0, z1))
+	fenceRun(Vector3.new(x1, 0, z0), Vector3.new(x1, 0, z1))
+	fenceRun(Vector3.new(x0, 0, z0), Vector3.new(-gateHalf - 1, 0, z0))
+	fenceRun(Vector3.new(gateHalf + 1, 0, z0), Vector3.new(x1, 0, z0))
+	-- glowing lamp posts on the corners
+	for _, corner in
+		{
+			Vector3.new(x0, 0, z0),
+			Vector3.new(x1, 0, z0),
+			Vector3.new(x0, 0, z1),
+			Vector3.new(x1, 0, z1),
+		}
+	do
+		box(
+			"CornerPost",
+			Vector3.new(1.6, 6, 1.6),
+			at(corner.X, 3, corner.Z),
+			WOOD,
+			Enum.Material.Wood,
+			fence
 		)
-		panel.Transparency = 0.6
-		panel.CanCollide = false -- visual only: the owner walks through, the field stops intruders
-		panel:SetAttribute("OpenCFrame", panel.CFrame)
-		panel:SetAttribute("ClosedCFrame", at(side * doorHalf / 2, DOOR_HEIGHT / 2, -halfZ + 1.4))
-		local frame = Instance.new("SelectionBox")
-		frame.Adornee = panel
-		frame.Color3 = P.Frame
-		frame.LineThickness = 0.08
-		frame.SurfaceTransparency = 1
-		frame.Parent = panel
-		table.insert(doors, panel)
+		accent("CornerLight", Vector3.new(1.4, 1.4, 1.4), at(corner.X, 6.7, corner.Z), fence)
 	end
-	-- Force field filling the doorway (PlotService shows it while locked)
-	local field = Kit.part({
-		name = "Laser",
-		size = Vector3.new(DOOR_WIDTH, DOOR_HEIGHT, 0.4),
-		cframe = at(0, DOOR_HEIGHT / 2, -halfZ),
-		color = P.Red,
-		material = Enum.Material.Neon,
-		transparency = 1,
-		collide = false,
-		query = false,
-		touch = true,
-		castShadow = false,
-		parent = entrance,
-	})
-	-- Red carpet and stone landing outside the door
-	Kit.part({
-		name = "Landing",
-		size = Vector3.new(DOOR_WIDTH + 10, 1, Layout.PLOT_LANDING - 1),
-		cframe = at(0, -0.5, -halfZ - 1 - (Layout.PLOT_LANDING - 1) / 2),
-		color = P.StoneDark,
-		material = Enum.Material.Cobblestone,
-		parent = entrance,
-	})
-	Kit.part({
-		name = "Carpet",
-		-- top at 0.14, above the walkway (0.1), so the two never share a plane
-		size = Vector3.new(DOOR_WIDTH - 4, 0.14, 18),
-		cframe = at(0, 0.07, -halfZ - 1),
-		color = Color3.fromRGB(196, 40, 40),
-		material = Enum.Material.Fabric,
-		collide = false,
-		parent = entrance,
-	})
-	-- Planters flanking the entrance
-	for side = -1, 1, 2 do
-		local x = side * (doorHalf + 6)
-		Kit.part({
-			name = "Planter",
-			size = Vector3.new(4, 2.4, 4),
-			cframe = at(x, 1.2, -halfZ - 5),
-			color = P.Stone,
-			material = Enum.Material.Concrete,
-			parent = entrance,
-		})
-		Kit.part({
-			name = "Hedge",
-			size = Vector3.new(3.4, 3, 3.4),
-			cframe = at(x, 3.7, -halfZ - 5),
-			color = P.Grass,
-			material = Enum.Material.Grass,
-			parent = entrance,
-		})
-	end
-	-- Street lamps at the corners of the landing
-	for side = -1, 1, 2 do
-		Landmarks.lamp(entrance, (cf * CFrame.new(side * (doorHalf + 3), 0, -halfZ - 7.5)).Position)
-	end
-	-- Lock panel just inside, right of the door
-	local lockButton = Kit.part({
-		name = "LockButton",
-		size = Vector3.new(3, 5, 1.2),
-		cframe = at(doorHalf + 4, 2.5, -halfZ + 2.2),
-		color = P.Frame,
-		material = Enum.Material.Metal,
-		parent = entrance,
-	})
-	local lockFace = Kit.part({
-		name = "LockFace",
-		size = Vector3.new(2.4, 2.4, 0.2),
-		cframe = at(doorHalf + 4, 3.2, -halfZ + 2.2 + 0.65) * CFrame.Angles(0, math.pi, 0),
-		color = P.Red,
-		material = Enum.Material.Neon,
-		collide = false,
-		parent = entrance,
-	})
-	Kit.text(lockFace, { text = "LOCK", color = P.Cream })
 
-	-----------------------------------------------------------------------
-	-- Roof: solid perimeter ring, glass skylight, name sign over the entrance
-	local roof = Kit.folder("Roof", model)
-	local ring = 8
-	local roofY = HEIGHT + 0.5
-	local function roofSlab(name: string, s: Vector3, c: CFrame)
-		Kit.part({
-			name = name,
+	-- Laser walls round the yard (PlotService shows them while locked)
+	local lasers: { BasePart } = {}
+	local function laserWall(s: Vector3, c: CFrame)
+		local wall = Kit.part({
+			name = "Laser",
 			size = s,
 			cframe = c,
-			color = P.FrameLight,
-			material = Enum.Material.Concrete,
-			parent = roof,
-		})
-	end
-	roofSlab("RoofFront", Vector3.new(size.X + 3, 1, ring), at(0, roofY, -halfZ + ring / 2 - 1.5))
-	roofSlab("RoofBack", Vector3.new(size.X + 3, 1, ring), at(0, roofY, halfZ - ring / 2 + 1.5))
-	roofSlab(
-		"RoofLeft",
-		Vector3.new(ring, 1, size.Z - 2 * ring + 3),
-		at(-halfX + ring / 2 - 1.5, roofY, 0)
-	)
-	roofSlab(
-		"RoofRight",
-		Vector3.new(ring, 1, size.Z - 2 * ring + 3),
-		at(halfX - ring / 2 + 1.5, roofY, 0)
-	)
-	Kit.glass(
-		"Skylight",
-		Vector3.new(size.X - 2 * ring + 3, 0.4, size.Z - 2 * ring + 3),
-		at(0, roofY, 0),
-		roof
-	)
-	-- Skylight mullions
-	for x = -halfX + ring + 12, halfX - ring - 12, 12 do
-		Kit.part({
-			name = "Mullion",
-			size = Vector3.new(0.6, 0.8, size.Z - 2 * ring + 3),
-			cframe = at(x, roofY, 0),
-			color = P.Frame,
-			material = Enum.Material.Metal,
+			color = P.Red,
+			material = Enum.Material.Neon,
+			transparency = 1,
+			collide = false,
 			query = false,
-			parent = roof,
+			touch = true,
+			castShadow = false,
+			parent = fence,
 		})
+		table.insert(lasers, wall)
 	end
-	-- Parapet with the name sign above the entrance
+	laserWall(Vector3.new(size.X, LASER_HEIGHT, 0.4), at(0, LASER_HEIGHT / 2, z0))
+	laserWall(Vector3.new(size.X, LASER_HEIGHT, 0.4), at(0, LASER_HEIGHT / 2, z1))
+	laserWall(Vector3.new(0.4, LASER_HEIGHT, size.Z), at(x0, LASER_HEIGHT / 2, 0))
+	laserWall(Vector3.new(0.4, LASER_HEIGHT, size.Z), at(x1, LASER_HEIGHT / 2, 0))
+
+	-----------------------------------------------------------------------
+	-- Gate: arch with the name sign, gate leaves, landing outside
+	local entrance = Kit.folder("Entrance", model)
+	local archH = 12
+	for side = -1, 1, 2 do
+		box(
+			"GatePost",
+			Vector3.new(2, archH, 2),
+			at(side * (gateHalf + 1), archH / 2, z0),
+			WOOD,
+			Enum.Material.Wood,
+			entrance
+		)
+		accent(
+			"GateLight",
+			Vector3.new(1.2, 1.2, 1.2),
+			at(side * (gateHalf + 1), archH + 0.6, z0),
+			entrance
+		)
+	end
+	box(
+		"GateBeam",
+		Vector3.new(GATE_WIDTH + 4, 1.2, 1.6),
+		at(0, archH - 0.6, z0),
+		WOOD,
+		Enum.Material.Wood,
+		entrance
+	)
+	-- Gate leaves, parked open against the fence inside the yard
+	local doors: { BasePart } = {}
+	for side = -1, 1, 2 do
+		local leaf = Kit.part({
+			name = "Door",
+			size = Vector3.new(gateHalf, FENCE_HEIGHT - 0.6, 0.4),
+			cframe = at(
+				side * (gateHalf + 1 + gateHalf / 2),
+				(FENCE_HEIGHT - 0.6) / 2 + 0.2,
+				z0 + 1
+			),
+			color = WHITE_WOOD,
+			material = Enum.Material.WoodPlanks,
+			collide = false, -- visual only: the laser wall stops intruders
+			parent = entrance,
+		})
+		leaf:SetAttribute("OpenCFrame", leaf.CFrame)
+		leaf:SetAttribute(
+			"ClosedCFrame",
+			at(side * gateHalf / 2, (FENCE_HEIGHT - 0.6) / 2 + 0.2, z0)
+		)
+		table.insert(doors, leaf)
+	end
+	-- Name sign above the gate, with a crown
 	local signPart = Kit.part({
 		name = "NameSign",
-		size = Vector3.new(34, 5, 1),
-		cframe = at(0, HEIGHT + 3.5, -halfZ - 1),
+		size = Vector3.new(24, 4, 0.8),
+		cframe = at(0, archH + 2, z0),
 		color = P.Ink,
-		material = Enum.Material.SmoothPlastic,
-		parent = roof,
+		parent = entrance,
 	})
 	local signLabel = Kit.text(
 		signPart,
@@ -391,123 +319,189 @@ function Base.build(parent: Instance, index: number): PlotRefs
 	signLabel.FontFace =
 		Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.Heavy)
 	signLabel.Name = "FrontLabel"
-	local signGlow = Instance.new("UIGradient")
-	signGlow.Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(150, 200, 255))
-	signGlow.Rotation = 90
-	signGlow.Parent = signLabel
-	-- Gold crown on top of the sign
-	local crownCf = at(0, HEIGHT + 7.2, -halfZ - 1)
-	Kit.cylinder("CrownBand", crownCf, 4.4, 1.2, P.Accent, Enum.Material.Metal, roof)
-	for i = -2, 2 do
+	accent("SignTrim", Vector3.new(24.6, 0.4, 1), at(0, archH, z0), entrance)
+	accent("SignTrim", Vector3.new(24.6, 0.4, 1), at(0, archH + 4, z0), entrance)
+	local crownCf = at(0, archH + 5, z0)
+	Kit.cylinder("CrownBand", crownCf, 3.6, 1, P.Accent, Enum.Material.Metal, entrance)
+	for i = -1, 1 do
 		Kit.part({
 			name = "CrownSpike",
-			size = Vector3.new(0.7, 1.6 - math.abs(i) * 0.25, 0.7),
-			cframe = crownCf * CFrame.new(i * 0.95, 1.2, 0) * CFrame.Angles(0, math.rad(45), 0),
+			size = Vector3.new(0.7, 1.4, 0.7),
+			cframe = crownCf * CFrame.new(i * 1.1, 1, 0) * CFrame.Angles(0, math.rad(45), 0),
 			color = P.Accent,
 			material = Enum.Material.Metal,
-			parent = roof,
+			parent = entrance,
 		})
 	end
-	Kit.part({
-		name = "CrownGem",
-		size = Vector3.new(0.6, 0.6, 0.3),
-		cframe = crownCf * CFrame.new(0, 0, -2.25),
+	-- Stone landing between the road and the gate
+	box(
+		"Landing",
+		Vector3.new(GATE_WIDTH + 8, 1, Layout.PLOT_LANDING),
+		at(0, -0.4, -halfZ - Layout.PLOT_LANDING / 2),
+		P.StoneDark,
+		Enum.Material.Cobblestone,
+		entrance
+	)
+	for side = -1, 1, 2 do
+		Landmarks.lamp(entrance, (cf * CFrame.new(side * (gateHalf + 5), 0, -halfZ - 4)).Position)
+	end
+	-- Lock panel just inside, right of the gate
+	local lockButton = box(
+		"LockButton",
+		Vector3.new(3, 5, 1.2),
+		at(gateHalf + 5, 2.5, z0 + 3),
+		P.Frame,
+		Enum.Material.Metal,
+		entrance
+	)
+	local lockFace = Kit.part({
+		name = "LockFace",
+		size = Vector3.new(2.4, 2.4, 0.2),
+		cframe = at(gateHalf + 5, 3.2, z0 + 3 + 0.65) * CFrame.Angles(0, math.pi, 0), -- faces the yard
 		color = P.Red,
 		material = Enum.Material.Neon,
-		parent = roof,
+		collide = false,
+		parent = entrance,
 	})
-	accent("SignTrim", Vector3.new(34.6, 0.4, 1.2), at(0, HEIGHT + 1, -halfZ - 1), roof)
-	accent("SignTrim", Vector3.new(34.6, 0.4, 1.2), at(0, HEIGHT + 6, -halfZ - 1), roof)
+	Kit.text(lockFace, { text = "LOCK", color = P.Cream, face = Enum.NormalId.Front })
 
 	-----------------------------------------------------------------------
-	-- Interior lighting
-	local lights = Kit.folder("Lights", model)
-	for _, z in { -22, -4, 14, 28 } do
-		Kit.ceilingLight(at(0, HEIGHT - 0.4, z), size.X - 12, lights)
-	end
-
-	-----------------------------------------------------------------------
-	-- Gallery backdrop: warm wood panelling behind the pedestals, one bay per column
-	local backdrop = Kit.folder("Backdrop", model)
-	local panelZ = halfZ - 1.15
-	Kit.part({
-		name = "Panelling",
-		size = Vector3.new(size.X - 2.4, 8, 0.3),
-		cframe = at(0, 7, panelZ),
-		color = P.Wood,
-		material = Enum.Material.WoodPlanks,
-		parent = backdrop,
-	})
-	for column = 0, ROW_LENGTH do
-		local x = (column - ROW_LENGTH / 2) * PEDESTAL_SPACING
-		Kit.part({
-			name = "PanelDivider",
-			size = Vector3.new(0.5, 8, 0.4),
-			cframe = at(x, 7, panelZ - 0.1),
-			color = P.WoodDark,
-			material = Enum.Material.Wood,
-			parent = backdrop,
+	-- House at the back
+	local house = Kit.folder("House", model)
+	local hw, hd, hh = 40, 20, 12
+	local hz = halfZ - hd / 2 - 3
+	box(
+		"HouseWalls",
+		Vector3.new(hw, hh, hd),
+		at(0, hh / 2, hz),
+		colors.wall,
+		Enum.Material.Plaster,
+		house
+	)
+	box(
+		"Foundation",
+		Vector3.new(hw + 1, 1, hd + 1),
+		at(0, 0.5, hz),
+		P.StoneDark,
+		Enum.Material.Cobblestone,
+		house
+	)
+	for side = -1, 1, 2 do
+		Kit.wedge({
+			name = "Roof",
+			size = Vector3.new(hw + 3, 8, hd / 2 + 1.5),
+			cframe = at(0, hh + 4, hz + side * (hd / 4 + 0.75))
+				* CFrame.Angles(0, if side < 0 then 0 else math.pi, 0),
+			color = colors.roof,
+			material = Enum.Material.Slate,
+			parent = house,
 		})
 	end
-	Kit.part({
-		name = "PanelCap",
-		size = Vector3.new(size.X - 2.4, 0.4, 0.8),
-		cframe = at(0, 11.2, panelZ - 0.2),
-		color = P.WoodDark,
-		material = Enum.Material.Wood,
-		parent = backdrop,
-	})
-	local hallSign = Kit.part({
-		name = "HallSign",
-		size = Vector3.new(24, 2.6, 0.3),
-		cframe = at(0, 13.1, panelZ - 0.1),
-		color = P.Ink,
-		parent = backdrop,
-	})
-	local hallText = Kit.text(
-		hallSign,
-		{ text = "PAPA FRITAS", color = Color3.fromRGB(235, 245, 255), stroke = true }
+	accent("RoofTrim", Vector3.new(hw + 3.2, 0.5, 0.5), at(0, hh + 8, hz), house)
+	accent("EaveTrim", Vector3.new(hw + 3.2, 0.4, 0.4), at(0, hh + 0.2, hz - hd / 2 - 1.3), house)
+	box(
+		"Chimney",
+		Vector3.new(3, 8, 3),
+		at(hw / 2 - 7, hh + 6, hz + 3),
+		Color3.fromRGB(150, 80, 60),
+		Enum.Material.Brick,
+		house
 	)
-	hallText.FontFace =
-		Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.Heavy)
+	-- door, windows (warm glow) and a porch roof
+	local front = hz - hd / 2 - 0.1
+	box(
+		"HouseDoor",
+		Vector3.new(6, 9, 0.4),
+		at(0, 4.5 + 1, front),
+		Color3.fromRGB(110, 70, 40),
+		Enum.Material.WoodPlanks,
+		house
+	)
+	box(
+		"DoorKnob",
+		Vector3.new(0.6, 0.6, 0.6),
+		at(2, 5.5, front - 0.4),
+		P.Accent,
+		Enum.Material.Metal,
+		house
+	)
+	for side = -1, 1, 2 do
+		for _, wx in { 9, 15 } do
+			Kit.part({
+				name = "Window",
+				size = Vector3.new(4, 4, 0.3),
+				cframe = at(side * wx, 7, front),
+				color = Color3.fromRGB(255, 220, 140),
+				material = Enum.Material.Neon,
+				castShadow = false,
+				parent = house,
+			})
+			box(
+				"WindowFrame",
+				Vector3.new(4.8, 0.5, 0.5),
+				at(side * wx, 4.8, front - 0.2),
+				WHITE_WOOD,
+				nil,
+				house
+			)
+		end
+	end
+	box(
+		"Porch",
+		Vector3.new(16, 0.6, 6),
+		at(0, 0.3, front - 3),
+		WOOD,
+		Enum.Material.WoodPlanks,
+		house
+	)
+	box(
+		"PorchRoof",
+		Vector3.new(14, 0.6, 6),
+		at(0, 10.5, front - 3),
+		colors.roof,
+		Enum.Material.Slate,
+		house
+	)
+	for side = -1, 1, 2 do
+		box(
+			"PorchPost",
+			Vector3.new(0.8, 10, 0.8),
+			at(side * 6.5, 5.5, front - 5.6),
+			WHITE_WOOD,
+			Enum.Material.Wood,
+			house
+		)
+	end
 
-	-- Display hall: two tiers of pedestals along the back wall
+	-----------------------------------------------------------------------
+	-- Pedestals: two rows of 10 across the yard, in front of the house
 	local hall = Kit.folder("DisplayHall", model)
 	local slotsFolder = Kit.folder("Slots", model)
 	local slots: { BasePart } = {}
 	local rows = {
-		{ z = halfZ - 7, top = 1.6 }, -- back row (slots 1-10)
-		{ z = halfZ - 18, top = 0.8 }, -- front row (slots 11-20)
+		{ z = 2, top = 1.6 }, -- back row (slots 1-10)
+		{ z = -9, top = 0.8 }, -- front row (slots 11-20)
 	}
-	for _, row in rows do
-		Kit.part({
-			name = "Tier",
-			size = Vector3.new(size.X - 4, row.top, 10),
-			cframe = at(0, row.top / 2, row.z),
-			color = P.Cream,
-			material = Enum.Material.Marble,
-			parent = hall,
-		})
-		accent(
-			"TierEdge",
-			Vector3.new(size.X - 4, 0.15, 0.3),
-			at(0, row.top - 0.07, row.z - 5.1),
-			hall
-		)
-	end
 	for i = 1, SLOT_COUNT do
 		local row = rows[(i - 1) // ROW_LENGTH + 1]
 		local column = (i - 1) % ROW_LENGTH
 		local x = (column - (ROW_LENGTH - 1) / 2) * PEDESTAL_SPACING
-		local pedestalTop = row.top + 1.2
+		local pedestalTop = row.top + 0.4
 		Kit.cylinder(
 			"Pedestal",
-			at(x, row.top + 0.6, row.z),
+			at(x, row.top / 2 + 0.2, row.z),
 			6.2,
-			1.2,
-			P.Frame,
-			Enum.Material.Metal,
+			row.top + 0.4,
+			Color3.fromRGB(235, 225, 205),
+			Enum.Material.Marble,
 			hall
+		)
+		accent(
+			"PedestalGlow",
+			Vector3.new(0.3, 6.8, 6.8),
+			at(x, 0.15, row.z) * CFrame.Angles(0, 0, math.pi / 2),
+			hall,
+			Enum.PartType.Cylinder
 		)
 		local slot = Kit.cylinder(
 			"Slot" .. i,
@@ -523,65 +517,63 @@ function Base.build(parent: Instance, index: number): PlotRefs
 	end
 
 	-----------------------------------------------------------------------
-	-- Training room (front left)
+	-- Training corner (front left): treadmill under an awning
 	local training = Kit.folder("TrainingRoom", model)
-	local roomMinX, roomMaxX = -halfX + 1, -14
-	local roomMinZ, roomMaxZ = -halfZ + 1, 6
-	local roomCx = (roomMinX + roomMaxX) / 2
-	local roomCz = (roomMinZ + roomMaxZ) / 2
-	Kit.part({
-		name = "RubberFloor",
-		size = Vector3.new(roomMaxX - roomMinX, 0.1, roomMaxZ - roomMinZ),
-		cframe = at(roomCx, 0.05, roomCz),
-		color = Color3.fromRGB(96, 101, 114),
-		material = Enum.Material.Rubber,
-		collide = false,
-		parent = training,
-	})
-	-- Low glass partition with a metal cap (open towards the walkway)
-	local function partition(from: Vector3, to: Vector3)
-		local mid = (from + to) / 2
-		local look = cf * CFrame.lookAt(mid, to)
-		local length = (to - from).Magnitude
-		Kit.glass(
-			"Partition",
-			Vector3.new(0.3, 3.6, length),
-			look * CFrame.new(0, 1.8, 0),
+	local tmX, tmZ = -30, -24
+	local beltLength = 16
+	box(
+		"RubberFloor",
+		Vector3.new(16, 0.1, 20),
+		at(tmX, 0.05, tmZ),
+		Color3.fromRGB(96, 101, 114),
+		Enum.Material.Rubber,
+		training
+	).CanCollide =
+		false
+	for side = -1, 1, 2 do
+		box(
+			"AwningPost",
+			Vector3.new(0.8, 10, 0.8),
+			at(tmX + side * 7, 5, tmZ + 9),
+			P.Frame,
+			Enum.Material.Metal,
 			training
 		)
-		Kit.part({
-			name = "PartitionCap",
-			size = Vector3.new(0.5, 0.3, length),
-			cframe = look * CFrame.new(0, 3.75, 0),
-			color = P.Frame,
-			material = Enum.Material.Metal,
-			parent = training,
-		})
+		box(
+			"AwningPost",
+			Vector3.new(0.8, 10, 0.8),
+			at(tmX + side * 7, 5, tmZ - 9),
+			P.Frame,
+			Enum.Material.Metal,
+			training
+		)
 	end
-	partition(Vector3.new(roomMinX, 0, roomMaxZ), Vector3.new(roomMaxX, 0, roomMaxZ))
-	partition(Vector3.new(roomMaxX, 0, roomMinZ + 14), Vector3.new(roomMaxX, 0, roomMaxZ))
+	box(
+		"Awning",
+		Vector3.new(16, 0.5, 20),
+		at(tmX, 10.2, tmZ),
+		Color3.fromRGB(230, 70, 60),
+		Enum.Material.Fabric,
+		training
+	)
+	accent("AwningTrim", Vector3.new(16.2, 0.4, 0.4), at(tmX, 9.8, tmZ - 10), training)
 	local plaque = Kit.part({
 		name = "TrainingPlaque",
 		size = Vector3.new(8, 1.6, 0.2),
-		cframe = at(roomCx, 5, roomMaxZ) * CFrame.Angles(0, math.pi, 0),
+		cframe = at(tmX, 9, tmZ - 10.1),
 		color = P.Ink,
 		collide = false,
 		parent = training,
 	})
 	Kit.text(plaque, { text = "TRAINING", color = P.Accent })
-
-	-- Treadmill: belt flush with the floor, runner faces the hub (local -Z)
-	local tmX, tmZ = roomCx, roomCz + 2
-	local beltLength = 18
-	Kit.part({
-		name = "Deck",
-		size = Vector3.new(10, 0.3, beltLength + 2),
-		cframe = at(tmX, 0.15, tmZ),
-		color = P.FrameLight,
-		material = Enum.Material.Metal,
-		parent = training,
-	})
-	-- Gold skirt along both sides of the deck and a green "step on" line at the back
+	box(
+		"Deck",
+		Vector3.new(10, 0.3, beltLength + 2),
+		at(tmX, 0.15, tmZ),
+		P.FrameLight,
+		Enum.Material.Metal,
+		training
+	)
 	for side = -1, 1, 2 do
 		accent(
 			"DeckSkirt",
@@ -601,14 +593,14 @@ function Base.build(parent: Instance, index: number): PlotRefs
 		castShadow = false,
 		parent = training,
 	})
-	local belt = Kit.part({
-		name = "Belt",
-		size = Vector3.new(7, 0.32, beltLength),
-		cframe = at(tmX, 0.17, tmZ),
-		color = P.Rubber,
-		material = Enum.Material.Rubber,
-		parent = training,
-	})
+	local belt = box(
+		"Belt",
+		Vector3.new(7, 0.32, beltLength),
+		at(tmX, 0.17, tmZ),
+		P.Rubber,
+		Enum.Material.Rubber,
+		training
+	)
 	local stripes = Instance.new("Texture")
 	stripes.Name = "BeltStripes"
 	stripes.Texture = "rbxasset://textures/ui/Scroll/scroll-middle.png"
@@ -619,39 +611,38 @@ function Base.build(parent: Instance, index: number): PlotRefs
 	stripes.Color3 = Color3.fromRGB(150, 156, 170)
 	stripes.Parent = belt
 	for side = -1, 1, 2 do
-		Kit.part({
-			name = "Rail",
-			size = Vector3.new(0.4, 0.4, 12),
-			cframe = at(tmX + side * 4.3, 3.4, tmZ - 2),
-			color = P.FrameLight,
-			material = Enum.Material.Metal,
-			parent = training,
-		})
-		Kit.part({
-			name = "RailPost",
-			size = Vector3.new(0.4, 3.4, 0.4),
-			cframe = at(tmX + side * 4.3, 1.7, tmZ - 8),
-			color = P.Frame,
-			material = Enum.Material.Metal,
-			parent = training,
-		})
+		box(
+			"Rail",
+			Vector3.new(0.4, 0.4, 10),
+			at(tmX + side * 4.3, 3.4, tmZ - 2),
+			P.FrameLight,
+			Enum.Material.Metal,
+			training
+		)
+		box(
+			"RailPost",
+			Vector3.new(0.4, 3.4, 0.4),
+			at(tmX + side * 4.3, 1.7, tmZ - 7),
+			P.Frame,
+			Enum.Material.Metal,
+			training
+		)
 	end
-	-- Console with the speed screen at the front end of the belt
-	local consoleZ = tmZ - beltLength / 2 - 1.5
-	Kit.part({
-		name = "ConsolePost",
-		size = Vector3.new(1.2, 4, 1.2),
-		cframe = at(tmX, 2, consoleZ),
-		color = P.Frame,
-		material = Enum.Material.Metal,
-		parent = training,
-	})
+	-- Console with the speed screen at the front end of the belt (runner faces the road)
+	local consoleZ = tmZ - beltLength / 2 - 1.2
+	box(
+		"ConsolePost",
+		Vector3.new(1.2, 4, 1.2),
+		at(tmX, 2, consoleZ),
+		P.Frame,
+		Enum.Material.Metal,
+		training
+	)
 	local speedScreen = Kit.part({
 		name = "SpeedScreen",
 		size = Vector3.new(6, 3, 0.3),
 		cframe = at(tmX, 5, consoleZ) * CFrame.Angles(math.rad(-20), math.pi, 0),
 		color = P.Ink,
-		material = Enum.Material.SmoothPlastic,
 		parent = training,
 	})
 	Kit.text(speedScreen, { text = "SPEED", color = P.Accent })
@@ -669,7 +660,7 @@ function Base.build(parent: Instance, index: number): PlotRefs
 	-----------------------------------------------------------------------
 	-- Collect pad and upgrade kiosk (front right)
 	local services = Kit.folder("Services", model)
-	local collectX, collectZ = 24, -halfZ + 14
+	local collectX, collectZ = 26, -24
 	Kit.cylinder(
 		"CollectRing",
 		at(collectX, 0.15, collectZ),
@@ -699,11 +690,10 @@ function Base.build(parent: Instance, index: number): PlotRefs
 		parent = services,
 	})
 	Kit.text(collectLabel, { text = "COLLECT", face = Enum.NormalId.Top, color = P.Ink })
-	-- Hanging "COLLECT MONEY" board over the pad
 	local collectSign = Kit.part({
 		name = "CollectSign",
 		size = Vector3.new(9, 3.4, 0.4),
-		cframe = at(collectX, 10.5, collectZ),
+		cframe = at(collectX, 8.5, collectZ + 5),
 		color = P.Ink,
 		parent = services,
 	})
@@ -712,25 +702,25 @@ function Base.build(parent: Instance, index: number): PlotRefs
 	collectText.FontFace =
 		Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.Heavy)
 	for side = -1, 1, 2 do
-		Kit.part({
-			name = "SignChain",
-			size = Vector3.new(0.12, HEIGHT - 12.2, 0.12),
-			cframe = at(collectX + side * 3.6, (HEIGHT + 12.2) / 2, collectZ),
-			color = P.Frame,
-			material = Enum.Material.Metal,
-			parent = services,
-		})
+		box(
+			"SignPost",
+			Vector3.new(0.5, 10, 0.5),
+			at(collectX + side * 4.2, 5, collectZ + 5.4),
+			WOOD,
+			Enum.Material.Wood,
+			services
+		)
 	end
 
-	local kioskX, kioskZ = halfX - 6, -6
-	local upgradeStation = Kit.part({
-		name = "UpgradeStation",
-		size = Vector3.new(3, 4, 6),
-		cframe = at(kioskX, 2, kioskZ),
-		color = P.Wood,
-		material = Enum.Material.WoodPlanks,
-		parent = services,
-	})
+	local kioskX, kioskZ = halfX - 6, -22
+	local upgradeStation = box(
+		"UpgradeStation",
+		Vector3.new(3, 4, 6),
+		at(kioskX, 2, kioskZ),
+		P.Wood,
+		Enum.Material.WoodPlanks,
+		services
+	)
 	upgradeStation:SetAttribute("OpenUI", "Upgrades")
 	local kioskScreen = Kit.part({
 		name = "KioskScreen",
@@ -750,7 +740,7 @@ function Base.build(parent: Instance, index: number): PlotRefs
 		floor = floor,
 		slots = slots,
 		collect = collect,
-		lasers = { field },
+		lasers = lasers,
 		lockButton = lockButton,
 		upgradeStation = upgradeStation,
 		signLabel = signLabel,

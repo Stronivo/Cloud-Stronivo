@@ -455,11 +455,11 @@ end
 
 local DOOR_TWEEN = TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 
--- Lock visuals: a red glowing field in the doorway and the glass doors slide shut.
+-- Lock visuals: red laser walls round the yard and the gate leaves slide shut.
 local function setLasers(index: number, on: boolean)
 	local plot = MapBuilder.plots[index]
 	for _, laser in plot.lasers do
-		laser.Transparency = if on then 0.55 else 1
+		laser.Transparency = if on then 0.72 else 1
 	end
 	for _, door in plot.doors do
 		local target = door:GetAttribute(if on then "ClosedCFrame" else "OpenCFrame")
