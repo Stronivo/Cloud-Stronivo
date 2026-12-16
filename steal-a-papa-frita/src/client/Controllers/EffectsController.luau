@@ -146,7 +146,7 @@ local function onEffect(payload: { [string]: any })
 			burst(position, Color3.fromRGB(80, 180, 255), 28, true)
 			floatText(position, tostring(payload.text or "+SPEED"), Color3.fromRGB(120, 210, 255))
 		end
-		SoundController.play("Collect")
+		SoundController.play("Orb")
 	elseif kind == "caught" then
 		local position = myPosition()
 		if position then
