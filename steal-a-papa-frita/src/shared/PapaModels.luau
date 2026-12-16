@@ -81,6 +81,9 @@ type Ctx = {
 	eyeColor: Color3,
 	pupilColor: Color3,
 	pupilMaterial: Enum.Material,
+	-- Parts added inside fn go into a sub-model `name` pivoting at `pivot` (scale-1
+	-- offset from the body centre); used for the animated arms.
+	group: (name: string, pivot: Vector3, fn: () -> ()) -> Model,
 }
 
 ---------------------------------------------------------------------------
@@ -198,38 +201,38 @@ local function buildBody(ctx: Ctx)
 		ctx.def.body:Lerp(INK, 0.2)
 	)
 
-	-- Arms and gloves
+	-- Arms and gloves (each arm is its own sub-model so the client can wave it)
 	for side = -1, 1, 2 do
 		local shoulder = Vector3.new(side * (RX - 0.1), 0.15, 0)
-		local hand = if ctx.armsDown
-			then Vector3.new(side * 1.85, -0.95, -0.1)
-			else Vector3.new(side * 2.05, 1.25, -0.1)
-		local mid = (shoulder + hand) / 2
-		local length = (hand - shoulder).Magnitude
-		local arm = ctx.add(
-			"Arm",
-			Vector3.new(length, ctx.armThickness, ctx.armThickness),
-			CFrame.lookAt(mid, hand) * CFrame.Angles(0, math.pi / 2, 0),
-			ctx.def.body,
-			ctx.def.material,
-			Enum.PartType.Cylinder
-		)
-		arm.Name = if side < 0 then "ArmL" else "ArmR"
-		local cuffAt = shoulder:Lerp(hand, 0.82)
-		blob(
-			"Cuff",
-			Vector3.new(0.6, 0.3, 0.6),
-			CFrame.lookAt(cuffAt, hand) * CFrame.Angles(math.pi / 2, 0, 0),
-			WHITE
-		)
-		local glove = blob("Glove", Vector3.new(0.82, 0.85, 0.72), CFrame.new(hand), WHITE)
-		glove.Name = if side < 0 then "GloveL" else "GloveR"
-		blob(
-			"Thumb",
-			Vector3.new(0.3, 0.38, 0.3),
-			CFrame.new(hand + Vector3.new(-side * 0.32, 0.12, -0.2)),
-			WHITE
-		)
+		ctx.group(if side < 0 then "ArmL" else "ArmR", shoulder, function()
+			local hand = if ctx.armsDown
+				then Vector3.new(side * 1.85, -0.95, -0.1)
+				else Vector3.new(side * 2.05, 1.25, -0.1)
+			local mid = (shoulder + hand) / 2
+			local length = (hand - shoulder).Magnitude
+			ctx.add(
+				"Arm",
+				Vector3.new(length, ctx.armThickness, ctx.armThickness),
+				CFrame.lookAt(mid, hand) * CFrame.Angles(0, math.pi / 2, 0),
+				ctx.def.body,
+				ctx.def.material,
+				Enum.PartType.Cylinder
+			)
+			local cuffAt = shoulder:Lerp(hand, 0.82)
+			blob(
+				"Cuff",
+				Vector3.new(0.6, 0.3, 0.6),
+				CFrame.lookAt(cuffAt, hand) * CFrame.Angles(math.pi / 2, 0, 0),
+				WHITE
+			)
+			blob("Glove", Vector3.new(0.82, 0.85, 0.72), CFrame.new(hand), WHITE)
+			blob(
+				"Thumb",
+				Vector3.new(0.3, 0.38, 0.3),
+				CFrame.new(hand + Vector3.new(-side * 0.32, 0.12, -0.2)),
+				WHITE
+			)
+		end)
 	end
 
 	-- Shoes
@@ -876,6 +879,7 @@ function PapaModels.build(def: PapaDef, options: BuildOptions?): Model
 	root.Parent = model
 	model.PrimaryPart = root
 
+	local currentParent: Instance = model
 	local function add(
 		name: string,
 		size: Vector3,
@@ -901,7 +905,7 @@ function PapaModels.build(def: PapaDef, options: BuildOptions?): Model
 		p.CastShadow = false
 		p.TopSurface = Enum.SurfaceType.Smooth
 		p.BottomSurface = Enum.SurfaceType.Smooth
-		p.Parent = model
+		p.Parent = currentParent
 		local weld = Instance.new("WeldConstraint")
 		weld.Part0 = root
 		weld.Part1 = p
@@ -937,6 +941,17 @@ function PapaModels.build(def: PapaDef, options: BuildOptions?): Model
 		eyeColor = WHITE,
 		pupilColor = PUPIL,
 		pupilMaterial = Enum.Material.SmoothPlastic,
+		group = function(name: string, pivot: Vector3, fn: () -> ()): Model
+			local g = Instance.new("Model")
+			g.Name = name
+			g.Parent = model
+			local previous = currentParent
+			currentParent = g
+			fn()
+			currentParent = previous
+			g.WorldPivot = root.CFrame * CFrame.new(pivot * s)
+			return g
+		end,
 	}
 
 	local template = meshTemplate(def)

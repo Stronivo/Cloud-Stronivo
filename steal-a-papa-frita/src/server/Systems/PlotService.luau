@@ -9,6 +9,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Economy = require(Shared.Config.Economy)
 local Format = require(Shared.Format)
 local Papas = require(Shared.Config.Papas)
+local Rarity = require(Shared.Rarity)
 local PapaModels = require(Shared.PapaModels)
 local Remotes = require(Shared.Remotes)
 local Types = require(Shared.Types)
@@ -127,28 +128,60 @@ local function slotCFrame(plotIndex: number, slot: number, def: Papas.PapaDef): 
 	) * facing
 end
 
-local function addStoredBillboard(model: Model)
+-- Floating tag over a displayed Papa: name (rarity colour), income per second and
+-- the cash waiting to be collected ("Amount", updated by updateStoredText).
+local function addStoredBillboard(model: Model, def: Papas.PapaDef, golden: boolean)
 	local root = model.PrimaryPart :: BasePart
+	local info = Rarity.get(def.rarity)
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "Stored"
-	gui.Size = UDim2.fromOffset(120, 34)
-	gui.StudsOffsetWorldSpace = Vector3.new(0, PapaModels.HEIGHT * 0.8, 0)
+	gui.Size = UDim2.fromOffset(150, 62)
+	gui.StudsOffsetWorldSpace =
+		Vector3.new(0, (PapaModels.HEIGHT - PapaModels.FOOT_OFFSET + 0.8) * def.scale, 0)
 	gui.MaxDistance = 60
 	gui.LightInfluence = 0
 	gui.Parent = root
-	local text = Instance.new("TextLabel")
-	text.Name = "Amount"
-	text.Size = UDim2.fromScale(1, 1)
-	text.BackgroundTransparency = 1
-	text.Font = Enum.Font.FredokaOne
-	text.TextScaled = true
-	text.TextColor3 = Color3.fromRGB(120, 255, 120)
-	text.Text = "$0"
-	local stroke = Instance.new("UIStroke")
-	stroke.Thickness = 2
-	stroke.Color = Color3.fromRGB(58, 34, 22)
-	stroke.Parent = text
-	text.Parent = gui
+	local layout = Instance.new("UIListLayout")
+	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	layout.VerticalAlignment = Enum.VerticalAlignment.Bottom
+	layout.Parent = gui
+	local function line(name: string, text: string, color: Color3, height: number)
+		local label = Instance.new("TextLabel")
+		label.Name = name
+		label.Size = UDim2.new(1, 0, 0, height)
+		label.BackgroundTransparency = 1
+		label.FontFace =
+			Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.Heavy)
+		label.TextScaled = true
+		label.TextColor3 = color
+		label.Text = text
+		local stroke = Instance.new("UIStroke")
+		stroke.Thickness = 2
+		stroke.Color = Color3.fromRGB(30, 25, 40)
+		stroke.Parent = label
+		label.Parent = gui
+	end
+	local income = def.income * (if golden then Papas.GOLDEN_MULTIPLIER else 1)
+	line("Title", (if golden then "Golden " else "") .. def.name, info.color, 20)
+	line("Income", "+" .. Format.coins(income) .. "/s", Color3.fromRGB(140, 255, 140), 18)
+	line("Amount", "$0", Color3.fromRGB(255, 215, 70), 22)
+end
+
+-- Occupied pedestals glow in the Papa's rarity colour.
+local function paintSlot(index: number, slot: number, def: Papas.PapaDef?)
+	local slotPart = MapBuilder.plots[index].slots[slot]
+	if not slotPart then
+		return
+	end
+	if def then
+		slotPart.Color = Rarity.get(def.rarity).color
+		slotPart.Material = Enum.Material.Neon
+		slotPart.Transparency = 0.15
+	else
+		slotPart.Color = SLOT_FREE
+		slotPart.Material = Enum.Material.Marble
+		slotPart.Transparency = 0
+	end
 end
 
 local function addStealPrompt(model: Model, plotIndex: number, slot: number)
@@ -183,8 +216,9 @@ local function renderSlot(state: PlotState, owned: OwnedPapa)
 	model:SetAttribute("Slot", owned.slot)
 	model:SetAttribute("Anim", def.anim)
 	model:PivotTo(slotCFrame(state.index, owned.slot, def))
-	addStoredBillboard(model)
+	addStoredBillboard(model, def, owned.golden)
 	addStealPrompt(model, state.index, owned.slot)
+	paintSlot(state.index, owned.slot, def)
 	model.Parent = MapBuilder.papaFolder
 	state.models[owned.slot] = model
 	PlotService.setHidden(state.owner, owned.slot, state.hidden[owned.slot] == true)
@@ -231,10 +265,24 @@ end
 local function refreshSlotVisuals(state: PlotState)
 	local data = DataService.get(state.owner)
 	local count = if data then Upgrades.slotCount(data.upgrades.Slots) else Upgrades.BASE_SLOTS
+	local occupied: { [number]: Papas.PapaDef } = {}
+	if data then
+		for _, owned in data.papas do
+			local def = Papas.get(owned.id)
+			if def then
+				occupied[owned.slot] = def
+			end
+		end
+	end
 	for i, slotPart in MapBuilder.plots[state.index].slots do
-		local unlocked = i <= count
-		slotPart.Color = if unlocked then SLOT_FREE else SLOT_LOCKED
-		slotPart.Transparency = if unlocked then 0 else 0.6
+		if occupied[i] then
+			paintSlot(state.index, i, occupied[i])
+		else
+			local unlocked = i <= count
+			slotPart.Color = if unlocked then SLOT_FREE else SLOT_LOCKED
+			slotPart.Material = Enum.Material.Marble
+			slotPart.Transparency = if unlocked then 0 else 0.6
+		end
 	end
 end
 
@@ -310,6 +358,7 @@ function PlotService.removePapa(player: Player, slot: number): OwnedPapa?
 	state.models[slot] = nil
 	state.hidden[slot] = nil
 	state.pending[slot] = nil
+	paintSlot(state.index, slot, nil)
 	StateService.markDirty(player)
 	PlotService.PapaRemoved:Fire(player, owned)
 	return owned
@@ -523,6 +572,7 @@ local function unassign(player: Player)
 	model:SetAttribute("ProtectedUntil", nil)
 	for _, slotPart in MapBuilder.plots[state.index].slots do
 		slotPart.Color = SLOT_FREE
+		slotPart.Material = Enum.Material.Marble
 		slotPart.Transparency = 0
 	end
 end

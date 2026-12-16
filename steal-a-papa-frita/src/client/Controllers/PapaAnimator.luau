@@ -9,7 +9,17 @@ local PapaAnimator = {}
 local RANGE = 140
 local UPDATE_INTERVAL = 1 / 30
 
-type Entry = { model: Model, base: CFrame, anim: string, phase: number }
+type Arm = { model: Model, rel: CFrame, side: number }
+type Entry = { model: Model, base: CFrame, anim: string, phase: number, arms: { Arm } }
+
+-- How far (radians) and how fast the arms wave for each idle animation.
+local WAVE: { [string]: { amp: number, speed: number } } = {
+	dance = { amp = 0.55, speed = 5 },
+	flex = { amp = 0.45, speed = 3 },
+	bounce = { amp = 0.4, speed = 4 },
+	shake = { amp = 0.25, speed = 9 },
+}
+local DEFAULT_WAVE = { amp = 0.18, speed = 2 }
 
 local entries: { [Model]: Entry } = {}
 
@@ -45,8 +55,41 @@ local function track(model: Model)
 	if type(anim) ~= "string" or entries[model] then
 		return
 	end
-	entries[model] =
-		{ model = model, base = model:GetPivot(), anim = anim, phase = math.random() * 10 }
+	local root = model.PrimaryPart
+	local arms: { Arm } = {}
+	if root then
+		for _, name in { "ArmL", "ArmR" } do
+			local arm = model:FindFirstChild(name)
+			-- an arm holding a prop (the scepter) stays still
+			if
+				arm
+				and arm:IsA("Model")
+				and not (name == "ArmR" and model:FindFirstChild("Scepter"))
+			then
+				-- Client-only: free the arm from its welds so it can swing (the
+				-- server copy is untouched).
+				for _, d in arm:GetDescendants() do
+					if d:IsA("WeldConstraint") then
+						d:Destroy()
+					elseif d:IsA("BasePart") then
+						d.Anchored = true
+					end
+				end
+				table.insert(arms, {
+					model = arm,
+					rel = root.CFrame:ToObjectSpace(arm:GetPivot()),
+					side = if name == "ArmL" then -1 else 1,
+				})
+			end
+		end
+	end
+	entries[model] = {
+		model = model,
+		base = model:GetPivot(),
+		anim = anim,
+		phase = math.random() * 10,
+		arms = arms,
+	}
 	model.AncestryChanged:Connect(function(_, parent)
 		if not parent then
 			entries[model] = nil
@@ -88,6 +131,12 @@ function PapaAnimator.start(_self: any)
 		for model, entry in entries do
 			if (entry.base.Position - cameraPosition).Magnitude < RANGE and model.PrimaryPart then
 				model:PivotTo(entry.base * offset(entry.anim, t + entry.phase))
+				local root = model.PrimaryPart
+				local wave = WAVE[entry.anim] or DEFAULT_WAVE
+				for _, arm in entry.arms do
+					local angle = math.sin((t + entry.phase) * wave.speed + arm.side) * wave.amp
+					arm.model:PivotTo(root.CFrame * arm.rel * CFrame.Angles(0, 0, arm.side * angle))
+				end
 			end
 		end
 	end)
