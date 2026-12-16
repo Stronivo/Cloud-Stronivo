@@ -5,6 +5,7 @@ export type OwnedPapa = {
 	slot: number, -- 1..slot count
 	id: string, -- Papas id
 	golden: boolean,
+	growth: number, -- seconds grown in a base (Config/Growth stages)
 	stored: number, -- uncollected coins waiting at the slot
 }
 

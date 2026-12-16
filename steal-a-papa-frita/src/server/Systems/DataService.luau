@@ -113,6 +113,8 @@ local function migrate(data: any): PlayerData
 			or not Papas.get(papa.id) -- characters removed from the roster
 		then
 			table.remove(data.papas, i)
+		elseif type(papa.growth) ~= "number" then
+			papa.growth = 0
 		end
 	end
 	return data :: PlayerData

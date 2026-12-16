@@ -8,6 +8,7 @@ local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Economy = require(Shared.Config.Economy)
 local Format = require(Shared.Format)
+local Growth = require(Shared.Config.Growth)
 local Papas = require(Shared.Config.Papas)
 local Rarity = require(Shared.Rarity)
 local PapaModels = require(Shared.PapaModels)
@@ -119,25 +120,34 @@ end
 ---------------------------------------------------------------------------
 -- Slot models
 
-local function slotCFrame(plotIndex: number, slot: number, def: Papas.PapaDef): CFrame
+local function slotCFrame(plotIndex: number, slot: number, scale: number): CFrame
 	local slotPart = MapBuilder.plots[plotIndex].slots[slot]
 	local plotCf = MapBuilder.plots[plotIndex].cframe
 	local facing = plotCf.Rotation -- papas look towards the entrance / hub
-	return CFrame.new(
-		slotPart.Position + Vector3.new(0, 0.2 + PapaModels.FOOT_OFFSET * def.scale, 0)
-	) * facing
+	return CFrame.new(slotPart.Position + Vector3.new(0, 0.2 + PapaModels.FOOT_OFFSET * scale, 0))
+		* facing
 end
 
 -- Floating tag over a displayed Papa: name (rarity colour), income per second and
 -- the cash waiting to be collected ("Amount", updated by updateStoredText).
-local function addStoredBillboard(model: Model, def: Papas.PapaDef, golden: boolean)
+local function stageText(growth: number): string
+	local stage = Growth.stage(growth)
+	local left = Growth.nextIn(growth)
+	return if left then stage.label .. "  ·  grows in " .. Format.time(left) else stage.label
+end
+
+local function addStoredBillboard(model: Model, def: Papas.PapaDef, golden: boolean, growth: number)
 	local root = model.PrimaryPart :: BasePart
 	local info = Rarity.get(def.rarity)
 	local gui = Instance.new("BillboardGui")
 	gui.Name = "Stored"
-	gui.Size = UDim2.fromOffset(150, 62)
-	gui.StudsOffsetWorldSpace =
-		Vector3.new(0, (PapaModels.HEIGHT - PapaModels.FOOT_OFFSET + 0.8) * def.scale, 0)
+	local stage = Growth.stage(growth)
+	gui.Size = UDim2.fromOffset(160, 80)
+	gui.StudsOffsetWorldSpace = Vector3.new(
+		0,
+		(PapaModels.HEIGHT - PapaModels.FOOT_OFFSET) * def.scale * stage.scale + 1.2,
+		0
+	)
 	gui.MaxDistance = 60
 	gui.LightInfluence = 0
 	gui.Parent = root
@@ -161,7 +171,8 @@ local function addStoredBillboard(model: Model, def: Papas.PapaDef, golden: bool
 		stroke.Parent = label
 		label.Parent = gui
 	end
-	local income = def.income * (if golden then Papas.GOLDEN_MULTIPLIER else 1)
+	local income = def.income * (if golden then Papas.GOLDEN_MULTIPLIER else 1) * stage.income
+	line("Stage", stageText(growth), stage.color, 16)
 	line("Title", (if golden then "Golden " else "") .. def.name, info.color, 20)
 	line("Income", "+" .. Format.coins(income) .. "/s", Color3.fromRGB(140, 255, 140), 18)
 	line("Amount", "$0", Color3.fromRGB(255, 215, 70), 22)
@@ -209,15 +220,21 @@ local function renderSlot(state: PlotState, owned: OwnedPapa)
 	if not def then
 		return
 	end
-	local model = PapaModels.build(def, { golden = owned.golden })
+	local stage = Growth.stage(owned.growth)
+	local model = PapaModels.build(def, { golden = owned.golden, scale = stage.scale })
 	model.Name = string.format("P%d_S%d", state.index, owned.slot)
 	model:SetAttribute("OwnerId", state.owner.UserId)
 	model:SetAttribute("PlotIndex", state.index)
 	model:SetAttribute("Slot", owned.slot)
 	model:SetAttribute("Anim", def.anim)
-	model:PivotTo(slotCFrame(state.index, owned.slot, def))
-	addStoredBillboard(model, def, owned.golden)
+	model:PivotTo(slotCFrame(state.index, owned.slot, def.scale * stage.scale))
+	addStoredBillboard(model, def, owned.golden, owned.growth)
 	addStealPrompt(model, state.index, owned.slot)
+	-- only babies can be stolen
+	local prompt = (model.PrimaryPart :: BasePart):FindFirstChild("StealPrompt")
+	if prompt and prompt:IsA("ProximityPrompt") then
+		prompt.Enabled = Growth.stealable(owned.growth)
+	end
 	paintSlot(state.index, owned.slot, def)
 	model.Parent = MapBuilder.papaFolder
 	state.models[owned.slot] = model
@@ -315,7 +332,8 @@ function PlotService.addPapa(
 	player: Player,
 	id: string,
 	golden: boolean,
-	pending: boolean?
+	pending: boolean?,
+	growth: number?
 ): OwnedPapa?
 	local data = DataService.get(player)
 	local state = byPlayer[player]
@@ -326,7 +344,8 @@ function PlotService.addPapa(
 	if not slot then
 		return nil
 	end
-	local owned: OwnedPapa = { slot = slot, id = id, golden = golden, stored = 0 }
+	local owned: OwnedPapa =
+		{ slot = slot, id = id, golden = golden, stored = 0, growth = growth or 0 }
 	table.insert(data.papas, owned)
 	data.index[id] = true
 	if pending then
@@ -374,6 +393,31 @@ function PlotService.updateStoredText(player: Player, owned: OwnedPapa)
 	local label = gui and gui:FindFirstChild("Amount")
 	if label and label:IsA("TextLabel") then
 		label.Text = Format.coins(owned.stored)
+	end
+	local stageLabel = gui and gui:FindFirstChild("Stage")
+	if stageLabel and stageLabel:IsA("TextLabel") then
+		stageLabel.Text = stageText(owned.growth)
+	end
+end
+
+-- A papa reached a new growth stage: rebuild it bigger and celebrate.
+function PlotService.grew(player: Player, owned: OwnedPapa)
+	local state = byPlayer[player]
+	if not state then
+		return
+	end
+	renderSlot(state, owned)
+	local def = Papas.get(owned.id)
+	local stage = Growth.stage(owned.growth)
+	local model = state.models[owned.slot]
+	if def and model then
+		Remotes.event("PapaGrew"):FireClient(player, {
+			slot = owned.slot,
+			stage = stage.label,
+			name = def.name,
+			position = model:GetPivot().Position,
+		})
+		Notify.send(player, def.name .. " grew into a " .. stage.id .. "!", "good")
 	end
 end
 

@@ -10,6 +10,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Economy = require(Shared.Config.Economy)
 local Format = require(Shared.Format)
 local Papas = require(Shared.Config.Papas)
+local Growth = require(Shared.Config.Growth)
 local Remotes = require(Shared.Remotes)
 local Types = require(Shared.Types)
 local Upgrades = require(Shared.Config.Upgrades)
@@ -29,7 +30,9 @@ function StateService.incomePerSecond(data: Types.PlayerData): number
 	for _, owned in data.papas do
 		local def = Papas.get(owned.id)
 		if def then
-			total += def.income * (if owned.golden then Papas.GOLDEN_MULTIPLIER else 1)
+			total += def.income * (if owned.golden then Papas.GOLDEN_MULTIPLIER else 1) * Growth.stage(
+				owned.growth
+			).income
 		end
 	end
 	return total * Economy.incomeMultiplier(data.rebirths)

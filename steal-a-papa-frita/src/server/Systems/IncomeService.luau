@@ -8,6 +8,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Economy = require(Shared.Config.Economy)
 local Format = require(Shared.Format)
 local Papas = require(Shared.Config.Papas)
+local Growth = require(Shared.Config.Growth)
 local Upgrades = require(Shared.Config.Upgrades)
 
 local DataService = require(script.Parent.DataService)
@@ -26,11 +27,21 @@ local function tick()
 			if not PlotService.isPending(player, owned.slot) then
 				local def = Papas.get(owned.id)
 				if def then
+					local before = Growth.stageIndex(owned.growth)
+					owned.growth += Economy.INCOME_TICK
+					local stage = Growth.stage(owned.growth)
+					if Growth.stageIndex(owned.growth) ~= before then
+						PlotService.grew(player, owned)
+					end
 					local perSecond = def.income
+						* stage.income
 						* (if owned.golden then Papas.GOLDEN_MULTIPLIER else 1)
 						* rebirthMultiplier
 						* coinMultiplier
-					local cap = def.income * rebirthMultiplier * Economy.SLOT_STORAGE_CAP_SECONDS
+					local cap = def.income
+						* stage.income
+						* rebirthMultiplier
+						* Economy.SLOT_STORAGE_CAP_SECONDS
 					owned.stored = math.min(
 						owned.stored + perSecond * Economy.INCOME_TICK,
 						math.max(cap, perSecond)

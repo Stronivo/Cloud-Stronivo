@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Economy = require(Shared.Config.Economy)
 local Papas = require(Shared.Config.Papas)
+local Growth = require(Shared.Config.Growth)
 local PapaModels = require(Shared.PapaModels)
 local Remotes = require(Shared.Remotes)
 
@@ -30,6 +31,7 @@ type Steal = {
 	slot: number,
 	papaId: string,
 	golden: boolean,
+	growth: number,
 }
 
 local TAG_DISTANCE = 6
@@ -94,7 +96,8 @@ local function finishSteal(steal: Steal, reason: CarryService.EndReason)
 		local owned = PlotService.findOwned(ownerData, steal.slot)
 		if owned and owned.id == steal.papaId and PlotService.freeSlot(thief) then
 			PlotService.removePapa(owner, steal.slot)
-			local added = PlotService.addPapa(thief, steal.papaId, steal.golden, false)
+			local added =
+				PlotService.addPapa(thief, steal.papaId, steal.golden, false, steal.growth)
 			if added then
 				local thiefData = DataService.get(thief) :: any
 				thiefData.totalStolen += 1
@@ -162,6 +165,10 @@ local function tryStart(thief: Player, prompt: ProximityPrompt)
 	if not owned or PlotService.isHidden(owner, slot) or PlotService.isPending(owner, slot) then
 		return
 	end
+	if not Growth.stealable(owned.growth) then
+		Notify.send(thief, "Only baby Papas can be stolen!", "bad")
+		return
+	end
 	local model = PlotService.slotModel(owner, slot)
 	local thiefPosition = Character.position(thief)
 	if not model or not thiefPosition then
@@ -178,9 +185,16 @@ local function tryStart(thief: Player, prompt: ProximityPrompt)
 		return
 	end
 
-	local steal: Steal =
-		{ thief = thief, owner = owner, slot = slot, papaId = owned.id, golden = owned.golden }
-	local carried = PapaModels.build(def, { golden = owned.golden })
+	local steal: Steal = {
+		thief = thief,
+		owner = owner,
+		slot = slot,
+		papaId = owned.id,
+		golden = owned.golden,
+		growth = owned.growth,
+	}
+	local carried =
+		PapaModels.build(def, { golden = owned.golden, scale = Growth.stage(owned.growth).scale })
 	local started = CarryService.begin(thief, carried, {
 		kind = "stolen",
 		onEnd = function(reason)

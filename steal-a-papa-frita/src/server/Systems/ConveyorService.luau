@@ -11,6 +11,7 @@ local Economy = require(Shared.Config.Economy)
 local Events = require(Shared.Config.Events)
 local Format = require(Shared.Format)
 local Papas = require(Shared.Config.Papas)
+local Growth = require(Shared.Config.Growth)
 local PapaModels = require(Shared.PapaModels)
 local Rarity = require(Shared.Rarity)
 
@@ -42,6 +43,9 @@ type Belt = {
 }
 
 local MOVE_INTERVAL = 1 / 20
+
+-- Everything sold on the belts is a Baby; it grows up in your base.
+local BABY_SCALE = Growth.STAGES[1].scale
 
 local ConveyorService = {}
 
@@ -184,7 +188,7 @@ function ConveyorService.spawn(world: string, id: string?, golden: boolean?): bo
 		then golden
 		else (Live.isEvent("GoldenRain") and random:NextNumber() < Events.GOLDEN_CHANCE)
 
-	local model = PapaModels.build(def, { golden = isGolden })
+	local model = PapaModels.build(def, { golden = isGolden, scale = BABY_SCALE })
 	model:SetAttribute("Conveyor", world)
 	local incomeValue = def.income * (if isGolden then Papas.GOLDEN_MULTIPLIER else 1)
 	PapaModels.addInfoBillboard(
@@ -210,7 +214,9 @@ function ConveyorService.spawn(world: string, id: string?, golden: boolean?): bo
 		tryBuy(player, belt, rider)
 	end)
 
-	model:PivotTo(positionAt(belt, 0) * CFrame.new(0, PapaModels.FOOT_OFFSET * def.scale, 0))
+	model:PivotTo(
+		positionAt(belt, 0) * CFrame.new(0, PapaModels.FOOT_OFFSET * def.scale * BABY_SCALE, 0)
+	)
 	model.Parent = MapBuilder.papaFolder
 	table.insert(belt.riders, rider)
 	if def.rarity == "Secret" then
@@ -238,7 +244,7 @@ local function step(dt: number)
 				local scale = if def then def.scale else 1
 				rider.model:PivotTo(
 					positionAt(belt, rider.distance)
-						* CFrame.new(0, PapaModels.FOOT_OFFSET * scale, 0)
+						* CFrame.new(0, PapaModels.FOOT_OFFSET * scale * BABY_SCALE, 0)
 				)
 			end
 		end

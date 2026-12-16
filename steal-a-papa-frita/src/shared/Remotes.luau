@@ -13,6 +13,8 @@ local EVENTS = {
 	"Notify", -- s->c: toast { text, kind }
 	"EventAnnounce", -- s->c: upcoming / started / ended server event
 	"StealAlert", -- s->c: your papa is being stolen
+	"PapaGrew", -- s->c: { slot, stage, name } one of your papas grew up
+	"Effect", -- s->c: { kind, position, text } one-shot visual effect
 	"BuyTreadmill", -- c->s: tier
 	"BuyUpgrade", -- c->s: upgrade id
 	"ToggleLock", -- c->s
