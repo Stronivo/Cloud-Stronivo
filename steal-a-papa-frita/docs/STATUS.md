@@ -1,6 +1,14 @@
 # STEAL A PAPA FRITA — stan budowy
 
-Status: **kod etapów 1–10 napisany i przetestowany w Roblox Studio** (15.12.2026, przez Studio MCP, jeden gracz).
+Status: **przebudowa (16.12.2026)** według grafik koncepcyjnych i mechanik z prośby użytkownika. Przetestowane w Studio przez MCP, jeden gracz.
+
+## Co nowego (16.12.2026)
+
+- **25 postaci z planszy** (`Config/Papas.luau`). 22 mają wygenerowane modele 3D (Roblox, `assetId`, wczytywane przez `MeshService`); El Papador, The Forgotten Papa i Ultimate Papa są proceduralne (ich poświata na planszy psuła generator).
+- **Dorastanie** (`Config/Growth.luau`): Baby → Teen (3 min) → Adult (10 min). Postać rośnie, dochód ×1 / ×2,5 / ×5. **Ukraść można tylko Baby.**
+- **Dzikie rodziny** (`WildService`): w hubie 4, w każdym świecie 3. Złap malucha (przytrzymaj E), rodzic przez 1,5 s się złości, potem goni (szybciej przy rzadszych). Dogoni → maluch wraca; ucieczka do bazy → maluch Twój. Ostrzeżenie „RUN!” i czerwona ramka ekranu.
+- **Żetony biegania**: świecące monety » w hubie (18) i światach (8 każdy), obracają się; zebranie = wybuch + „+N SPEED”.
+- **Hub jak na grafice mapy**: plac z posągiem, 8 landmarków (bramy światów, Papas City, Shop, Rebirth, Leaderboards), ścieżki, latarnie, drzewa, klomby, wodospady. **Baza jak „MY BASE”**: świecące listwy, korona, tablice. **Bieżnia w bazie** (auto-bieg). **Efekty dźwiękowe** z Creator Store.
 Testy statyczne przechodzą (StyLua, Selene, luau-lsp `--!strict`, `rojo build`). Po Play w Output nie ma błędów z kodu gry.
 
 ## Jak uruchomić
@@ -25,9 +33,10 @@ Zapis danych (DataStore) działa po pierwszej publikacji i po włączeniu *Game 
 | `/cash 1000000` | dodaje monety |
 | `/speed 5000000` | dodaje Speed (odblokowuje światy) |
 | `/event Viernes` (`Invasion`, `GoldenRain`, `SpeedRush`, `SecretFry`) | odpala event od razu (nic nie robi, gdy inny event trwa) |
-| `/papa Rey golden` | dodaje postać do bazy (id z `Config/Papas.luau`) |
+| `/papa KingPotato golden` | dodaje postać do bazy (id z `Config/Papas.luau`) |
 | `/world Space` | teleport do świata (tylko odblokowanego, więc najpierw `/speed`) |
 | `/rebirth`, `/reset` | rebirth +1 / reset postępu |
+| `/grow 200` | przyspiesza dorastanie wszystkich postaci w bazie o 200 s |
 
 ## Checklista testów w Studio
 
