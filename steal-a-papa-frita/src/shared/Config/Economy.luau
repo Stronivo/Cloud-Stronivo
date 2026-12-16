@@ -9,6 +9,7 @@ Economy.BASE_WALKSPEED = 16
 Economy.WALKSPEED_FACTOR = 9
 Economy.MAX_WALKSPEED = 60
 Economy.CARRY_SLOWDOWN = 0.75 -- thief carrying a stolen papa
+Economy.WILD_CARRY_SLOWDOWN = 0.9 -- carrying a wild baby away from its parent
 
 function Economy.walkSpeed(speed: number): number
 	local value = Economy.BASE_WALKSPEED
@@ -39,7 +40,8 @@ end
 Economy.TRACK_LAP_BONUS = 50 -- Speed per lap, multiplied by owned treadmill tier^2
 Economy.TRACK_MIN_LAP_SECONDS = 6
 Economy.ORB_SPEED = 25 -- per orb, multiplied by owned treadmill tier^2
-Economy.ORB_MAX = 15
+Economy.ORB_MAX = 18
+Economy.ORB_PER_WORLD = 8
 Economy.ORB_RESPAWN = 8
 Economy.ORB_PICKUP_DISTANCE = 12
 

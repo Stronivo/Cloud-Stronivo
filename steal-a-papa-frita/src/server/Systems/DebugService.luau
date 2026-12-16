@@ -3,10 +3,12 @@
 --   /cash 1000000        /speed 5000000        /rebirth
 --   /event Viernes|Invasion|GoldenRain|SpeedRush|SecretFry
 --   /papa <id> [golden]  /world Desert          /reset
+--   /grow [seconds]      (fast-forward Papa growth)
 
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
+local Growth = require(game:GetService("ReplicatedStorage").Shared.Config.Growth)
 local DataService = require(script.Parent.DataService)
 local EventService = require(script.Parent.EventService)
 local PlotService = require(script.Parent.PlotService)
@@ -38,6 +40,15 @@ local function handle(player: Player, message: string)
 		end
 	elseif command == "/world" and args[2] then
 		WorldService.goTo(player, args[2])
+	elseif command == "/grow" then
+		-- fast-forward growth of every papa in your base
+		for _, owned in data.papas do
+			local before = Growth.stageIndex(owned.growth)
+			owned.growth += tonumber(args[2]) or 200
+			if Growth.stageIndex(owned.growth) ~= before then
+				PlotService.grew(player, owned)
+			end
+		end
 	elseif command == "/reset" then
 		data.coins = 0
 		data.speed = 0

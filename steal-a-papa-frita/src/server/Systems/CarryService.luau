@@ -15,7 +15,7 @@ local Character = require(script.Parent.Parent.Util.Character)
 export type EndReason = "delivered" | "dropped" | "timeout" | "cancelled"
 
 export type CarryOptions = {
-	kind: "bought" | "stolen" | "found",
+	kind: "bought" | "stolen" | "found" | "wild",
 	timeout: number?,
 	onEnd: (reason: EndReason) -> (),
 }

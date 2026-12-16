@@ -63,8 +63,11 @@ function SpeedService.applyWalkSpeed(player: Player)
 		return
 	end
 	local walk = Economy.walkSpeed(data.speed)
-	if player:GetAttribute("Carrying") == "stolen" then
+	local carrying = player:GetAttribute("Carrying")
+	if carrying == "stolen" then
 		walk *= Economy.CARRY_SLOWDOWN
+	elseif carrying == "wild" then
+		walk *= Economy.WILD_CARRY_SLOWDOWN
 	end
 	humanoid.WalkSpeed = walk
 end
@@ -158,23 +161,60 @@ end
 ---------------------------------------------------------------------------
 -- Orbs
 
-local function spawnOrb()
+-- Speed tokens: glowing coins scattered over the hub and the worlds. The client
+-- spins them and plays the pickup burst; the server only checks distance.
+local function spawnOrb(world: string?)
+	local where = world or "City"
+	local center = Layout.WORLD_CENTERS[where] or Vector3.zero
 	local angle = random:NextNumber(0, math.pi * 2)
-	local radius = random:NextNumber(60, Layout.TRACK_INNER - 8)
-	local position = Vector3.new(math.cos(angle) * radius, 3, math.sin(angle) * radius)
+	local radius = if where == "City"
+		then random:NextNumber(60, Layout.TRACK_INNER - 8)
+		else random:NextNumber(50, Layout.WORLD_RADIUS - 15)
+	local position = center + Vector3.new(math.cos(angle) * radius, 3.2, math.sin(angle) * radius)
 	local orb = Instance.new("Part")
 	orb.Name = "SpeedOrb"
-	orb.Shape = Enum.PartType.Ball
-	orb.Size = Vector3.new(2.5, 2.5, 2.5)
+	orb.Shape = Enum.PartType.Cylinder
+	orb.Size = Vector3.new(0.7, 3.6, 3.6)
 	orb.Anchored = true
 	orb.CanCollide = false
+	orb.CanQuery = false
+	orb.CastShadow = false
 	orb.Material = Enum.Material.Neon
-	orb.Color = Color3.fromRGB(47, 164, 255)
-	orb.Position = position
+	orb.Color = Color3.fromRGB(60, 170, 255)
+	orb.CFrame = CFrame.new(position)
+	orb:SetAttribute("Bob", position.Y)
+	for _, face in { Enum.NormalId.Left, Enum.NormalId.Right } do
+		local gui = Instance.new("SurfaceGui")
+		gui.Face = face
+		gui.LightInfluence = 0
+		gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+		gui.PixelsPerStud = 40
+		local label = Instance.new("TextLabel")
+		label.Size = UDim2.fromScale(1, 1)
+		label.BackgroundTransparency = 1
+		label.Text = "»"
+		label.TextScaled = true
+		label.TextColor3 = Color3.new(1, 1, 1)
+		label.FontFace =
+			Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.Heavy)
+		label.Parent = gui
+		gui.Parent = orb
+	end
 	local light = Instance.new("PointLight")
 	light.Color = orb.Color
-	light.Range = 8
+	light.Range = 10
+	light.Brightness = 2
 	light.Parent = orb
+	local sparkle = Instance.new("ParticleEmitter")
+	sparkle.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	sparkle.Color = ColorSequence.new(Color3.fromRGB(150, 220, 255))
+	sparkle.LightEmission = 1
+	sparkle.Size = NumberSequence.new(0.6, 0)
+	sparkle.Lifetime = NumberRange.new(0.6, 1)
+	sparkle.Rate = 6
+	sparkle.Speed = NumberRange.new(1, 2)
+	sparkle.SpreadAngle = Vector2.new(180, 180)
+	sparkle.Parent = orb
 	local taken = false
 	orb.Touched:Connect(function(hit)
 		if taken then
@@ -191,9 +231,13 @@ local function spawnOrb()
 		end
 		taken = true
 		local gained = SpeedService.addSpeed(player, Economy.ORB_SPEED * tierBonus(data))
-		Notify.send(player, "+" .. Format.short(gained) .. " Speed", "good")
+		Remotes.event("Effect"):FireClient(player, {
+			kind = "token",
+			position = orb.Position,
+			text = "+" .. Format.short(gained) .. " SPEED",
+		})
 		orb:Destroy()
-		task.delay(Economy.ORB_RESPAWN, spawnOrb)
+		task.delay(Economy.ORB_RESPAWN, spawnOrb, world)
 	end)
 	orb.Parent = orbsFolder
 end
@@ -269,7 +313,14 @@ function SpeedService.start(_self: any)
 		end)
 	end
 	for _ = 1, Economy.ORB_MAX do
-		spawnOrb()
+		spawnOrb(nil)
+	end
+	for world in Layout.WORLD_CENTERS do
+		if world ~= "City" then
+			for _ = 1, Economy.ORB_PER_WORLD do
+				spawnOrb(world)
+			end
+		end
 	end
 	task.spawn(function()
 		while true do

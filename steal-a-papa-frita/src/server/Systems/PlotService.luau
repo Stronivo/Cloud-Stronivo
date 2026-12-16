@@ -154,10 +154,14 @@ local function addStoredBillboard(model: Model, def: Papas.PapaDef, golden: bool
 	local layout = Instance.new("UIListLayout")
 	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 	layout.VerticalAlignment = Enum.VerticalAlignment.Bottom
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = gui
+	local order = 0
 	local function line(name: string, text: string, color: Color3, height: number)
 		local label = Instance.new("TextLabel")
 		label.Name = name
+		order += 1
+		label.LayoutOrder = order
 		label.Size = UDim2.new(1, 0, 0, height)
 		label.BackgroundTransparency = 1
 		label.FontFace =
@@ -172,8 +176,8 @@ local function addStoredBillboard(model: Model, def: Papas.PapaDef, golden: bool
 		label.Parent = gui
 	end
 	local income = def.income * (if golden then Papas.GOLDEN_MULTIPLIER else 1) * stage.income
-	line("Stage", stageText(growth), stage.color, 16)
 	line("Title", (if golden then "Golden " else "") .. def.name, info.color, 20)
+	line("Stage", stageText(growth), stage.color, 16)
 	line("Income", "+" .. Format.coins(income) .. "/s", Color3.fromRGB(140, 255, 140), 18)
 	line("Amount", "$0", Color3.fromRGB(255, 215, 70), 22)
 end
