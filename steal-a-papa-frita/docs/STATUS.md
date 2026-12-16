@@ -98,7 +98,7 @@ Wynik testu z 15.12.2026 (MCP, 1 gracz). [x] działa, [ ] nieprzetestowane.
 
 | Co | Gdzie | Stan |
 |---|---|---|
-| **Wszystkie dźwięki i muzyka** | `src/shared/Config/Sounds.luau` | ID = 0 (cisza), każde oznaczone `PLACEHOLDER` |
+| Dźwięk błędu | `src/shared/Config/Sounds.luau` | `Sfx.Error = 0`; muzyka i tło stref są już podpięte |
 | **Modele 3D postaci** | `src/shared/PapaModels.luau` | modele z Partów (styl blokowy), do zastąpienia MeshPartami z Blendera |
 | **Ikony UI** | HUD/menu | znaki tekstowe (`$`, `»`, `+`) zamiast grafik PNG |
 | **Tekstura bieżni** | `MapBuilder.buildTreadmills` | wbudowana tekstura Roblox `rbxasset://textures/ui/Scroll/...` |

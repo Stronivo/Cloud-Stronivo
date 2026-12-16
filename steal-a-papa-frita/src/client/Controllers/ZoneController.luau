@@ -1,5 +1,5 @@
 --!strict
--- Per-zone atmosphere: tweens Lighting and switches music when you walk from one
+-- Per-zone atmosphere: tweens Lighting and switches music + ambience when you walk from one
 -- zone of the road into the next.
 
 local Lighting = game:GetService("Lighting")
@@ -17,14 +17,8 @@ local ZoneController = {
 	overrideSky = false, -- EventController takes over the sky during Viernes
 }
 
-local MUSIC: { [string]: string } = {
-	Home = "Hub",
-	Farm = "Hub",
-	Desert = "Desert",
-	Frozen = "Frozen",
-	Mushroom = "Space",
-	Volcano = "Volcano",
-}
+-- Zone id -> music track in Config/Sounds (every zone has its own; Home uses "Hub").
+local MUSIC: { [string]: string } = { Home = "Hub" }
 
 function ZoneController.apply(worldId: string)
 	local def = Worlds.get(worldId)
@@ -50,7 +44,8 @@ function ZoneController.apply(worldId: string)
 	if atmosphere then
 		TweenService:Create(atmosphere, info, { Color = def.fogColor }):Play()
 	end
-	SoundController.music(MUSIC[worldId] or "Hub")
+	SoundController.music(MUSIC[worldId] or worldId)
+	SoundController.ambient(worldId)
 end
 
 function ZoneController.start(_self: any)

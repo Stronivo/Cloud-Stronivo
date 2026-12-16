@@ -13,7 +13,7 @@
 - **Etap 6 (UI):** zrobiony. Zostało: okno kolekcji na telefonie nie było oglądane (tylko strefy), tablet
   i konsola nie były testowane, ikony to emoji (wyglądają różnie na różnych systemach), brak dźwięku
   otwierania okna.
-- **Etap 7:** muzyka i dźwięki otoczenia stref (wszystkie ID muzyki to 0, placeholder).
+- **Etap 7:** zrobiony. Utwory dobrane po tytułach i opisach z Creator Store, nie przesłuchane (MCP nie odtwarza dźwięku): warto posłuchać w Studio i ewentualnie podmienić ID w `Config/Sounds.luau`. Brak tła dla pustyni, cukierków i lodu (nie znalazłem pasującego wiatru od licencjonowanego dostawcy). `Sfx.Error` nadal 0.
 - Koło losowania: nie ma go w grze, więc nie było czego przebudowywać.
 
 ## Drobne

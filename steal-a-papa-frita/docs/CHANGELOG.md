@@ -1,5 +1,17 @@
 # Changelog
 
+## 16.12.2026 — etap 7: muzyka i dźwięki stref
+
+- Muzyka w każdej strefie (`Config/Sounds.Music`): Home „Little Toys”, Fry Valley „Snappy Clappy”, Fry City
+  „Funk Song Groove City Nights”, Desert „Way Out West”, Candy „Xylocomic”, Frozen „Brittle Winter Air”,
+  Mushroom „Whispering Winds”, Jungle „Zikhulindele”, Lava Empire „War Drums Of The North”, event Viernes
+  „Showtime”. Darmowe nagrania z Creator Store (APM Music, DistroKid), licencjonowane do gier Roblox.
+- Dźwięki otoczenia pod muzyką (`Config/Sounds.Ambient`, Pro Sound Effects): ptaki w bazach i Dolinie,
+  ruch uliczny w mieście, nocne owady w grzybach, ptaki dżungli, bulgotanie lawy. Pustynia, cukierki i lód bez tła.
+- `SoundController`: dwie warstwy (muzyka 0,32, tło 0,22) z płynnym przejściem 1,6 s przy zmianie strefy.
+- Test w Studio: wszystkie 15 ID ładuje się (36–290 s); start w bazie gra Hub + ptaki; przejście do miasta:
+  oba tory się przenikają, potem tylko City; Lava Empire + `/event Viernes`: muzyka eventu, tło lawy zostaje.
+
 ## 16.12.2026 — etapy 4–5: bazy i postacie
 
 - **Prestiż bazy** (`Base.applyPrestige`, `PlotService.refreshPrestige`): poziom 0–4 z sumy poziomów ulepszeń
