@@ -38,10 +38,12 @@ local function tick()
 						* (if owned.golden then Papas.GOLDEN_MULTIPLIER else 1)
 						* rebirthMultiplier
 						* coinMultiplier
-					local cap = def.income
-						* stage.income
-						* rebirthMultiplier
-						* Economy.SLOT_STORAGE_CAP_SECONDS
+					local cap = Economy.slotStorageCap(
+						def.income,
+						stage.income,
+						if owned.golden then Papas.GOLDEN_MULTIPLIER else 1,
+						rebirthMultiplier
+					)
 					owned.stored = math.min(
 						owned.stored + perSecond * Economy.INCOME_TICK,
 						math.max(cap, perSecond)

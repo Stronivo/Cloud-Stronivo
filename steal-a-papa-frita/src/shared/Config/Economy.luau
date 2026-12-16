@@ -81,6 +81,21 @@ Economy.NEW_PLAYER_PROTECTION = 5 * 60
 Economy.INCOME_TICK = 1
 Economy.SLOT_STORAGE_CAP_SECONDS = 4 * 60 * 60 -- a slot stores at most 4 h of income
 
+-- Most cash a slot can hold: 4 h of the Papa's normal income (golden and rebirth
+-- included; temporary event multipliers are not, so an event never raises the cap).
+function Economy.slotStorageCap(
+	income: number,
+	stageIncome: number,
+	goldenMultiplier: number, -- Papas.GOLDEN_MULTIPLIER for golden Papas, else 1
+	rebirthMultiplier: number
+): number
+	return income
+		* stageIncome
+		* goldenMultiplier
+		* rebirthMultiplier
+		* Economy.SLOT_STORAGE_CAP_SECONDS
+end
+
 -- Daily rewards (7-day cycle)
 export type DailyReward = { kind: "Coins" | "SpeedBoost" | "Papa", amount: number }
 Economy.DAILY = table.freeze({

@@ -841,6 +841,23 @@ function MapBuilder.init(_self: any)
 	if baseplate and baseplate:IsA("BasePart") and baseplate.Size.X >= 512 then
 		baseplate:Destroy()
 	end
+	-- The Baseplate template also ships a SpawnLocation at the origin (on our entrance
+	-- road) and its own Bloom / SunRays / DepthOfField, which stack on top of the
+	-- map's effects. Players spawn from PapaMap.Home.HubSpawn and the map adds its
+	-- own "Map..." effects below; Sky and Atmosphere are kept (the game uses them).
+	for _, child in Workspace:GetChildren() do
+		if child:IsA("SpawnLocation") then
+			child:Destroy()
+		end
+	end
+	for _, child in Lighting:GetChildren() do
+		local templateEffect = child:IsA("BloomEffect")
+			or child:IsA("SunRaysEffect")
+			or child:IsA("DepthOfFieldEffect")
+		if templateEffect and string.sub(child.Name, 1, 3) ~= "Map" then
+			child:Destroy()
+		end
+	end
 
 	local root = folder("PapaMap", Workspace)
 	MapBuilder.root = root

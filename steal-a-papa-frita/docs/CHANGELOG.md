@@ -1,5 +1,19 @@
 # Changelog
 
+## 16.12.2026 — P0 / Phase 2: template cleanup and golden storage cap
+
+- **Task 3:** `MapBuilder.init` now removes what the Baseplate template ships next to the map: the
+  `Workspace.SpawnLocation` at the origin (on the entrance road) and the template `Bloom`, `SunRays` and
+  `DepthOfField` (they doubled the map's bloom and glare). Kept: `Sky`, `Atmosphere` and the map's own
+  `Map...` effects; `ZoneTint` / `EventTint` are created later by the client. Done in code at startup so it
+  also works on every fresh Baseplate the project is synced into.
+- **Task 4:** slot storage cap moved to `Economy.slotStorageCap` and now includes the golden multiplier:
+  golden Papas store 4 h like everyone else (was about 2 h). Event multipliers still do not raise the cap.
+- Tested in Studio: Lighting = Atmosphere, Sky, MapBloom, MapSunRays, MapColorCorrection, ZoneTint,
+  EventTint; one spawn (HubSpawn), player placed in their base; visuals unchanged except no doubled glare.
+  Cap formula = 4.00 h for normal and golden Papas at every growth stage and with rebirths; live accrual
+  golden +12K/s vs normal +6K/s. Output clean.
+
 ## 16.12.2026 — P0 / Phase 1 task 2: carry timeouts and disconnect safety
 
 - **Wild baby timeout** (300 s without reaching the base): the baby now runs back to its parent's spot
