@@ -157,8 +157,9 @@ function StealController.init(_self: any)
 	alertFrame.BackgroundColor3 = Theme.Ketchup
 	alertFrame.Visible = false
 	alertFrame.ZIndex = 30
-	Components.corner(alertFrame)
-	Components.stroke(alertFrame, Theme.Brown, 4)
+	Components.corner(alertFrame, UDim.new(0, 16))
+	Components.sheen(alertFrame, 0.25)
+	Components.stroke(alertFrame, Theme.White, 2, 0.3)
 	alertText = Components.text({
 		text = "",
 		size = UDim2.fromScale(0.94, 0.86),
@@ -173,8 +174,8 @@ function StealController.init(_self: any)
 		text = "",
 		size = UDim2.fromScale(0.3, 0.035),
 		position = UDim2.fromScale(0.69, 0.94),
-		color = Theme.Cream,
-		strokeColor = Theme.Brown,
+		color = Theme.White,
+		strokeColor = Theme.Ink,
 		align = Enum.TextXAlignment.Right,
 		maxTextSize = 24,
 		parent = gui,

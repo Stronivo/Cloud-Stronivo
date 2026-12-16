@@ -300,11 +300,8 @@ function TreadmillController.init(_self: any)
 	panel.AnchorPoint = Vector2.new(0.5, 1)
 	panel.Position = UDim2.fromScale(0.5, 0.97)
 	panel.Size = UDim2.fromScale(0.3, 0.09)
-	panel.BackgroundColor3 = Theme.Brown
-	panel.BackgroundTransparency = 0.1
 	panel.Visible = false
-	Components.corner(panel)
-	Components.stroke(panel, Theme.Gold, 3)
+	Components.glass(panel, UDim.new(0, 16))
 	Instance.new("UIScale").Parent = panel
 	local sizeLimit = Instance.new("UISizeConstraint")
 	sizeLimit.MinSize = Vector2.new(220, 52)
@@ -321,7 +318,7 @@ function TreadmillController.init(_self: any)
 		text = "",
 		size = UDim2.fromScale(0.92, 0.34),
 		position = UDim2.fromScale(0.04, 0.6),
-		color = Theme.Cream,
+		color = Theme.White,
 		font = Theme.BodyFont,
 		maxTextSize = 20,
 		parent = panel,

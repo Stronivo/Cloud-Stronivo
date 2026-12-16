@@ -133,8 +133,9 @@ function EventController.init(_self: any)
 	banner.Position = UDim2.fromScale(0.5, -0.2)
 	banner.Visible = false
 	banner.ZIndex = 35
-	Components.corner(banner)
-	Components.stroke(banner, Theme.Brown, 4)
+	Components.corner(banner, UDim.new(0, 18))
+	Components.sheen(banner, 0.2)
+	Components.stroke(banner, Theme.White, 2, 0.3)
 	bannerTitle = Components.text({
 		text = "",
 		size = UDim2.fromScale(0.94, 0.55),

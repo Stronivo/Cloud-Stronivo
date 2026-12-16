@@ -1,5 +1,17 @@
 # Changelog
 
+## 16.12.2026 — etap 6: nowy interfejs
+
+- Nowy system stylu (`Theme`, `Components`, `Windows`, nowy `Sections`): ciemne szkło w HUD, jasne karty
+  w oknach, Builder Sans, gradientowe przyciski z cienką obwódką, ikony na krążkach.
+- HUD: pigułki walut, menu z kafelkami-ikonami i czerwoną kropką (nagroda czeka), na telefonie menu 3×2
+  w lewym górnym rogu.
+- Okna: przyciemnione tło, nagłówek z ikoną, X; sklep, ulepszenia i strefy jako karty; Rebirth z kartami
+  i paskami postępu; Daily z kartami dni, paskiem serii i pulsującym CLAIM; kolekcja z filtrami i paskiem odkryć.
+- Toasty przeniesione w prawy górny róg (nie zasłaniają przycisków okien).
+- Test w Studio: kliknięcia myszą przez MCP (Daily: odbiór +$500 działa, kropka gaśnie; przełączanie
+  okien z menu; Collection, Rebirth, Shop, Zones), symulacja iPhone 17 Pro (menu, okno stref mieści się na ekranie).
+
 ## 16.12.2026 — przebudowa wizualna, etap 1–3 (mapa, biomy, oświetlenie)
 
 - **Dokumentacja:** PROJECT_OVERVIEW, GAME_ARCHITECTURE, GAMEPLAY_SYSTEMS, MAP_DESIGN,
