@@ -13,6 +13,8 @@ local Worlds = require(Shared.Config.Worlds)
 local PapaModels = require(Shared.PapaModels)
 local Papas = require(Shared.Config.Papas)
 local Base = require(script.Parent.Parent.Map.Base)
+local Kit = require(script.Parent.Parent.Map.Kit)
+local Landmarks = require(script.Parent.Parent.Map.Landmarks)
 
 export type PlotRefs = Base.PlotRefs
 
@@ -38,7 +40,6 @@ local MapBuilder = {
 
 -- Palette
 local GOLD = Color3.fromRGB(255, 194, 26)
-local ORANGE = Color3.fromRGB(255, 138, 31)
 local KETCHUP = Color3.fromRGB(226, 50, 31)
 local CREAM = Color3.fromRGB(255, 244, 222)
 local BROWN = Color3.fromRGB(58, 34, 22)
@@ -194,65 +195,6 @@ local function addPrompt(
 	return prompt
 end
 
--- A UI kiosk: touching its prompt opens a client window (OpenUI attribute).
-local function kiosk(
-	parent: Instance,
-	name: string,
-	uiName: string,
-	position: Vector3,
-	color: Color3,
-	title: string
-)
-	local model = Instance.new("Model")
-	model.Name = name
-	model.Parent = parent
-	local base = part({
-		name = "Base",
-		size = Vector3.new(26, 1, 20),
-		cframe = CFrame.new(position + Vector3.new(0, 0.5, 0)),
-		color = CREAM,
-		parent = model,
-	})
-	local facing = CFrame.lookAt(position, Vector3.new(0, position.Y, 0))
-	-- walls
-	for _, offset in { Vector3.new(-12, 6, 0), Vector3.new(12, 6, 0) } do
-		part({
-			name = "Pillar",
-			size = Vector3.new(2, 12, 2),
-			cframe = facing * CFrame.new(offset),
-			color = color,
-			parent = model,
-		})
-	end
-	local roof = part({
-		name = "Roof",
-		size = Vector3.new(28, 2, 18),
-		cframe = facing * CFrame.new(0, 13, 0),
-		color = color,
-		parent = model,
-	})
-	label(roof, title, Enum.NormalId.Front, CREAM, color)
-	local awning = part({
-		name = "Awning",
-		size = Vector3.new(28, 1, 6),
-		cframe = facing * CFrame.new(0, 11.5, -10) * CFrame.Angles(math.rad(-15), 0, 0),
-		color = KETCHUP,
-		parent = model,
-	})
-	awning.Material = Enum.Material.Fabric
-	local counter = part({
-		name = "Counter",
-		size = Vector3.new(14, 4, 3),
-		cframe = facing * CFrame.new(0, 3, -4),
-		color = BROWN,
-		material = Enum.Material.Wood,
-		parent = model,
-	})
-	counter:SetAttribute("OpenUI", uiName)
-	addPrompt(counter, "Open", title, 0, 14)
-	model.PrimaryPart = base
-end
-
 ---------------------------------------------------------------------------
 -- Hub
 ---------------------------------------------------------------------------
@@ -388,58 +330,6 @@ local function buildTrack(parent: Instance)
 	end
 end
 
-local function buildPortal(
-	parent: Instance,
-	worldId: string,
-	cf: CFrame,
-	color: Color3,
-	title: string
-): BasePart
-	local model = Instance.new("Model")
-	model.Name = "Portal_" .. worldId
-	model.Parent = parent
-	for side = -1, 1, 2 do
-		part({
-			name = "Pillar",
-			size = Vector3.new(3, 18, 3),
-			cframe = cf * CFrame.new(side * 8, 9, 0),
-			color = color,
-			material = Enum.Material.Neon,
-			parent = model,
-		})
-	end
-	local top = part({
-		name = "Top",
-		size = Vector3.new(19, 4, 3),
-		cframe = cf * CFrame.new(0, 19, 0),
-		color = color,
-		parent = model,
-	})
-	label(top, title, Enum.NormalId.Front, BROWN, color)
-	label(top, title, Enum.NormalId.Back, BROWN, color)
-	local field = part({
-		name = "PortalField",
-		size = Vector3.new(13, 16, 1),
-		cframe = cf * CFrame.new(0, 8.5, 0),
-		color = color,
-		material = Enum.Material.ForceField,
-		transparency = 0.2,
-		collide = false,
-		parent = model,
-	})
-	field:SetAttribute("PortalTo", worldId)
-	local particles = Instance.new("ParticleEmitter")
-	particles.Color = ColorSequence.new(color)
-	particles.LightEmission = 1
-	particles.Size = NumberSequence.new(0.6, 0)
-	particles.Speed = NumberRange.new(1, 3)
-	particles.Lifetime = NumberRange.new(1, 2)
-	particles.Rate = 20
-	particles.Parent = field
-	table.insert(MapBuilder.portals, field)
-	return field
-end
-
 local function buildHub(parent: Instance)
 	local hub = folder("Hub", parent)
 
@@ -473,136 +363,133 @@ local function buildHub(parent: Instance)
 	spawnLocation.Parent = hub
 	MapBuilder.worldSpawns.City = CFrame.new(Layout.SPAWN)
 
-	-- Statue: giant Papa Frita Cool on a pedestal
+	-- Plaza rings, statue and the title sign
+	disc(
+		"PlazaRing",
+		Vector3.zero,
+		70,
+		0.2,
+		1,
+		Color3.fromRGB(205, 200, 190),
+		Enum.Material.Pavement,
+		hub
+	)
+	disc(
+		"PlazaInner",
+		Vector3.zero,
+		30,
+		0.3,
+		1,
+		Color3.fromRGB(235, 225, 200),
+		Enum.Material.Marble,
+		hub
+	)
 	part({
 		name = "Pedestal",
-		size = Vector3.new(8, 26, 26),
-		cframe = CFrame.new(0, 4, 0) * CFrame.Angles(0, 0, math.pi / 2),
-		color = STONE,
+		size = Vector3.new(6, 24, 24),
+		cframe = CFrame.new(0, 3, 0) * CFrame.Angles(0, 0, math.pi / 2),
+		color = Color3.fromRGB(240, 235, 225),
 		material = Enum.Material.Marble,
 		shape = Enum.PartType.Cylinder,
 		parent = hub,
 	})
-	local coolDef = Papas.get(Papas.STATUE)
-	if coolDef then
-		local statue = PapaModels.build(coolDef, { scale = 5, effects = false })
+	part({
+		name = "PedestalTop",
+		size = Vector3.new(2, 18, 18),
+		cframe = CFrame.new(0, 7, 0) * CFrame.Angles(0, 0, math.pi / 2),
+		color = Color3.fromRGB(110, 200, 255),
+		material = Enum.Material.Neon,
+		shape = Enum.PartType.Cylinder,
+		parent = hub,
+	})
+	local statueDef = Papas.get(Papas.STATUE)
+	if statueDef then
+		local statue = PapaModels.build(statueDef, { scale = 4, effects = false })
 		statue.Name = "Statue"
 		statue:PivotTo(
 			CFrame.new(0, 8, 0)
 				* CFrame.Angles(0, math.pi, 0)
-				* CFrame.new(0, PapaModels.HEIGHT * 5 / 2, 0)
+				* CFrame.new(0, PapaModels.FOOT_OFFSET * statueDef.scale * 4, 0)
 		)
 		statue.Parent = hub
 	end
+	local titleBoard = part({
+		name = "TitleSign",
+		size = Vector3.new(22, 6, 1),
+		cframe = CFrame.new(0, 4.5, 13) * CFrame.Angles(math.rad(-10), 0, 0),
+		color = Color3.fromRGB(34, 37, 48),
+		parent = hub,
+	})
+	local title = Kit.text(
+		titleBoard,
+		{ text = "STEAL A PAPA FRITA", face = Enum.NormalId.Back, color = GOLD, stroke = true }
+	)
+	title.FontFace = Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.Heavy)
 
 	buildConveyor(hub, "City", Vector3.zero, Layout.CONVEYOR_RADIUS, 28)
 	buildTrack(hub)
 
-	kiosk(hub, "Shop", "Shop", Layout.SHOP, ORANGE, "SHOP")
-	kiosk(hub, "Index", "Index", Layout.INDEX, Color3.fromRGB(47, 164, 255), "COLLECTION")
-
-	-- Rebirth temple
-	local temple = Instance.new("Model")
-	temple.Name = "RebirthTemple"
-	temple.Parent = hub
-	local templeCf = CFrame.lookAt(Layout.REBIRTH, Vector3.zero)
-	part({
-		name = "Steps",
-		size = Vector3.new(30, 2, 22),
-		cframe = templeCf * CFrame.new(0, 1, 0),
-		color = Color3.new(1, 1, 1),
-		material = Enum.Material.Marble,
-		parent = temple,
-	})
-	for x = -1, 1, 2 do
-		for z = -1, 1, 2 do
-			part({
-				name = "Column",
-				size = Vector3.new(16, 2.4, 2.4),
-				cframe = templeCf
-					* CFrame.new(x * 12, 10, z * 8)
-					* CFrame.Angles(0, 0, math.pi / 2),
-				color = Color3.new(1, 1, 1),
-				material = Enum.Material.Marble,
-				shape = Enum.PartType.Cylinder,
-				parent = temple,
-			})
-		end
+	-- Landmarks round the plaza (concept-art layout: Space at the top, Shop at the bottom)
+	local function landmarkCf(angleDeg: number): CFrame
+		local a = math.rad(angleDeg)
+		local position = Vector3.new(math.cos(a), 0, math.sin(a)) * Layout.LANDMARK_RADIUS
+		return CFrame.lookAt(position, Vector3.zero)
 	end
-	local templeRoof = part({
-		name = "Roof",
-		size = Vector3.new(32, 3, 24),
-		cframe = templeCf * CFrame.new(0, 19.5, 0),
-		color = Color3.fromRGB(180, 76, 255),
-		parent = temple,
-	})
-	label(templeRoof, "REBIRTH", Enum.NormalId.Front, CREAM, Color3.fromRGB(180, 76, 255))
-	local altar = part({
-		name = "Altar",
-		size = Vector3.new(6, 4, 6),
-		cframe = templeCf * CFrame.new(0, 4, 0),
-		color = Color3.fromRGB(180, 76, 255),
-		material = Enum.Material.Neon,
-		parent = temple,
-	})
-	altar:SetAttribute("OpenUI", "Rebirth")
-	addPrompt(altar, "Rebirth", "Temple", 0, 14)
-
-	-- Leaderboards
-	local boardKinds = {
-		{ "Speed", "TOP SPEED" },
-		{ "Coins", "TOP CASH" },
-		{ "Rebirths", "TOP REBIRTHS" },
+	local landmarks = folder("Landmarks", hub)
+	local gates: { { angle: number, id: string } } = {
+		{ angle = 180, id = "Desert" },
+		{ angle = 225, id = "Volcano" },
+		{ angle = 270, id = "Space" },
+		{ angle = 315, id = "Frozen" },
 	}
-	for i, kind in boardKinds do
-		local position = Layout.BOARDS + Vector3.new((i - 2) * 22, 11, 0)
-		local cf = CFrame.lookAt(position, Vector3.new(0, position.Y, 0))
-		local board = part({
-			name = "Board_" .. kind[1],
-			size = Vector3.new(18, 20, 1),
-			cframe = cf,
-			color = BROWN,
-			parent = hub,
-		})
-		part({
-			name = "BoardLeg",
-			size = Vector3.new(1.5, 1, 1.5),
-			cframe = cf * CFrame.new(0, -10.5, 0),
-			color = BROWN,
-			parent = hub,
-		})
-		local gui = Instance.new("SurfaceGui")
-		gui.Face = Enum.NormalId.Front
-		gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-		gui.PixelsPerStud = 30
-		gui.LightInfluence = 0
-		gui.Parent = board
-		local frame = Instance.new("Frame")
-		frame.Name = "Content"
-		frame.Size = UDim2.fromScale(1, 1)
-		frame.BackgroundColor3 = CREAM
-		frame.Parent = gui
-		local titleLabel = Instance.new("TextLabel")
-		titleLabel.Name = "Title"
-		titleLabel.Size = UDim2.fromScale(1, 0.12)
-		titleLabel.BackgroundColor3 = GOLD
-		titleLabel.Font = Enum.Font.FredokaOne
-		titleLabel.TextScaled = true
-		titleLabel.TextColor3 = BROWN
-		titleLabel.Text = kind[2]
-		titleLabel.Parent = frame
-		MapBuilder.boards[kind[1]] = frame
-	end
-
-	-- Portals to the four other worlds
-	local portalWorlds = { "Desert", "Frozen", "Volcano", "Space" }
-	for i, worldId in portalWorlds do
-		local def = Worlds.get(worldId)
+	for _, g in gates do
+		local def = Worlds.get(g.id)
 		if def then
-			local position = Layout.PORTALS_CENTER + Vector3.new((i - 2.5) * 26, 0, 0)
-			local cf = CFrame.lookAt(position, Vector3.new(0, 0, 0))
-			buildPortal(hub, worldId, cf, def.color, def.name)
+			local field = Landmarks.worldGate(
+				landmarks,
+				landmarkCf(g.angle),
+				g.id,
+				string.upper(def.name),
+				g.id :: any
+			)
+			table.insert(MapBuilder.portals, field)
 		end
+	end
+	Landmarks.city(landmarks, landmarkCf(0))
+	MapBuilder.boards = Landmarks.leaderboards(landmarks, landmarkCf(45))
+	Landmarks.shop(landmarks, landmarkCf(90))
+	Landmarks.rebirth(landmarks, landmarkCf(135))
+
+	-- Paths: to every landmark, and along every base bridge to the track
+	local paths = folder("Paths", hub)
+	local function path(angleDeg: number, fromR: number, toR: number, width: number)
+		local a = math.rad(angleDeg)
+		local dir = Vector3.new(math.cos(a), 0, math.sin(a))
+		local mid = dir * (fromR + toR) / 2
+		part({
+			name = "Path",
+			size = Vector3.new(width, 0.4, toR - fromR),
+			cframe = CFrame.lookAt(
+				mid + Vector3.new(0, 0.2, 0),
+				mid + Vector3.new(0, 0.2, 0) + dir
+			),
+			color = Color3.fromRGB(215, 205, 185),
+			material = Enum.Material.Pavement,
+			parent = paths,
+		})
+		local side = Vector3.new(-dir.Z, 0, dir.X)
+		local r = fromR + 6
+		while r < toR - 2 do
+			Landmarks.lamp(paths, dir * r + side * (width / 2 + 1.5))
+			Landmarks.lamp(paths, dir * r - side * (width / 2 + 1.5))
+			r += 26
+		end
+	end
+	for angle = 0, 315, 45 do
+		path(angle, 70, Layout.LANDMARK_RADIUS - 14, 12)
+	end
+	for i = 0, Layout.PLOT_COUNT - 1 do
+		path(22.5 + i * 45, 70, Layout.TRACK_INNER, 10)
 	end
 
 	-- Bridges to the plots
@@ -626,49 +513,82 @@ local function buildHub(parent: Instance)
 		})
 	end
 
-	-- Decorative trees around the plaza
-	for i = 1, 14 do
-		local angle = i / 14 * math.pi * 2 + 0.2
-		local r = 128 + (i % 3) * 5
-		local position = Vector3.new(math.cos(angle) * r, 0, math.sin(angle) * r)
-		local near = false
-		for _, special in
-			{
-				Layout.SHOP,
-				Layout.INDEX,
-				Layout.REBIRTH,
-				Layout.PORTALS_CENTER,
-				Layout.BOARDS,
-			}
-		do
-			if (special - position).Magnitude < 40 then
-				near = true
-			end
+	-- Scenery: voxel trees between the landmarks, a fence round the island edge,
+	-- waterfalls pouring off the cliffs.
+	local scenery = folder("Scenery", hub)
+	local random = Random.new(7)
+	for i = 0, 15 do
+		local angle = i * 22.5 + 11.25
+		for _, r in { 158, 174 } do
+			local a = math.rad(angle + random:NextNumber(-3, 3))
+			Landmarks.voxelTree(
+				scenery,
+				Vector3.new(math.cos(a), 0, math.sin(a)) * (r + random:NextNumber(-3, 3)),
+				random:NextNumber(0.9, 1.25)
+			)
 		end
-		if not near then
-			part({
-				name = "Trunk",
-				size = Vector3.new(2, 10, 2),
-				cframe = CFrame.new(position + Vector3.new(0, 5, 0)),
-				color = Color3.fromRGB(120, 80, 50),
-				material = Enum.Material.Wood,
-				parent = hub,
-			})
-			part({
-				name = "Leaves",
-				size = Vector3.new(10, 10, 10),
-				cframe = CFrame.new(position + Vector3.new(0, 12, 0)),
-				color = Color3.fromRGB(70, 170, 60),
-				material = Enum.Material.Grass,
-				shape = Enum.PartType.Ball,
-				parent = hub,
-			})
+	end
+	for i = 0, Layout.PLOT_COUNT - 1 do
+		local a0 = math.rad(22.5 + i * 45 + 4)
+		local a1 = math.rad(22.5 + (i + 1) * 45 - 4)
+		local steps = 4
+		for k = 0, steps - 1 do
+			local ta = a0 + (a1 - a0) * k / steps
+			local tb = a0 + (a1 - a0) * (k + 1) / steps
+			local r = Layout.HUB_RADIUS - 2
+			Landmarks.fence(
+				scenery,
+				Vector3.new(math.cos(ta), 0, math.sin(ta)) * r,
+				Vector3.new(math.cos(tb), 0, math.sin(tb)) * r
+			)
 		end
+	end
+	for _, angle in { 10, 100, 190, 280 } do
+		local a = math.rad(angle)
+		local dir = Vector3.new(math.cos(a), 0, math.sin(a))
+		local fall = part({
+			name = "Waterfall",
+			size = Vector3.new(10, 60, 1),
+			cframe = CFrame.lookAt(
+				dir * (Layout.HUB_RADIUS + 1) - Vector3.new(0, 30, 0),
+				Vector3.new(0, -30, 0)
+			),
+			color = Color3.fromRGB(110, 190, 255),
+			material = Enum.Material.Glass,
+			transparency = 0.25,
+			collide = false,
+			parent = scenery,
+		})
+		fall.CanQuery = false
+		part({
+			name = "Stream",
+			size = Vector3.new(10, 0.3, 22),
+			cframe = CFrame.lookAt(
+				dir * (Layout.HUB_RADIUS - 10) + Vector3.new(0, 0.1, 0),
+				dir * Layout.HUB_RADIUS + Vector3.new(0, 0.1, 0)
+			),
+			color = Color3.fromRGB(110, 190, 255),
+			material = Enum.Material.Glass,
+			transparency = 0.2,
+			collide = false,
+			parent = scenery,
+		})
+		local mist = Instance.new("ParticleEmitter")
+		mist.Color = ColorSequence.new(Color3.fromRGB(220, 240, 255))
+		mist.Rate = 20
+		mist.Speed = NumberRange.new(3, 6)
+		mist.Lifetime = NumberRange.new(1, 2)
+		mist.Size = NumberSequence.new(2, 0)
+		mist.Transparency = NumberSequence.new(0.4, 1)
+		mist.EmissionDirection = Enum.NormalId.Bottom
+		mist.Parent = fall
 	end
 
 	-- Secret 1: room behind the waterfall (west rock wall inside the hub)
 	local secret = folder("Cascada", hub)
-	local wallCf = CFrame.new(-60, 0, -95) * CFrame.Angles(0, math.rad(30), 0)
+	local caveAngle = math.rad(240)
+	local cavePos = Vector3.new(math.cos(caveAngle), 0, math.sin(caveAngle)) * 168
+	local wallCf = CFrame.lookAt(cavePos, Vector3.zero)
 	part({
 		name = "Cliff",
 		size = Vector3.new(30, 26, 16),
@@ -1068,9 +988,8 @@ local function buildWorlds(parent: Instance)
 			buildConveyor(f, def.id, center, 45, 24)
 			local spawnCf = CFrame.new(center + Vector3.new(0, 3, 95))
 			MapBuilder.worldSpawns[def.id] = spawnCf
-			local returnCf =
-				CFrame.lookAt(center + Vector3.new(0, 0, 112), center + Vector3.new(0, 0, 200))
-			buildPortal(f, "City", returnCf, GOLD, "BACK")
+			local returnCf = CFrame.lookAt(center + Vector3.new(0, 0, 118), center)
+			table.insert(MapBuilder.portals, Landmarks.returnGate(f, returnCf, def.id :: any))
 			local _, title = sign(
 				f,
 				def.name,

@@ -4,9 +4,10 @@
 
 local Layout = {}
 
-Layout.HUB_RADIUS = 175
-Layout.TRACK_INNER = 150
-Layout.TRACK_OUTER = 168
+Layout.HUB_RADIUS = 215
+Layout.TRACK_INNER = 188
+Layout.TRACK_OUTER = 206
+Layout.LANDMARK_RADIUS = 135
 Layout.TRACK_GATES = 8
 
 Layout.PLOT_COUNT = 8
@@ -14,7 +15,7 @@ Layout.PLOT_RADIUS = 290
 Layout.PLOT_SIZE = Vector3.new(96, 1, 72)
 Layout.PLOT_LANDING = 9 -- depth of the stone landing in front of each base door
 
-Layout.SPAWN = Vector3.new(0, 3, 95)
+Layout.SPAWN = Vector3.new(0, 3, 62)
 Layout.STATUE = Vector3.new(0, 0, 0)
 Layout.CONVEYOR_RADIUS = 48
 
@@ -28,13 +29,6 @@ local WORLD_CENTERS: { [string]: Vector3 } = {
 }
 Layout.WORLD_CENTERS = table.freeze(WORLD_CENTERS)
 Layout.WORLD_RADIUS = 130
-
--- Hub buildings
-Layout.SHOP = Vector3.new(105, 0, -40)
-Layout.INDEX = Vector3.new(105, 0, 40)
-Layout.REBIRTH = Vector3.new(0, 0, -115)
-Layout.BOARDS = Vector3.new(-60, 0, 110)
-Layout.PORTALS_CENTER = Vector3.new(0, 0, 130)
 
 -- Returns the CFrame of plot i (1..PLOT_COUNT), facing the hub centre.
 function Layout.plotCFrame(i: number): CFrame
