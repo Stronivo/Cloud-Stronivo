@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Layout = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Layout"))
 local Kit = require(script.Parent.Kit)
+local Landmarks = require(script.Parent.Landmarks)
 
 local P = Kit.Palette
 
@@ -65,7 +66,8 @@ function Base.build(parent: Instance, index: number): PlotRefs
 			size = s,
 			cframe = c,
 			color = P.Accent,
-			material = Enum.Material.SmoothPlastic,
+			material = Enum.Material.Neon, -- glowing trim, like the concept art
+			castShadow = false,
 			parent = container,
 		})
 		a:SetAttribute("Role", name)
@@ -304,6 +306,10 @@ function Base.build(parent: Instance, index: number): PlotRefs
 			parent = entrance,
 		})
 	end
+	-- Street lamps at the corners of the landing
+	for side = -1, 1, 2 do
+		Landmarks.lamp(entrance, (cf * CFrame.new(side * (doorHalf + 3), 0, -halfZ - 7.5)).Position)
+	end
 	-- Lock panel just inside, right of the door
 	local lockButton = Kit.part({
 		name = "LockButton",
@@ -378,8 +384,38 @@ function Base.build(parent: Instance, index: number): PlotRefs
 		material = Enum.Material.SmoothPlastic,
 		parent = roof,
 	})
-	local signLabel = Kit.text(signPart, { text = "AVAILABLE", color = P.Cream })
+	local signLabel = Kit.text(
+		signPart,
+		{ text = "AVAILABLE", color = Color3.fromRGB(235, 245, 255), stroke = true }
+	)
+	signLabel.FontFace =
+		Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.Heavy)
 	signLabel.Name = "FrontLabel"
+	local signGlow = Instance.new("UIGradient")
+	signGlow.Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(150, 200, 255))
+	signGlow.Rotation = 90
+	signGlow.Parent = signLabel
+	-- Gold crown on top of the sign
+	local crownCf = at(0, HEIGHT + 7.2, -halfZ - 1)
+	Kit.cylinder("CrownBand", crownCf, 4.4, 1.2, P.Accent, Enum.Material.Metal, roof)
+	for i = -2, 2 do
+		Kit.part({
+			name = "CrownSpike",
+			size = Vector3.new(0.7, 1.6 - math.abs(i) * 0.25, 0.7),
+			cframe = crownCf * CFrame.new(i * 0.95, 1.2, 0) * CFrame.Angles(0, math.rad(45), 0),
+			color = P.Accent,
+			material = Enum.Material.Metal,
+			parent = roof,
+		})
+	end
+	Kit.part({
+		name = "CrownGem",
+		size = Vector3.new(0.6, 0.6, 0.3),
+		cframe = crownCf * CFrame.new(0, 0, -2.25),
+		color = P.Red,
+		material = Enum.Material.Neon,
+		parent = roof,
+	})
 	accent("SignTrim", Vector3.new(34.6, 0.4, 1.2), at(0, HEIGHT + 1, -halfZ - 1), roof)
 	accent("SignTrim", Vector3.new(34.6, 0.4, 1.2), at(0, HEIGHT + 6, -halfZ - 1), roof)
 
@@ -421,6 +457,19 @@ function Base.build(parent: Instance, index: number): PlotRefs
 		material = Enum.Material.Wood,
 		parent = backdrop,
 	})
+	local hallSign = Kit.part({
+		name = "HallSign",
+		size = Vector3.new(24, 2.6, 0.3),
+		cframe = at(0, 13.1, panelZ - 0.1),
+		color = P.Ink,
+		parent = backdrop,
+	})
+	local hallText = Kit.text(
+		hallSign,
+		{ text = "PAPA FRITAS", color = Color3.fromRGB(235, 245, 255), stroke = true }
+	)
+	hallText.FontFace =
+		Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.Heavy)
 
 	-- Display hall: two tiers of pedestals along the back wall
 	local hall = Kit.folder("DisplayHall", model)
@@ -650,6 +699,28 @@ function Base.build(parent: Instance, index: number): PlotRefs
 		parent = services,
 	})
 	Kit.text(collectLabel, { text = "COLLECT", face = Enum.NormalId.Top, color = P.Ink })
+	-- Hanging "COLLECT MONEY" board over the pad
+	local collectSign = Kit.part({
+		name = "CollectSign",
+		size = Vector3.new(9, 3.4, 0.4),
+		cframe = at(collectX, 10.5, collectZ),
+		color = P.Ink,
+		parent = services,
+	})
+	local collectText =
+		Kit.text(collectSign, { text = "COLLECT MONEY", color = P.Accent, stroke = true })
+	collectText.FontFace =
+		Font.new("rbxasset://fonts/families/BuilderSans.json", Enum.FontWeight.Heavy)
+	for side = -1, 1, 2 do
+		Kit.part({
+			name = "SignChain",
+			size = Vector3.new(0.12, HEIGHT - 12.2, 0.12),
+			cframe = at(collectX + side * 3.6, (HEIGHT + 12.2) / 2, collectZ),
+			color = P.Frame,
+			material = Enum.Material.Metal,
+			parent = services,
+		})
+	end
 
 	local kioskX, kioskZ = halfX - 6, -6
 	local upgradeStation = Kit.part({
