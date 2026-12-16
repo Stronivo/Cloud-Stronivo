@@ -286,6 +286,123 @@ function Landmarks.flowerBed(parent: Instance, position: Vector3, seed: number)
 	)
 end
 
+-- One themed prop for a world island (deterministic from seed).
+function Landmarks.worldProp(parent: Instance, position: Vector3, theme: string, seed: number)
+	local random = Random.new(seed)
+	local kind = seed % 3
+	if theme == "Desert" then
+		if kind == 0 then
+			Landmarks.palm(parent, position)
+		else
+			local rock = Color3.fromRGB(205, 160, 100)
+			box(
+				parent,
+				"DesertRock",
+				Vector3.new(6, 4, 5) * random:NextNumber(0.8, 1.6),
+				CFrame.new(position + Vector3.new(0, 1.5, 0))
+					* CFrame.Angles(0.1, random:NextNumber(0, 6), 0.15),
+				rock,
+				Enum.Material.Sandstone
+			)
+			Kit.part({
+				name = "Cactus",
+				size = Vector3.new(1.4, 5, 1.4),
+				cframe = CFrame.new(position + Vector3.new(4, 2.5, 2)),
+				color = Color3.fromRGB(70, 150, 70),
+				material = Enum.Material.Grass,
+				parent = parent,
+			})
+		end
+	elseif theme == "Frozen" then
+		if kind == 0 then
+			local m = Kit.model("SnowTree", parent)
+			box(
+				m,
+				"Trunk",
+				Vector3.new(1.4, 4, 1.4),
+				CFrame.new(position + Vector3.new(0, 2, 0)),
+				Color3.fromRGB(110, 80, 60),
+				Enum.Material.WoodPlanks
+			)
+			for i = 0, 2 do
+				local w = 7 - i * 2
+				box(
+					m,
+					"Pine",
+					Vector3.new(w, 2.4, w),
+					CFrame.new(position + Vector3.new(0, 4.5 + i * 2.4, 0)),
+					Color3.fromRGB(60, 120, 90),
+					Enum.Material.Grass
+				)
+				box(
+					m,
+					"Snow",
+					Vector3.new(w - 0.6, 0.5, w - 0.6),
+					CFrame.new(position + Vector3.new(0, 5.9 + i * 2.4, 0)),
+					Color3.fromRGB(245, 250, 255),
+					Enum.Material.Snow
+				)
+			end
+		else
+			for i = 0, 2 do
+				local spike = Kit.part({
+					name = "IceSpike",
+					size = Vector3.new(1.6, 5 + i * 2, 1.6),
+					cframe = CFrame.new(position + Vector3.new(i * 2 - 2, (5 + i * 2) / 2, i))
+						* CFrame.Angles(0, 0, (i - 1) * 0.2),
+					color = Color3.fromRGB(180, 225, 255),
+					material = Enum.Material.Glass,
+					transparency = 0.15,
+					parent = parent,
+				})
+				spike.Reflectance = 0.2
+			end
+		end
+	elseif theme == "Volcano" then
+		local rock = Color3.fromRGB(55, 40, 40)
+		box(
+			parent,
+			"LavaRock",
+			Vector3.new(7, 5, 6) * random:NextNumber(0.8, 1.5),
+			CFrame.new(position + Vector3.new(0, 2, 0))
+				* CFrame.Angles(0.2, random:NextNumber(0, 6), 0.1),
+			rock,
+			Enum.Material.Basalt
+		)
+		neon(
+			parent,
+			"LavaCrack",
+			Vector3.new(0.6, 0.3, 7),
+			CFrame.new(position + Vector3.new(3, 0.2, 3))
+				* CFrame.Angles(0, random:NextNumber(0, 6), 0),
+			Color3.fromRGB(255, 110, 30)
+		)
+	else
+		local color = if kind == 0
+			then Color3.fromRGB(170, 90, 255)
+			else Color3.fromRGB(90, 220, 255)
+		for i = 0, 2 do
+			local crystal = neon(
+				parent,
+				"Crystal",
+				Vector3.new(1.6, 4 + i * 1.5, 1.6),
+				CFrame.new(position + Vector3.new(i * 1.6 - 1.6, 2 + i * 0.7, 0))
+					* CFrame.Angles(0, math.rad(45), (i - 1) * 0.25),
+				color
+			)
+			crystal.Transparency = 0.15
+		end
+		box(
+			parent,
+			"MoonRock",
+			Vector3.new(4, 2, 4),
+			CFrame.new(position + Vector3.new(0, 0.8, 3)),
+			Color3.fromRGB(80, 75, 110),
+			Enum.Material.Slate
+		)
+	end
+end
+
 function Landmarks.lamp(parent: Instance, position: Vector3)
 	local lamp = Kit.model("Lamp", parent)
 	box(

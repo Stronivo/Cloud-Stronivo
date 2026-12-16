@@ -1003,6 +1003,17 @@ local function buildWorlds(parent: Instance)
 				def.color
 			)
 			title.Name = "WorldTitle"
+			-- themed props scattered round the island (not on the arrival side)
+			for i = 0, 17 do
+				local a = math.rad(120 + i * 17 + (i % 3) * 4)
+				local r = 62 + (i % 4) * 15
+				Landmarks.worldProp(
+					f,
+					center + Vector3.new(math.cos(a) * r, 0, math.sin(a) * r),
+					def.id,
+					i + 1
+				)
+			end
 			if def.id == "Desert" then
 				buildDesert(f, center)
 			elseif def.id == "Frozen" then
