@@ -1,5 +1,5 @@
 --!strict
--- Secrets: Papa Frita Fantasma floats in the hidden room under the desert pyramid
+-- Secrets: The Forgotten Papa floats in the hidden room under the desert pyramid
 -- (free to catch, once per 30 min per player) and the PAPOI! easter-egg button
 -- behind the waterfall.
 
@@ -25,13 +25,13 @@ local SecretService = {}
 local fantasmaCooldown: { [number]: number } = {} -- userId -> os.clock()
 local papoiClaimed: { [number]: boolean } = {}
 
-local function setupFantasma()
-	local def = Papas.get("Fantasma")
+local function setupForgotten()
+	local def = Papas.get(Papas.SECRET_ROOM)
 	if not def then
 		return
 	end
 	local model = PapaModels.build(def)
-	model.Name = "SecretFantasma"
+	model.Name = "SecretForgotten"
 	model:PivotTo(MapBuilder.fantasmaSpot * CFrame.new(0, 1, 0))
 	model.Parent = MapBuilder.root
 	local prompt = Instance.new("ProximityPrompt")
@@ -98,7 +98,7 @@ local function setupPapoi()
 end
 
 function SecretService.start(_self: any)
-	setupFantasma()
+	setupForgotten()
 	setupPapoi()
 end
 

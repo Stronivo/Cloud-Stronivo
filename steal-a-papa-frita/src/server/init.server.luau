@@ -11,7 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Remotes")).setup()
 
 -- Systems whose init() others depend on run first, in this order.
-local FIRST = { "MapBuilder", "DataService" }
+local FIRST = { "MeshService", "MapBuilder", "DataService" }
 
 local systemsFolder = script:FindFirstChild("Systems")
 local systems: { [string]: System } = {}

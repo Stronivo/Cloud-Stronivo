@@ -483,7 +483,7 @@ local function buildHub(parent: Instance)
 		shape = Enum.PartType.Cylinder,
 		parent = hub,
 	})
-	local coolDef = Papas.get("Cool")
+	local coolDef = Papas.get(Papas.STATUE)
 	if coolDef then
 		local statue = PapaModels.build(coolDef, { scale = 5, effects = false })
 		statue.Name = "Statue"
@@ -836,7 +836,7 @@ local function buildDesert(f: Folder, center: Vector3)
 		parent = f,
 	})
 	exitPad:SetAttribute("TeleportTo", pyramidCenter + Vector3.new(0, 3, -32))
-	-- Rey spot in the corner opposite Fantasma: both prompts use E and the nearer
+	-- Ultimate Papa spot in the corner opposite the Forgotten Papa: both prompts use E and the nearer
 	-- one wins, so they must not share the spot where the drop lands you.
 	table.insert(MapBuilder.secretSpots, CFrame.new(roomCenter + Vector3.new(7, 3, -7)))
 	MapBuilder.fantasmaSpot = CFrame.new(roomCenter + Vector3.new(-6, 3, -6))

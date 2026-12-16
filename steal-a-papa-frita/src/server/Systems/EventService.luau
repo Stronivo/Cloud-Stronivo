@@ -133,16 +133,16 @@ local function startInvasion(duration: number)
 end
 
 ---------------------------------------------------------------------------
--- SECRET FRY: El Rey de las Papas waits in a secret spot, first buyer wins.
+-- SECRET FRY: Ultimate Papa waits in a secret spot, first buyer wins.
 
 local function startSecretFry()
-	local def = Papas.get("Rey")
+	local def = Papas.get(Papas.SECRET_EVENT)
 	if not def or #MapBuilder.secretSpots == 0 then
 		return
 	end
 	local spotIndex = random:NextInteger(1, #MapBuilder.secretSpots)
 	local model = PapaModels.build(def)
-	model.Name = "SecretRey"
+	model.Name = "SecretUltimate"
 	model:PivotTo(
 		MapBuilder.secretSpots[spotIndex] * CFrame.new(0, PapaModels.FOOT_OFFSET * def.scale - 3, 0)
 	)
@@ -197,10 +197,10 @@ local function startSecretFry()
 				PlotService.setHidden(player, slot, false)
 			end
 		end
-		Notify.all(player.DisplayName .. " got the KING OF PAPAS!", "rare")
+		Notify.all(player.DisplayName .. " got ULTIMATE PAPA!", "rare")
 	end)
 	model.Parent = MapBuilder.papaFolder
-	Notify.all("Hint: the King is " .. SECRET_HINTS[spotIndex] .. "…", "rare")
+	Notify.all("Hint: Ultimate Papa is " .. SECRET_HINTS[spotIndex] .. "…", "rare")
 	table.insert(cleanup, function()
 		if not sold and model.Parent then
 			model:Destroy()
@@ -227,7 +227,7 @@ function EventService.run(def: Events.EventDef)
 	StateService.markAllDirty()
 
 	if def.id == "Viernes" then
-		ConveyorService.spawn("City", "Taco", false)
+		ConveyorService.spawn("City", "GoldenPotato", true)
 	elseif def.id == "Invasion" then
 		startInvasion(def.duration)
 	elseif def.id == "SecretFry" then

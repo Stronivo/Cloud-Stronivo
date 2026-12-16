@@ -12,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Papas = require(Shared.Config.Papas)
 local Signal = require(Shared.Signal)
 local Types = require(Shared.Types)
 local Upgrades = require(Shared.Config.Upgrades)
@@ -105,7 +106,12 @@ local function migrate(data: any): PlayerData
 	local maxSlots = Upgrades.slotCount(data.upgrades.Slots)
 	for i = #data.papas, 1, -1 do
 		local papa = data.papas[i]
-		if type(papa) ~= "table" or type(papa.slot) ~= "number" or papa.slot > maxSlots then
+		if
+			type(papa) ~= "table"
+			or type(papa.slot) ~= "number"
+			or papa.slot > maxSlots
+			or not Papas.get(papa.id) -- characters removed from the roster
+		then
 			table.remove(data.papas, i)
 		end
 	end

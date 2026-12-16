@@ -86,7 +86,7 @@ function CarryService.begin(player: Player, model: Model, options: CarryOptions)
 	end
 
 	local papaRoot = model.PrimaryPart :: BasePart
-	local scale = papaRoot.Size.Y / 2.6 -- carton height at scale 1 is 2.6
+	local scale = papaRoot.Size.Y / PapaModels.ROOT_HEIGHT
 	for _, d in model:GetDescendants() do
 		if d:IsA("BasePart") then
 			d.Anchored = false

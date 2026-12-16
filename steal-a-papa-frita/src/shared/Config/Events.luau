@@ -48,7 +48,7 @@ local LIST: { EventDef } = {
 	{
 		id = "SecretFry",
 		title = "SECRET FRY!",
-		description = "The King of Papas appeared in a secret spot…",
+		description = "Ultimate Papa appeared in a secret spot…",
 		duration = 90,
 		weight = 1,
 		color = Color3.fromRGB(226, 50, 31),
