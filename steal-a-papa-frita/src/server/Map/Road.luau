@@ -6,6 +6,7 @@
 -- Scenery keeps out of the "meadow" next to the road (|x| < MEADOW), where the
 -- wild Papa families graze, so chases are never blocked by props.
 
+local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Layout = require(ReplicatedStorage:WaitForChild("Shared"):WaitForChild("Layout"))
@@ -126,6 +127,19 @@ Road.STYLE = table.freeze({
 		archMat = Enum.Material.Grass,
 		glow = Color3.fromRGB(150, 255, 120),
 	},
+	City = {
+		ground = Color3.fromRGB(120, 175, 90),
+		groundMat = Enum.Material.Grass,
+		road = Color3.fromRGB(70, 72, 80),
+		roadMat = Enum.Material.Asphalt,
+		edge = Color3.fromRGB(235, 235, 225),
+		rock = Color3.fromRGB(120, 120, 135),
+		rockMat = Enum.Material.Slate,
+		cliffTop = Color3.fromRGB(100, 170, 80),
+		arch = Color3.fromRGB(60, 65, 80),
+		archMat = Enum.Material.Metal,
+		glow = Color3.fromRGB(255, 200, 60),
+	},
 	Volcano = {
 		ground = Color3.fromRGB(70, 45, 40),
 		groundMat = Enum.Material.Basalt,
@@ -229,7 +243,7 @@ function Road.reserve(position: Vector3, radius: number)
 	table.insert(reserved, { position = Vector3.new(position.X, 0, position.Z), radius = radius })
 end
 
-local function isFree(position: Vector3): boolean
+function Road.isFree(position: Vector3): boolean
 	for _, area in reserved do
 		if (Vector3.new(position.X, 0, position.Z) - area.position).Magnitude < area.radius then
 			return false
@@ -239,13 +253,13 @@ local function isFree(position: Vector3): boolean
 end
 
 -- Random free point on one side of the road, outside the meadow.
-local function sidePoint(random: Random, s0: number, s1: number): Vector3
+function Road.sidePoint(random: Random, s0: number, s1: number): Vector3
 	local point = Vector3.zero
 	for _ = 1, 12 do
 		local side = if random:NextNumber() < 0.5 then -1 else 1
 		local x = side * random:NextNumber(MEADOW + 4, HALF - 14)
 		point = Layout.point(random:NextNumber(s0 + 12, s1 - 12), x)
-		if isFree(point) then
+		if Road.isFree(point) then
 			break
 		end
 	end
@@ -561,9 +575,11 @@ local function windmill(parent: Instance, cf: CFrame, seed: number)
 	)
 	local hub = cf * CFrame.new(0, 24, -5.5)
 	local angle = seed * 0.7
+	-- the blades turn on the client (WorldAnimator spins models tagged "Spin")
+	local blades = Kit.model("Blades", m)
 	for i = 0, 3 do
 		box(
-			m,
+			blades,
 			"Blade",
 			Vector3.new(3, 14, 0.4),
 			hub * CFrame.Angles(0, 0, angle + i * math.pi / 2) * CFrame.new(0, 7.5, 0),
@@ -571,6 +587,10 @@ local function windmill(parent: Instance, cf: CFrame, seed: number)
 			Enum.Material.Fabric
 		)
 	end
+	blades.WorldPivot = hub
+	blades:SetAttribute("SpinSpeed", 0.7)
+	blades:SetAttribute("SpinAxis", Vector3.new(0, 0, 1))
+	CollectionService:AddTag(blades, "Spin")
 end
 
 local function field(parent: Instance, center: Vector3, seed: number)
@@ -866,15 +886,15 @@ function Road.scenery(parent: Instance, zone: string, s0: number, s1: number, se
 			Road.reserve(Layout.point(s0 + 60 + i * 80, 110), 22)
 		end
 		for _ = 1, 10 do
-			hayBale(parent, sidePoint(random, s0, s1))
+			hayBale(parent, Road.sidePoint(random, s0, s1))
 		end
 		for _ = 1, 16 do
-			Landmarks.voxelTree(parent, sidePoint(random, s0, s1), random:NextNumber(0.9, 1.3))
+			Landmarks.voxelTree(parent, Road.sidePoint(random, s0, s1), random:NextNumber(0.9, 1.3))
 		end
 		count = 0
 	elseif zone == "Candy" then
 		for i = 1, count do
-			local p = sidePoint(random, s0, s1)
+			local p = Road.sidePoint(random, s0, s1)
 			local kind = i % 4
 			if kind == 0 then
 				lollipop(parent, p, seed + i)
@@ -889,12 +909,17 @@ function Road.scenery(parent: Instance, zone: string, s0: number, s1: number, se
 		count = 0
 	elseif zone == "Mushroom" then
 		for i = 1, count do
-			mushroom(parent, sidePoint(random, s0, s1), seed + i, if i % 5 == 0 then 1.8 else 1)
+			mushroom(
+				parent,
+				Road.sidePoint(random, s0, s1),
+				seed + i,
+				if i % 5 == 0 then 1.8 else 1
+			)
 		end
 		count = 0
 	elseif zone == "Jungle" then
 		for i = 1, count do
-			local p = sidePoint(random, s0, s1)
+			local p = Road.sidePoint(random, s0, s1)
 			if i % 3 == 0 then
 				bush(parent, p, Color3.fromRGB(60, 150, 55), random:NextNumber(4, 7))
 			else
@@ -912,7 +937,7 @@ function Road.scenery(parent: Instance, zone: string, s0: number, s1: number, se
 		end
 		-- snowmen
 		for _ = 1, 3 do
-			local p = sidePoint(random, s0, s1)
+			local p = Road.sidePoint(random, s0, s1)
 			for j, size in { 6, 4.5, 3 } do
 				ball(
 					parent,
@@ -926,11 +951,11 @@ function Road.scenery(parent: Instance, zone: string, s0: number, s1: number, se
 		end
 	elseif zone == "Volcano" then
 		for _ = 1, 8 do
-			lavaPool(parent, sidePoint(random, s0, s1), random:NextNumber(10, 18))
+			lavaPool(parent, Road.sidePoint(random, s0, s1), random:NextNumber(10, 18))
 		end
 	end
 	for i = 1, count do
-		Landmarks.worldProp(parent, sidePoint(random, s0, s1), zone, seed + i)
+		Landmarks.worldProp(parent, Road.sidePoint(random, s0, s1), zone, seed + i)
 	end
 end
 

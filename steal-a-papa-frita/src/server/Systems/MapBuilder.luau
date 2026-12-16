@@ -18,6 +18,7 @@ local Base = require(script.Parent.Parent.Map.Base)
 local Kit = require(script.Parent.Parent.Map.Kit)
 local Landmarks = require(script.Parent.Parent.Map.Landmarks)
 local Road = require(script.Parent.Parent.Map.Road)
+local Biomes = require(script.Parent.Parent.Map.Biomes)
 
 export type PlotRefs = Base.PlotRefs
 
@@ -266,6 +267,118 @@ local function mainGate(parent: Instance)
 	end
 end
 
+-- The plaza in front of the main gate: a round fountain on the road with a giant,
+-- animated Papa Frita mascot in the middle (the client animates PapaMap.Home.Mascot).
+local PLAZA_S = 500
+
+local function buildPlaza(parent: Instance)
+	local f = folder("Plaza", parent)
+	local center = Layout.point(PLAZA_S, 0)
+	-- paving over the road and meadow (top 0.15, above the road)
+	part({
+		name = "Paving",
+		size = Vector3.new(76, 0.3, 96),
+		cframe = CFrame.new(center.X, 0, center.Z),
+		color = Color3.fromRGB(232, 222, 200),
+		material = Enum.Material.Cobblestone,
+		parent = f,
+	})
+	Kit.cylinder(
+		"PavingRing",
+		CFrame.new(center.X, 0.17, center.Z),
+		40,
+		0.1,
+		Color3.fromRGB(205, 160, 90),
+		Enum.Material.Pavement,
+		f
+	)
+	-- fountain basin
+	Kit.cylinder(
+		"Basin",
+		CFrame.new(center.X, 1.2, center.Z),
+		26,
+		2.4,
+		Color3.fromRGB(240, 235, 225),
+		Enum.Material.Marble,
+		f
+	)
+	local water = Kit.cylinder(
+		"Water",
+		CFrame.new(center.X, 2.3, center.Z),
+		23,
+		0.4,
+		Color3.fromRGB(90, 175, 245),
+		Enum.Material.Glass,
+		f
+	)
+	water.Transparency = 0.2
+	water.CanCollide = false
+	for i = 0, 7 do
+		local a = i / 8 * math.pi * 2
+		local p = center + Vector3.new(math.cos(a) * 10, 3, math.sin(a) * 10)
+		local jet = part({
+			name = "Jet",
+			size = Vector3.new(0.6, 0.6, 0.6),
+			cframe = CFrame.new(p),
+			color = Color3.fromRGB(200, 235, 255),
+			material = Enum.Material.Glass,
+			transparency = 0.5,
+			collide = false,
+			parent = f,
+		})
+		local spray = Instance.new("ParticleEmitter")
+		spray.Color = ColorSequence.new(Color3.fromRGB(210, 240, 255))
+		spray.Size = NumberSequence.new(0.5, 0.1)
+		spray.Transparency = NumberSequence.new(0.2, 1)
+		spray.Lifetime = NumberRange.new(0.8, 1.1)
+		spray.Speed = NumberRange.new(12, 14)
+		spray.SpreadAngle = Vector2.new(4, 4)
+		spray.Acceleration = Vector3.new(0, -30, 0)
+		spray.Rate = 25
+		spray.EmissionDirection = Enum.NormalId.Top
+		spray.Parent = jet
+	end
+	-- pedestal and the giant mascot
+	Kit.cylinder(
+		"MascotPedestal",
+		CFrame.new(center.X, 5, center.Z),
+		12,
+		6,
+		Color3.fromRGB(245, 240, 230),
+		Enum.Material.Marble,
+		f
+	)
+	Kit.cylinder(
+		"MascotGlow",
+		CFrame.new(center.X, 8.15, center.Z),
+		12.6,
+		0.3,
+		GOLD,
+		Enum.Material.Neon,
+		f
+	)
+	local def = Papas.get(Papas.STATUE)
+	if def then
+		local scale = 9
+		local mascot = PapaModels.build(def, { scale = scale, effects = false })
+		mascot.Name = "Mascot"
+		mascot.ModelStreamingMode = Enum.ModelStreamingMode.Persistent -- seen from the whole Home area
+		mascot:SetAttribute("MascotScale", scale)
+		-- faces the bases and the entrance (+Z)
+		mascot:PivotTo(
+			CFrame.lookAt(center, center + Vector3.new(0, 0, 1))
+				* CFrame.new(0, 8.3 + PapaModels.FOOT_OFFSET * def.scale * scale, 0)
+		)
+		mascot.Parent = parent
+	end
+	-- benches and planters round the plaza
+	for i = 0, 3 do
+		local a = math.rad(45 + i * 90)
+		local p = center + Vector3.new(math.cos(a) * 30, 0, math.sin(a) * 38)
+		Landmarks.flowerBed(f, p, 40 + i)
+	end
+end
+
 local function buildHome(parent: Instance)
 	local home = folder("Home", parent)
 	local style = Road.STYLE.Home
@@ -341,6 +454,7 @@ local function buildHome(parent: Instance)
 	end
 	Landmarks.shop(landmarks, facingRoad(-8, 1))
 	Landmarks.rebirth(landmarks, facingRoad(-8, -1))
+	buildPlaza(home)
 	-- Plaza before the main gate: Collection (Papas City) and Leaderboards
 	Landmarks.city(landmarks, facingRoad(500, -1))
 	MapBuilder.boards = Landmarks.leaderboards(landmarks, facingRoad(500, 1))
@@ -631,12 +745,39 @@ local function buildZones(parent: Instance)
 				Road.arch(f, s0 + 40, string.upper(def.name), style, 22)
 			end
 			Road.lampRow(f, s0, s1, 50)
+			Biomes.centreLine(
+				f,
+				s0,
+				s1,
+				if zone == "City"
+					then Color3.fromRGB(255, 210, 60)
+					else Color3.fromRGB(250, 248, 240)
+			)
+			if index > 1 then
+				Biomes.signpost(f, s0 - 15, 1, "BASE", def.name)
+			end
+			local nextZone = Layout.ZONE_ORDER[index + 1]
+			local nextStyle = nextZone and Road.STYLE[nextZone]
+			if nextStyle then
+				Biomes.blend(f, s1, style, nextStyle, index * 31)
+			end
 			if zone == "Farm" then
 				Road.reserve(Layout.point(s0 + 150, -(Layout.HALF_WIDTH - 30)), 26)
+				Biomes.valley(f, s0, s1, index * 100)
+			elseif zone == "City" then
+				Biomes.city(f, s0, s1, index * 100)
 			elseif zone == "Desert" then
 				Road.reserve(Layout.point(s0 + 150, -125), 40)
+				Biomes.canyonGate(f, s0)
+			elseif zone == "Frozen" then
+				Biomes.iceTunnel(f, s0)
+			elseif zone == "Volcano" then
+				Biomes.lava(f, s0, s1, index * 100)
 			end
-			Road.scenery(f, zone, s0, s1, index * 100)
+			-- City has its own skyline instead of random props
+			if zone ~= "City" then
+				Road.scenery(f, zone, s0, s1, index * 100)
+			end
 			MapBuilder.worldSpawns[zone] =
 				CFrame.lookAt(Layout.point(s0 + 20, 0, 3), Layout.point(s0 + 30, 0, 3))
 			for _, spot in FAMILY_LAYOUT do
@@ -712,9 +853,27 @@ function MapBuilder.init(_self: any)
 	end
 	buildZones(root)
 
-	-- Global atmosphere (per-zone tint is applied client-side)
+	-- Global atmosphere (per-zone tint is applied client-side by ZoneController)
 	Lighting.Ambient = Color3.fromRGB(140, 130, 110)
 	Lighting.OutdoorAmbient = Color3.fromRGB(150, 150, 150)
+	Lighting.EnvironmentDiffuseScale = 0.6
+	Lighting.EnvironmentSpecularScale = 0.5
+	Lighting.ShadowSoftness = 0.25
+	local function effect(className: string, props: { [string]: any })
+		local old = Lighting:FindFirstChild("Map" .. className)
+		if old then
+			old:Destroy()
+		end
+		local e = Instance.new(className)
+		e.Name = "Map" .. className
+		for key, value in props do
+			(e :: any)[key] = value
+		end
+		e.Parent = Lighting
+	end
+	effect("BloomEffect", { Intensity = 0.35, Size = 24, Threshold = 1.6 })
+	effect("SunRaysEffect", { Intensity = 0.05, Spread = 0.6 })
+	effect("ColorCorrectionEffect", { Saturation = 0.12, Contrast = 0.06, Brightness = 0.01 })
 	if not Lighting:FindFirstChildOfClass("Atmosphere") then
 		local atmosphere = Instance.new("Atmosphere")
 		atmosphere.Density = 0.25

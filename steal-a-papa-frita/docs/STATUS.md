@@ -2,6 +2,10 @@
 
 Status: **nowa mapa „długa droga” (16.12.2026)** według grafik koncepcyjnych i mechanik z prośby użytkownika. Przetestowane w Studio przez MCP, jeden gracz.
 
+## Przebudowa wizualna (16.12.2026)
+
+Szczegóły w `CHANGELOG.md`, plan i braki w `KNOWN_ISSUES.md`. 8 stref (doszło Fry City), hub z wielką animowaną maskotką na fontannie, wioska w Dolinie, miasto, fabryki Lawowego Imperium, tunel lodowy, brama-kanion, oświetlenie stref. Test w Studio (MCP): Play bez błędów, zrzuty każdego nowego biomu, maskotka się animuje, pościg w Dolinie dalej działa (ucieczka, rodzic odpuszcza przy bramie).
+
 ## Nowa mapa: długa droga (16.12.2026, według NEXT-MAP.md)
 
 - **Okrągły hub, tor i portale usunięte.** Cała mapa to jedna prosta droga (`Shared/Layout.luau`, oś −Z, `s` = odległość od wejścia):

@@ -7,7 +7,7 @@
 --   s < HOME_END        Home: entrance signs, 8 player bases (4 per side), the shop
 --                       belt down the middle, the plaza with Shop and Rebirth
 --   HOME_END            the big PAPA FRITA gate
---   zones               Farm, Desert, Candy, Frozen, Mushroom, Jungle, Volcano, one
+--   zones               Farm, City, Desert, Candy, Frozen, Mushroom, Jungle, Volcano, one
 --                       after another, ZONE_LENGTH each, an arch at every start
 
 local Layout = {}
@@ -18,7 +18,7 @@ Layout.FRONT = -70 -- s of the front edge of the map
 Layout.HOME_END = 560
 Layout.ZONE_LENGTH = 300
 Layout.ZONE_ORDER =
-	table.freeze({ "Farm", "Desert", "Candy", "Frozen", "Mushroom", "Jungle", "Volcano" })
+	table.freeze({ "Farm", "City", "Desert", "Candy", "Frozen", "Mushroom", "Jungle", "Volcano" })
 Layout.ROAD_END = Layout.HOME_END + Layout.ZONE_LENGTH * #Layout.ZONE_ORDER
 Layout.BACK = Layout.ROAD_END + 160 -- s of the back edge (behind the volcano)
 

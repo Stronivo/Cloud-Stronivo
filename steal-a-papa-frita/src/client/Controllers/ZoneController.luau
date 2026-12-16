@@ -38,6 +38,14 @@ function ZoneController.apply(worldId: string)
 		FogEnd = def.fogEnd,
 		ClockTime = def.clockTime,
 	}):Play()
+	local tint = Lighting:FindFirstChild("ZoneTint")
+	if not tint then
+		local created = Instance.new("ColorCorrectionEffect")
+		created.Name = "ZoneTint"
+		created.Parent = Lighting
+		tint = created
+	end
+	TweenService:Create(tint :: ColorCorrectionEffect, info, { TintColor = def.tint }):Play()
 	local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
 	if atmosphere then
 		TweenService:Create(atmosphere, info, { Color = def.fogColor }):Play()
