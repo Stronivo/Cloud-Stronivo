@@ -74,8 +74,27 @@ Map rework, run in a Studio playtest:
   clock by hand; the haze is too bright then and needs the stage 6 lighting.
 - `lune run tools/topmap out.csv` samples the layout for a preview without Studio.
 
+Blender models, run in a Studio playtest:
+- All plants, trees, rocks, crystals and the 14 creatures are meshes made by the
+  scripts in `blender/`: 45 models. Townspeople, houses and bridges are still
+  built from parts.
+- The mesh data is packed into `src/meshes` and travels inside the place file.
+  `Meshes` (server) unpacks it when the server starts, so nothing is uploaded to
+  a Roblox account. If a model cannot be read, the plain shapes are used.
+- Before publishing, the experience needs "Allow Mesh / Image APIs" switched on
+  in Experience Settings > Security. This has not been tried in a published place.
+- Trunks and rocks are solid and follow the visible shape; leaves, ferns and
+  reeds never block movement. Leaves carry colours only, no textures.
+- Checked in play: walking into trunks, gathering reeds, all four bridges, hitting
+  the Slag Matron, taming and flying a Vellwing.
+- The World folder went from 35,000 to 12,200 instances. A server is ready about
+  8 s after it starts. 60 fps on the development PC in five places, but
+  the first 8 s or so after joining stutter (13 to 50 fps) and have no loading screen
+  yet. About 3.2 GB of memory in Studio. Phones and weaker machines have
+  not been measured and will probably need lighter models.
+
 Not written yet: main menu, character creator, map, skills, bestiary, settings,
-full HUD, weather and audio, Blender meshes.
+full HUD, weather and audio.
 
 ## Architecture
 
@@ -85,8 +104,11 @@ full HUD, weather and audio, Blender meshes.
   handler is rate limited and checks its arguments.
 - Creatures: the server moves one invisible root per creature; clients build and
   animate the visible model from `Models.luau`.
-- Meshes placed at `ReplicatedStorage.Assets.<model>.<part>` replace the plain
-  part of the same name.
+- Meshes appear at `ReplicatedStorage.Assets.<model>.<part>` and replace the plain
+  part of the same name. `Models.luau` still sets hinges and movement, so a
+  creature's pieces must keep their names; `tests/shared` checks this.
+- After changing `blender/*.py`, rebuild the models by name (no names: all):
+  `blender -b --factory-startup -P blender/build.py -- mossoak_1 --look out.jpg`
 
 ## Run
 

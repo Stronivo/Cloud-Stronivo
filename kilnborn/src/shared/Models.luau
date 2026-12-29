@@ -1,7 +1,7 @@
 --!strict
--- Shared shape specs for creatures and props. The game builds them from parts;
--- blender/build.py builds finer meshes from the same numbers, and any mesh found
--- at ReplicatedStorage.Assets.<model>.<part> replaces its part automatically.
+-- Shared shape specs for creatures and props. Models that have meshes (see
+-- blender/creatures.py and blender/plants.py) are drawn with those instead, but
+-- creatures still take their hinges and movement from here, matched by name.
 -- Forward is -Z. Units are studs. Origin is the creature's centre / prop's base.
 export type Part = {
 	name: string,

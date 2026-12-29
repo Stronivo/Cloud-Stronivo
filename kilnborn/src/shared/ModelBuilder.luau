@@ -1,6 +1,7 @@
 --!strict
--- Turns shape specs (Models.luau, Figure.luau) into parts. A mesh stored at
--- ReplicatedStorage.Assets.<model>.<part> is used instead of the plain shape.
+-- Builds models. Those with meshes (made by blender/build.py, unpacked by the
+-- Meshes system into ReplicatedStorage.Assets.<model>) are cloned from there;
+-- the rest are put together from the shape specs in Models and Figure.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local ModelBuilder = {}
@@ -12,15 +13,53 @@ local SOFT = { canopy = true, feather = true, sail = true, fan = true, fluff = t
 
 export type Options = { scale: number?, anchored: boolean?, collide: boolean? }
 
-local function meshFor(model: string?, part: string): BasePart?
-	local assets = model and ReplicatedStorage:FindFirstChild("Assets")
-	local folder = assets and assets:FindFirstChild(model :: string)
-	local found = folder and folder:FindFirstChild(part)
-	return if found and found:IsA("BasePart") then found else nil
+-- Finds the meshes of a model. Some come in variants, <name>_1 and up; `pick`
+-- (0 to 1) chooses one.
+local function meshes(name: string, pick: number?): Instance?
+	local assets = ReplicatedStorage:FindFirstChild("Assets")
+	if not assets then
+		return nil
+	end
+	local count = assets:GetAttribute(name)
+	if type(count) == "number" then
+		name ..= "_" .. (1 + math.floor((pick or 0) * count) % count)
+	end
+	return assets:FindFirstChild(name)
+end
+
+-- Clones every mesh of a model, with its CFrame relative to the model origin.
+function ModelBuilder.meshes(
+	name: string,
+	scale: number?,
+	pick: number?
+): { { part: BasePart, offset: CFrame } }?
+	local folder = meshes(name, pick)
+	if not folder then
+		return nil
+	end
+	local size = scale or 1
+	local out = {}
+	for _, source in folder:GetChildren() do
+		local part = source:Clone() :: BasePart
+		part.Size *= size
+		local light = part:FindFirstChildOfClass("Attachment")
+		if light and size ~= 1 then
+			light.Position *= size
+			local lamp = light:FindFirstChildOfClass("PointLight")
+			if lamp then
+				lamp.Range = math.min(60, lamp.Range * size)
+			end
+		end
+		table.insert(
+			out,
+			{ part = part, offset = CFrame.new((source:GetAttribute("Center") :: Vector3) * size) }
+		)
+	end
+	return out
 end
 
 -- Returns the part and its CFrame relative to the model origin.
-function ModelBuilder.part(spec: any, model: string?, options: Options?): (BasePart, CFrame)
+function ModelBuilder.part(spec: any, options: Options?): (BasePart, CFrame)
 	local opts: Options = options or {}
 	local scale = opts.scale or 1
 	local size = Vector3.new(spec.size[1], spec.size[2], spec.size[3]) * scale
@@ -31,11 +70,7 @@ function ModelBuilder.part(spec: any, model: string?, options: Options?): (BaseP
 	end
 
 	local part: BasePart
-	local source = meshFor(model, spec.name)
-	if source then
-		part = source:Clone()
-		part.Size = size
-	elseif spec.shape == "Ball" then
+	if spec.shape == "Ball" then
 		local ball = Instance.new("Part")
 		if math.abs(size.X - size.Y) < 0.01 and math.abs(size.Y - size.Z) < 0.01 then
 			ball.Shape = Enum.PartType.Ball
@@ -95,11 +130,21 @@ end
 function ModelBuilder.prop(name: string, spec: any, at: CFrame, scale: number?): Model
 	local model = Instance.new("Model")
 	model.Name = name
-	for _, partSpec in spec.parts do
-		local part, offset =
-			ModelBuilder.part(partSpec, name, { scale = scale, anchored = true, collide = true })
-		part.CFrame = at * offset
-		part.Parent = model
+	-- the spot decides the variant, so the world looks the same every time
+	local pick = math.noise(at.X * 0.37 + 0.5, at.Z * 0.37 + 0.5) * 7 % 1
+	local built = ModelBuilder.meshes(name, scale, pick)
+	if built then
+		for _, piece in built do
+			piece.part.CFrame = at * piece.offset
+			piece.part.Parent = model
+		end
+	else
+		for _, partSpec in spec.parts do
+			local part, offset =
+				ModelBuilder.part(partSpec, { scale = scale, anchored = true, collide = true })
+			part.CFrame = at * offset
+			part.Parent = model
+		end
 	end
 	model.WorldPivot = at
 	return model
@@ -116,7 +161,7 @@ function ModelBuilder.dress(rig: Model, pieces: { any })
 	for _, piece in pieces do
 		local limb = rig:FindFirstChild(piece.limb)
 		if limb and limb:IsA("BasePart") then
-			local part, offset = ModelBuilder.part(piece, "figure")
+			local part, offset = ModelBuilder.part(piece)
 			part.CFrame = limb.CFrame * offset
 			local weld = Instance.new("Weld")
 			weld.Part0 = limb

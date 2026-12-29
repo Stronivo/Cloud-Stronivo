@@ -72,18 +72,34 @@ local function build(kind: string, at: CFrame): (Model, { Piece })
 	local model = Instance.new("Model")
 	model.Name = kind
 	local pieces: { Piece } = {}
-	for _, spec in Models.Creatures[kind].parts do
-		local part, offset = ModelBuilder.part(spec, kind, { anchored = true })
+	local function put(part: BasePart, offset: CFrame, spec: any?)
+		local hinge = spec and spec.hinge
 		part.CFrame = at * offset
 		part.Parent = model
 		table.insert(pieces, {
 			part = part,
 			offset = offset,
-			hinge = if spec.hinge then Vector3.new(spec.hinge[1], spec.hinge[2], spec.hinge[3]) else nil,
-			anim = spec.anim,
-			side = spec.side or 1,
-			phase = spec.phase or 0,
+			hinge = if hinge then Vector3.new(hinge[1], hinge[2], hinge[3]) else nil,
+			anim = if spec then spec.anim else nil,
+			side = if spec then spec.side or 1 else 1,
+			phase = if spec then spec.phase or 0 else 0,
 		})
+	end
+	local specs: { [string]: any } = {}
+	for _, spec in Models.Creatures[kind].parts do
+		specs[spec.name] = spec
+	end
+	local meshes = ModelBuilder.meshes(kind)
+	if meshes then
+		for _, piece in meshes do
+			local rides = piece.part:GetAttribute("Rides") :: string?
+			put(piece.part, piece.offset, specs[rides or piece.part.Name])
+		end
+	else
+		for _, spec in specs do
+			local part, offset = ModelBuilder.part(spec, { anchored = true })
+			put(part, offset, spec)
+		end
 	end
 	return model, pieces
 end
@@ -283,6 +299,10 @@ function Creatures.start()
 	holder.Name = "CreatureBodies"
 	holder.Parent = workspace
 	local roots = workspace:WaitForChild("Creatures")
+	local assets = ReplicatedStorage:WaitForChild("Assets")
+	if not assets:GetAttribute("Ready") then
+		assets:GetAttributeChangedSignal("Ready"):Wait()
+	end
 	roots.ChildAdded:Connect(add)
 	roots.ChildRemoved:Connect(drop)
 	for _, root in roots:GetChildren() do

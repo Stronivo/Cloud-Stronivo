@@ -11,6 +11,11 @@
         "$ignoreUnknownInstances": true
       }
     },
+    "ServerStorage": {
+      "Meshes": {
+        "$path": "src/meshes"
+      }
+    },
     "ServerScriptService": {
       "Server": {
         "$path": "src/server"

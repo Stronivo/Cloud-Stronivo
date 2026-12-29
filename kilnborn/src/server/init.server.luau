@@ -6,6 +6,7 @@ Players.CharacterAutoLoads = false
 local ORDER = {
 	"Net",
 	"Profiles",
+	"Meshes",
 	"World",
 	"Avatar",
 	"Vitals",
