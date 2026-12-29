@@ -29,9 +29,9 @@ export function SocialIcons({ className = '' }: { className?: string }) {
             rel="noopener noreferrer"
             aria-label={`Stronivo — ${s.label} (otwiera się w nowej karcie)`}
             title={s.label}
-            className="flex size-14 items-center justify-center rounded-full border-2 border-paper text-paper transition-[background-color,color,border-color,transform] duration-300 hover:-translate-y-1 hover:border-lime hover:bg-lime hover:text-ink"
+            className="flex size-12 items-center justify-center rounded-full border-2 border-paper text-paper transition-[background-color,color,border-color,transform] duration-300 hover:-translate-y-1 hover:border-lime hover:bg-lime hover:text-ink"
           >
-            <svg aria-hidden viewBox="0 0 24 24" className="size-6">
+            <svg aria-hidden viewBox="0 0 24 24" className="size-5">
               {ICONS[s.label]}
             </svg>
           </a>

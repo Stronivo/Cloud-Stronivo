@@ -2,7 +2,6 @@ import { GOOGLE_PROFILE } from '../data/site'
 import { Reveal, SplitText } from '../components/Reveal'
 import { Arrow, MagneticLink } from '../components/Magnetic'
 import { Stars } from '../components/Stars'
-import { SocialIcons } from '../components/SocialIcons'
 
 const num = (n: number) => n.toLocaleString('pl-PL', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
@@ -68,11 +67,6 @@ export function Reviews() {
               <Arrow />
             </a>
           </div>
-        </Reveal>
-
-        <Reveal className="flex flex-col items-center gap-5 lg:col-span-12 lg:mt-6">
-          <p className="text-lg font-bold tracking-[-0.02em]">Znajdziesz nas też tutaj</p>
-          <SocialIcons />
         </Reveal>
       </div>
     </section>

@@ -2,6 +2,7 @@ import { useRef, type CSSProperties, type ReactNode } from 'react'
 import { MagneticLink } from '../components/Magnetic'
 import { CONTACT, GOOGLE_PROFILE } from '../data/site'
 import { Stars } from '../components/Stars'
+import { SocialIcons } from '../components/SocialIcons'
 import { usePointerVars, useScrollVar } from '../hooks/useMotionVars'
 
 const delay = (ms: number) => ({ '--d': ms }) as CSSProperties
@@ -90,7 +91,11 @@ export function Hero() {
             </div>
           )}
 
-          <p className="intro-fade mt-2 text-mist" style={delay(620)}>
+          <div className="intro-fade mt-3" style={delay(600)}>
+            <SocialIcons />
+          </div>
+
+          <p className="intro-fade mt-4 text-mist" style={delay(620)}>
             Napisz:{' '}
             <a href={`mailto:${CONTACT.email}`} className="font-semibold text-paper underline decoration-lime/40 decoration-2 underline-offset-4 transition-colors hover:text-lime">
               {CONTACT.email}
