@@ -22,10 +22,12 @@ Stage 1, run in a Studio playtest:
 - `Vitals`: health, stamina, sprint, air, lava, world edge.
 
 Stage 2, run in a Studio playtest:
-- `Creatures`: 79 wild creatures with idle, wander, search, chase, attack, flee
+- `Creatures`: 78 wild creatures counted by day, with idle, wander, search, chase, attack, flee
   and return states, pack alerts, drops and xp. Clients draw and animate them.
 - `Combat`: melee, bow, dodge, block. Reach, cooldown, stamina, ammunition and
   damage are decided on the server.
+  Block and dodge respond to keys and cost stamina, but the damage they save
+  has not been measured yet.
 - Bosses draw a warning ring before every hit. The Slag Matron was fought in a
   playtest but not to the end; the Warden and both second phases are untested.
 - Controls: left click strike, R bow, Q dodge, F block, Shift sprint. Touch
