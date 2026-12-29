@@ -17,7 +17,7 @@ Stage 1, run in a Studio playtest:
 - `Profiles`: load, autosave, release and session lock. Checked in Studio only
   with the in-memory store; real DataStores need a published place with API
   access switched on.
-- `World`: terrain, eleven sites, wild props, six townspeople (about 4 s).
+- `World`: terrain, sites, wild props, six townspeople.
 - `Avatar`: ceramic body, saved look, respawn at the nearest known haven.
 - `Vitals`: health, stamina, sprint, air, lava, world edge.
 
@@ -58,6 +58,21 @@ Stage 4, run in a Studio playtest:
 - Keys: E talk and gather, B pack, J journal, X or B on a pad closes a panel.
 - Gathering: reeds, slag, salt fans, glass and pots rest 90 s per player.
 - Pad and touch use of the panels is untested.
+
+Map rework, run in a Studio playtest:
+- `WorldDef` holds the layout: volcano with four lava rivers, green tablelands cut
+  by rivers, 20 sea islets, 15 floating isles, four rope bridges, a raft village
+  by Hullhaven and a grove of light trees. `Scenery` builds what a height field
+  cannot: isles, falls, bridges, rafts, mist and the plume.
+- The jungle has giant trees with hanging vines, ferns, broad leaves and
+  terrain grass. Leaves never block movement.
+- All four bridges, the rafts and both shore links were walked end to end, and
+  all 15 isles are solid ground. Nobody has flown a mount to an isle yet.
+- 35,000 instances, built in about 6 s, 60 fps on the development PC. Phones and
+  weaker machines have not been measured.
+- The clock stands still at mid-morning. Night was only looked at by setting the
+  clock by hand; the haze is too bright then and needs the stage 6 lighting.
+- `lune run tools/topmap out.csv` samples the layout for a preview without Studio.
 
 Not written yet: main menu, character creator, map, skills, bestiary, settings,
 full HUD, weather and audio, Blender meshes.

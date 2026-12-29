@@ -81,6 +81,15 @@ WorldDef.Sites = {
 		h = 176,
 		region = "greatkiln",
 	},
+	{
+		id = "dryingshelf",
+		name = "The Drying Shelf",
+		x = 800,
+		z = 60,
+		r = 58,
+		h = 96,
+		region = "saltmirror",
+	},
 } :: { Site }
 
 local function smooth(a: number, b: number, v: number): number
@@ -105,10 +114,97 @@ end
 
 -- Lava runs out of the kiln mouth and down the terraces.
 WorldDef.LavaPaths = {
+	{ { 330, -470 }, { 220, -440 }, { 130, -350 }, { 50, -270 }, { 20, -170 } },
 	{ { 330, -470 }, { 270, -360 }, { 330, -250 }, { 300, -150 }, { 370, -50 }, { 350, 60 }, { 400, 170 } },
 	{ { 300, -150 }, { 160, -130 }, { 60, -60 }, { 40, 60 } },
 	{ { 560, -520 }, { 610, -380 }, { 560, -250 }, { 610, -130 } },
 }
+
+-- Channels of sea water between the lands. They meet the coast at both ends.
+WorldDef.Rivers = {
+	{ { -260, -110 }, { -150, -300 }, { -60, -480 }, { -20, -700 }, { -60, -1010 } },
+	{ { -260, -110 }, { -420, -70 }, { -600, -10 }, { -780, 40 }, { -1010, 70 } },
+	{
+		{ -260, -110 },
+		{ -190, 50 },
+		{ -160, 210 },
+		{ -150, 390 },
+		{ -110, 570 },
+		{ -50, 770 },
+		{ -30, 1010 },
+	},
+	{ { -150, 390 }, { 40, 310 }, { 230, 255 }, { 420, 262 }, { 620, 240 }, { 900, 250 } },
+}
+
+-- Small steep islands out at sea: x, z, radius, height.
+WorldDef.Islets = {
+	{ 650, 400, 40, 34 },
+	{ 716, 540, 30, 26 },
+	{ 600, 690, 46, 40 },
+	{ 550, 860, 42, 34 },
+	{ 890, 590, 48, 46 },
+	{ 890, 390, 34, 28 },
+	{ 440, 740, 32, 24 },
+	{ 290, 690, 48, 36 },
+	{ 180, 850, 38, 30 },
+	{ 330, 920, 30, 22 },
+	{ 690, 900, 34, 28 },
+	{ 915, 850, 40, 34 },
+	{ -240, 900, 36, 30 },
+	{ -520, 925, 42, 38 },
+	{ -950, 330, 34, 30 },
+	{ -940, -170, 40, 44 },
+	{ 150, -935, 40, 52 },
+	{ 760, -900, 46, 60 },
+	{ 930, -420, 44, 48 },
+	{ 925, -190, 34, 36 },
+} :: { { number } }
+
+-- Islands in the air: x, z, height of the top, radius, depth of the rock below.
+WorldDef.Isles = {
+	{ x = -210, z = -790, y = 300, r = 66, depth = 84 },
+	{ x = -70, z = -620, y = 344, r = 44, depth = 62 },
+	{ x = 110, z = -800, y = 392, r = 74, depth = 96 },
+	{ x = -360, z = -900, y = 330, r = 56, depth = 70 },
+	{ x = -470, z = -740, y = 382, r = 50, depth = 72 },
+	{ x = -790, z = -830, y = 336, r = 60, depth = 78 },
+	{ x = -890, z = -560, y = 356, r = 48, depth = 66 },
+	{ x = -700, z = -430, y = 330, r = 40, depth = 54 },
+	{ x = -370, z = -560, y = 340, r = 58, depth = 80 },
+	{ x = -210, z = -440, y = 262, r = 38, depth = 52 },
+	{ x = -260, z = -260, y = 206, r = 30, depth = 40 },
+	{ x = -712, z = -140, y = 196, r = 28, depth = 38 },
+	{ x = 690, z = -850, y = 430, r = 60, depth = 84 },
+	{ x = 850, z = -700, y = 372, r = 44, depth = 60 },
+	{ x = 900, z = -330, y = 300, r = 34, depth = 46 },
+} :: { { x: number, z: number, y: number, r: number, depth: number } }
+
+-- Walkable spans: ends on the ground, and how far the middle hangs down.
+WorldDef.Bridges = {
+	{ from = { -196, 201 }, to = { -119, 214 }, sag = 5 }, -- Paperwood to the Slagmarch
+	{ from = { -479, -60 }, to = { -489, 8 }, sag = 5 }, -- the Stacks to the Paperwood
+	{ from = { 324, 223 }, to = { 355, 359 }, sag = 4 }, -- the Slagmarch to the Saltmirror
+	{ from = { 515, 89 }, to = { 721, 64 }, sag = 12 }, -- the Glass Garden to the Drying Shelf
+} :: { { from: { number }, to: { number }, sag: number } }
+
+-- The raft village west of Hullhaven.
+WorldDef.DeckHeight = 5
+WorldDef.Decks = {
+	{ 317, 572 },
+	{ 289, 528 },
+	{ 252, 491 },
+	{ 260, 440 },
+	{ 251, 385 },
+	{ 287, 347 },
+	{ 316, 303 },
+} :: { { number } }
+WorldDef.DeckLinks = {
+	{ deck = 2, shore = { 337, 496 } },
+	{ deck = 6, shore = { 341, 385 } },
+}
+
+-- Where the light trees grow.
+WorldDef.Grove = { x = -770, z = 200, r = 150 }
 
 local function segmentDistance(px: number, pz: number, a: { number }, b: { number }): number
 	local dx, dz = b[1] - a[1], b[2] - a[2]
@@ -128,6 +224,45 @@ function WorldDef.lavaDistance(x: number, z: number): number
 		end
 	end
 	return best
+end
+
+-- Distance to the nearest walkway, so nothing grows in the way.
+function WorldDef.bridgeDistance(x: number, z: number): number
+	local best = math.huge
+	for _, bridge in WorldDef.Bridges do
+		best = math.min(best, segmentDistance(x, z, bridge.from, bridge.to))
+	end
+	for _, link in WorldDef.DeckLinks do
+		best = math.min(best, segmentDistance(x, z, WorldDef.Decks[link.deck], link.shore))
+	end
+	return best
+end
+
+function WorldDef.riverDistance(x: number, z: number): number
+	local wx = x + noise(x, z, 170, 31) * 74 + noise(x, z, 60, 35) * 20
+	local wz = z + noise(x, z, 170, 32) * 74 + noise(x, z, 60, 36) * 20
+	local best = math.huge
+	for _, path in WorldDef.Rivers do
+		for i = 1, #path - 1 do
+			best = math.min(best, segmentDistance(wx, wz, path[i], path[i + 1]))
+		end
+	end
+	return best
+end
+
+-- Surface of a floating island, or nil beyond its rim: top and underside.
+function WorldDef.isleAt(
+	isle: { x: number, z: number, y: number, r: number, depth: number },
+	x: number,
+	z: number
+): (number?, number?)
+	local d = dist(x, z, isle.x, isle.z) / (isle.r * (1 + noise(x, z, 42, isle.r) * 0.34))
+	if d >= 1 then
+		return nil, nil
+	end
+	local top = isle.y + fbm(x, z, 60, 33) * 7 - smooth(0.7, 1, d) * 6
+	local spikes = 0.62 + math.abs(noise(x, z, 15, 34)) * 1.2
+	return top, isle.y - 6 - isle.depth * (1 - d) ^ 0.8 * spikes
 end
 
 -- Flat-topped rock columns. Deterministic positions, no random state.
@@ -167,7 +302,10 @@ end
 local RAW: { [string]: (number, number) -> number } = {
 	paperwood = function(x, z)
 		local creek = math.abs(noise(x, z, 240, 6))
-		return 30 + fbm(x, z, 210, 1) * 34 - (1 - smooth(0, 0.07, creek)) * 20
+		-- Green tablelands with cliffs, cut by shallow valleys.
+		local high = fbm(x, z, 230, 40)
+		local shelf = smooth(0.1, 0.19, high) * 34 + smooth(0.4, 0.5, high) * 30
+		return 28 + fbm(x, z, 210, 1) * 22 + shelf - (1 - smooth(0, 0.16, creek)) * 12
 	end,
 	stacks = function(x, z)
 		local h = 34 + fbm(x, z, 130, 3) * 26
@@ -189,8 +327,12 @@ local RAW: { [string]: (number, number) -> number } = {
 	greatkiln = function(x, z)
 		local d = dist(x, z, 420, -620)
 		local ridge = math.abs(noise(x, z, 60, 8)) * 26
-		local cone = 40 + 270 * (1 - smooth(96, 330, d)) ^ 1.25
-		local bowl = 176 + smooth(84, 118, d) * 150
+		-- hollow flanks with gullies running down from the rim
+		local flank = math.clamp((d - 116) / 300, 0, 1)
+		local ax, az = (x - 420) / math.max(d, 1), (z + 620) / math.max(d, 1)
+		local gully = math.noise(ax * 4.3 + 9, az * 4.3, 3) * 46 * math.sin(math.pi * flank)
+		local cone = 44 + 380 * (1 - flank) ^ 2.1 + gully
+		local bowl = 176 + smooth(84, 122, d) * 250
 		return math.min(cone + ridge * smooth(110, 180, d), if d < 126 then bowl else math.huge)
 	end,
 	saltmirror = function(x, z)
@@ -215,9 +357,22 @@ function WorldDef.heightAt(x: number, z: number): number
 	local cover = math.clamp(total, 0, 1)
 	h = h * cover + wild * (1 - cover)
 
-	-- The world ends in open sea.
-	local edge = math.max(math.abs(x), math.abs(z)) + noise(x, z, 90, 15) * 50
-	h = h + (-70 - h) * smooth(860, 990, edge)
+	-- Cliffs all round, then open sea with islets in it.
+	local reach = math.max(math.max(math.abs(x), math.abs(z)), math.sqrt(x * x + z * z) * 0.84)
+	local edge = reach + noise(x, z, 260, 15) * 210 + noise(x, z, 48, 18) * 26
+	h = h + (-60 - h) * smooth(850, 905, edge)
+	for _, islet in WorldDef.Islets do
+		local d = dist(x, z, islet[1], islet[2]) + noise(x, z, 24, 19) * 14
+		if d < islet[3] then
+			local top = islet[4] + fbm(x, z, 40, 20) * 7
+			h = math.max(h, -40 + (top + 40) * (1 - smooth(islet[3] * 0.6, islet[3], d)))
+		end
+	end
+	local river = WorldDef.riverDistance(x, z)
+	if river < 38 and h > -9 then
+		local bed = 16 + noise(x, z, 110, 37) * 16
+		h = h + (-9 - h) * (1 - smooth(bed, bed + 20, river))
+	end
 
 	for _, site in WorldDef.Sites do
 		local d = dist(x, z, site.x, site.z)
@@ -234,14 +389,14 @@ function WorldDef.heightAt(x: number, z: number): number
 	end
 
 	local lava = WorldDef.lavaDistance(x, z)
-	if lava < 16 then
-		h -= 7 * (1 - smooth(6, 16, lava))
+	if lava < 18 then
+		h -= 7 * (1 - smooth(8, 18, lava))
 	end
 	return h
 end
 
 function WorldDef.isLava(x: number, z: number): boolean
-	return WorldDef.lavaDistance(x, z) < 8
+	return WorldDef.lavaDistance(x, z) < 10
 end
 
 function WorldDef.materialAt(x: number, z: number, h: number, slope: number): string
@@ -250,21 +405,26 @@ function WorldDef.materialAt(x: number, z: number, h: number, slope: number): st
 	end
 	local region = WorldDef.regionAt(x + noise(x, z, 40, 16) * 40, z)
 	local n = noise(x, z, 34, 17)
-	if h < 5 and region ~= "saltmirror" then
+	if h < 4 and region ~= "saltmirror" then
 		return "Sand"
 	end
 	if region == "paperwood" then
 		return if slope > 1.3
 			then "Rock"
-			elseif n > 0.28 then "LeafyGrass"
-			elseif n < -0.32 then "Ground"
+			elseif n > 0.12 then "LeafyGrass"
+			elseif n < -0.42 then "Ground"
 			else "Grass"
 	elseif region == "stacks" then
-		return if slope > 1.1 then "Sandstone" elseif n > 0.1 then "Grass" else "Limestone"
+		return if slope > 1.1 then "Sandstone" elseif n > -0.2 then "Grass" else "Limestone"
 	elseif region == "slagmarch" then
 		return if slope > 0.9 then "Basalt" elseif n > 0.2 then "Slate" else "Basalt"
 	elseif region == "greatkiln" then
 		return if slope > 1.4 then "Rock" elseif n > 0.1 then "Basalt" else "Slate"
+	end
+	if h > 13 and dist(x, z, 800, 60) > 130 then
+		return if slope > 1.2 then "Limestone" elseif n > 0 then "LeafyGrass" else "Grass"
+	elseif h > 13 then
+		return if slope > 1 then "Limestone" elseif n > 0.25 then "Grass" else "Sandstone"
 	end
 	return if h < -8 then "Sand" elseif n > 0 then "Salt" else "Sand"
 end

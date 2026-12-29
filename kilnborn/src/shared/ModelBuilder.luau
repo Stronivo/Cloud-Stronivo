@@ -66,7 +66,7 @@ function ModelBuilder.part(spec: any, model: string?, options: Options?): (BaseP
 	part.Name = spec.name
 	part.Color = Color3.fromRGB(spec.color[1], spec.color[2], spec.color[3])
 	part.Material = (Enum.Material :: any)[spec.material]
-	if spec.material == "Neon" then
+	if spec.material == "Neon" and spec.style ~= "cold" then
 		-- Neon washes gold out to lemon; pull it back toward fire.
 		part.Color = part.Color:Lerp(Color3.fromRGB(255, 96, 24), 0.8)
 	end

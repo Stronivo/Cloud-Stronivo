@@ -13,6 +13,7 @@ local ModelBuilder = require(Shared.ModelBuilder)
 local Models = require(Shared.Models)
 local Settlements = require(Shared.Settlements)
 local WorldDef = require(Shared.WorldDef)
+local Scenery = require(script.Parent.Scenery)
 
 export type Node = { item: string, amount: number, reach: number, at: Vector3, find: string? }
 local World = {
@@ -36,14 +37,16 @@ local function breathe()
 end
 
 local PALETTE = {
-	Grass = { 170, 158, 98 },
-	LeafyGrass = { 150, 142, 74 },
+	Grass = { 112, 136, 70 },
+	LeafyGrass = { 84, 116, 54 },
 	Ground = { 150, 112, 80 },
 	Slate = { 92, 76, 74 },
 	Sand = { 226, 196, 164 },
 	Salt = { 240, 226, 218 },
-	Limestone = { 206, 178, 144 },
-	Sandstone = { 184, 128, 92 },
+	CrackedLava = { 255, 128, 40 },
+	Limestone = { 176, 166, 140 },
+	Sandstone = { 140, 120, 98 },
+	Rock = { 104, 106, 100 },
 }
 
 local function heightGrid(): { { number } }
@@ -220,7 +223,7 @@ local function scatterProps(parent: Instance)
 		regions[region.id] = region
 	end
 	for _, rule in Settlements.Scatter do
-		local region = regions[rule.region]
+		local region = if rule.zone then (WorldDef :: any)[rule.zone] else regions[rule.region]
 		local placed: { Vector3 } = {}
 		for _ = 1, rule.count * 8 do
 			if #placed >= rule.count then
@@ -239,6 +242,7 @@ local function scatterProps(parent: Instance)
 				and h <= rule.height[2]
 				and slope / 4 <= rule.slope
 				and WorldDef.lavaDistance(x, z) > 20
+				and WorldDef.bridgeDistance(x, z) > 14
 				and not nearSite(x, z, 4)
 			if ok then
 				for _, other in placed do
@@ -358,13 +362,20 @@ function World.start()
 		return folder
 	end
 	pourTerrain()
+	Scenery.pourIsles(breathe)
 	local poured = os.clock()
 	buildSettlements(group("Settlements"))
 	hideFinds(group("Finds"))
 	settleTownspeople(group("Npcs"))
 	lightLava(group("Lights"))
+	Scenery.bridges(group("Bridges"), breathe)
+	local sky = group("Sky")
+	Scenery.plume(sky)
+	Scenery.mist(sky)
 	World.ready = true
 	workspace:SetAttribute("WorldReady", true)
+	Scenery.falls(group("Falls"), breathe)
+	Scenery.plantIslands(group("Islands"), breathe)
 	scatterProps(group("Wild"))
 	print(
 		string.format(

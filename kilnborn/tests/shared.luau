@@ -156,6 +156,47 @@ for id, item in Items do
 		check(require("../src/shared/Arms")[id], "no held shape for " .. id)
 	end
 end
+-- landscape beyond the height field
+for i, b in World.Bridges do
+	for _, tip in { b.from, b.to } do
+		check(World.heightAt(tip[1], tip[2]) > 1, `bridge {i} ends on land`)
+		check(World.lavaDistance(tip[1], tip[2]) > 14, `bridge {i} ends clear of lava`)
+	end
+end
+for i, b in World.Bridges do
+	local ya, yb = World.heightAt(b.from[1], b.from[2]) + 0.3, World.heightAt(b.to[1], b.to[2]) + 0.3
+	local worst = -math.huge
+	for k = 0, 1, 0.02 do
+		local x, z = b.from[1] + (b.to[1] - b.from[1]) * k, b.from[2] + (b.to[2] - b.from[2]) * k
+		worst = math.max(worst, World.heightAt(x, z) - (ya + (yb - ya) * k - b.sag * 4 * k * (1 - k)))
+	end
+	check(worst < 1, `bridge {i} deck stays above the ground ({worst})`)
+end
+for i, d in World.Decks do
+	check(World.heightAt(d[1], d[2]) < 1, `raft {i} stands in water`)
+end
+for i, l in World.DeckLinks do
+	check(
+		World.Decks[l.deck] and World.heightAt(l.shore[1], l.shore[2]) > 1,
+		`raft link {i} reaches the shore`
+	)
+end
+for i, isle in World.Isles do
+	local top, under = World.isleAt(isle, isle.x, isle.z)
+	check(top and under and top - under > 20, `isle {i} has rock under it`)
+	for a = 0, 330, 30 do
+		for _, share in { 0, 0.5, 0.9 } do
+			local x = isle.x + math.cos(math.rad(a)) * isle.r * share
+			local z = isle.z + math.sin(math.rad(a)) * isle.r * share
+			local _, low = World.isleAt(isle, x, z)
+			check(not low or low > World.heightAt(x, z) + 6, `isle {i} floats clear of the ground`)
+		end
+	end
+end
+for i, islet in World.Islets do
+	check(World.heightAt(islet[1], islet[2]) > 12, `islet {i} stands above the sea`)
+end
+
 -- quests as the server runs them, start to finish
 local Journal = require("../src/shared/Util/Journal")
 local sources = { reed = true }

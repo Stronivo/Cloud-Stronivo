@@ -36,66 +36,97 @@
       "$properties": {
         "StreamingEnabled": true,
         "StreamingMinRadius": 256,
-        "StreamingTargetRadius": 900,
+        "StreamingTargetRadius": 1400,
         "FallenPartsDestroyHeight": -400
+      },
+      "Terrain": {
+        "$className": "Terrain",
+        "$properties": {
+          "Decoration": true
+        }
       }
     },
     "Lighting": {
       "$properties": {
         "Technology": "Future",
-        "Brightness": 2.4,
-        "ClockTime": 15.4,
+        "Brightness": 2.8,
+        "ClockTime": 10.2,
         "GlobalShadows": true,
         "OutdoorAmbient": [
-          0.52,
-          0.46,
+          0.4,
+          0.47,
           0.46
         ],
         "Ambient": [
-          0.2,
+          0.13,
           0.17,
           0.18
         ],
         "EnvironmentDiffuseScale": 0.7,
-        "EnvironmentSpecularScale": 0.6
+        "EnvironmentSpecularScale": 0.6,
+        "GeographicLatitude": 28
       },
       "Atmosphere": {
         "$className": "Atmosphere",
         "$properties": {
-          "Density": 0.32,
+          "Density": 0.25,
           "Offset": 0.1,
           "Color": [
-            0.93,
-            0.82,
-            0.72
+            0.86,
+            0.88,
+            0.82
           ],
           "Decay": [
-            0.66,
-            0.42,
-            0.36
+            0.5,
+            0.52,
+            0.5
           ],
-          "Glare": 0.25,
-          "Haze": 1.7
+          "Glare": 0.2,
+          "Haze": 1.0
         }
       },
       "Grade": {
         "$className": "ColorCorrectionEffect",
         "$properties": {
-          "Contrast": 0.06,
-          "Saturation": -0.04,
+          "Contrast": 0.12,
+          "Saturation": 0.1,
           "TintColor": [
             1,
-            0.97,
-            0.93
+            0.99,
+            0.95
           ]
         }
       },
       "Bloom": {
         "$className": "BloomEffect",
         "$properties": {
-          "Intensity": 0.35,
-          "Size": 22,
-          "Threshold": 1.6
+          "Intensity": 0.5,
+          "Size": 30,
+          "Threshold": 1.4
+        }
+      },
+      "Rays": {
+        "$className": "SunRaysEffect",
+        "$properties": {
+          "Intensity": 0.14,
+          "Spread": 0.8
+        }
+      },
+      "Focus": {
+        "$className": "DepthOfFieldEffect",
+        "$properties": {
+          "FarIntensity": 0.12,
+          "NearIntensity": 0,
+          "FocusDistance": 60,
+          "InFocusRadius": 160
+        }
+      },
+      "Sky": {
+        "$className": "Sky",
+        "$properties": {
+          "MoonAngularSize": 26,
+          "SunAngularSize": 14,
+          "StarCount": 5000
         }
       }
     }

@@ -43,6 +43,14 @@ local C = {
 	bone = { 232, 220, 200 },
 	plum = { 104, 58, 82 },
 	raw = { 158, 146, 138 },
+	mossA = { 74, 118, 58 },
+	mossB = { 96, 140, 66 },
+	mossC = { 122, 160, 78 },
+	jade = { 42, 104, 82 },
+	bloom = { 214, 78, 128 },
+	violet = { 146, 92, 178 },
+	lamp = { 90, 226, 214 },
+	slate = { 112, 104, 104 },
 }
 
 local function p(
@@ -727,6 +735,187 @@ local function paperTree(leafOne: { number }, leafTwo: { number }): { Part }
 end
 P.papertree = { ground = 0, parts = paperTree(C.leafA, C.leafB) }
 P.papertree2 = { ground = 0, parts = paperTree(C.leafB, C.cream) }
+P.mossoak = {
+	ground = 0,
+	parts = {
+		p("Trunk", "Cylinder", { 0, 9, 0 }, { 3, 18, 3 }, C.wood, "Wood", { style = "trunk" }),
+		p("CrownA", "Ball", { 0, 21, 0 }, { 23, 12, 23 }, C.mossA, "Grass", { style = "canopy" }),
+		p("CrownB", "Ball", { 7, 16, 4 }, { 14, 9, 14 }, C.mossB, "Grass", { style = "canopy" }),
+		p("CrownC", "Ball", { -6, 17, -5 }, { 15, 9, 15 }, C.mossB, "Grass", { style = "canopy" }),
+		p("CrownD", "Ball", { -1, 27, 2 }, { 14, 8, 14 }, C.mossC, "Grass", { style = "canopy" }),
+	},
+}
+P.lampcap = { -- light trees of the grove
+	ground = 0,
+	parts = {
+		p("Trunk", "Cylinder", { 0, 19, 0 }, { 3.4, 38, 3.4 }, C.plum, "Wood", { style = "trunk" }),
+		p("Flare", "Cylinder", { 0, 1.4, 0 }, { 7, 3, 7 }, C.plum, "Wood", { style = "root" }),
+		p("Cap", "Ball", { 0, 40, 0 }, { 42, 13, 42 }, C.violet, "Fabric", { style = "canopy" }),
+		p(
+			"Under",
+			"Cylinder",
+			{ 0, 37.4, 0 },
+			{ 31, 0.6, 31 },
+			C.lamp,
+			"Neon",
+			{ style = "cold", light = 46 }
+		),
+		p("StrandA", "Cylinder", { 11, 31, 3 }, { 0.5, 13, 0.5 }, C.lamp, "Neon", { style = "cold" }),
+		p("StrandB", "Cylinder", { -8, 30, 8 }, { 0.5, 15, 0.5 }, C.lamp, "Neon", { style = "cold" }),
+		p("StrandC", "Cylinder", { -4, 32, -12 }, { 0.5, 11, 0.5 }, C.lamp, "Neon", { style = "cold" }),
+		p("BeadA", "Ball", { 11, 24.4, 3 }, { 1.8, 1.8, 1.8 }, C.lamp, "Neon", { style = "cold" }),
+		p("BeadB", "Ball", { -8, 22.4, 8 }, { 1.8, 1.8, 1.8 }, C.lamp, "Neon", { style = "cold" }),
+		p("BeadC", "Ball", { -4, 26.4, -12 }, { 1.8, 1.8, 1.8 }, C.lamp, "Neon", { style = "cold" }),
+	},
+}
+P.lampbud = {
+	ground = 0,
+	parts = {
+		p("StemA", "Cylinder", { 0, 1.6, 0 }, { 0.6, 3.2, 0.6 }, C.plum, "Fabric", {}),
+		p("CapA", "Ball", { 0, 3.6, 0 }, { 4.4, 1.8, 4.4 }, C.lamp, "Neon", { style = "cold", light = 14 }),
+		p("StemB", "Cylinder", { 2.4, 1, 1 }, { 0.5, 2, 0.5 }, C.plum, "Fabric", {}),
+		p("CapB", "Ball", { 2.4, 2.2, 1 }, { 2.8, 1.2, 2.8 }, C.violet, "Neon", { style = "cold" }),
+	},
+}
+-- Undergrowth: leaves lean out of one root in a ring.
+local function leaves(
+	count: number,
+	length: number,
+	width: number,
+	lean: number,
+	tint: { any },
+	rib: { number }?
+): { Part }
+	local parts = {}
+	for i = 0, count - 1 do
+		local turn = i * 360 / count + (i % 2) * 14
+		local tilt = lean + (i % 3) * 9
+		local a, t = math.rad(turn), math.rad(tilt)
+		local out, up = math.sin(t) * length / 2, math.cos(t) * length / 2
+		local at = { math.sin(a) * out, up, math.cos(a) * out }
+		local color = tint[i % #tint + 1]
+		local rot = { tilt, turn, 0 }
+		table.insert(
+			parts,
+			p(
+				"Leaf" .. i,
+				"Ball",
+				at,
+				{ width, length, width * 0.14 },
+				color,
+				"Grass",
+				{ rot = rot, style = "feather" }
+			)
+		)
+		if rib then
+			table.insert(
+				parts,
+				p(
+					"Rib" .. i,
+					"Cylinder",
+					at,
+					{ width * 0.1, length * 0.96, width * 0.2 },
+					rib,
+					"Fabric",
+					{ rot = rot, style = "feather" }
+				)
+			)
+		end
+	end
+	return parts
+end
+P.fern = { ground = 0, parts = leaves(7, 4.6, 1.9, 26, { C.mossB, C.mossC }) }
+P.broadleaf = { ground = 0, parts = leaves(6, 15, 5, 26, { C.mossA, C.jade, C.mossB }, C.rose) }
+P.spirebloom = {
+	ground = 0,
+	parts = {
+		p("Stem", "Cylinder", { 0, 4, 0 }, { 0.5, 8, 0.5 }, C.jade, "Fabric", { style = "feather" }),
+		p("BloomA", "Ball", { 0, 8.6, 0 }, { 2.4, 4.4, 2.4 }, C.bloom, "Fabric", { style = "feather" }),
+		p("BloomB", "Ball", { 0, 5.4, 0 }, { 3.4, 1.4, 3.4 }, C.violet, "Fabric", { style = "feather" }),
+		p("Heart", "Ball", { 0, 11, 0 }, { 0.9, 0.9, 0.9 }, C.lamp, "Neon", { style = "cold", light = 10 }),
+	},
+}
+local function giant(): { Part }
+	local parts = {
+		p("Trunk", "Cylinder", { 0, 36, 0 }, { 10, 72, 10 }, C.wood, "Wood", { style = "trunk" }),
+		p("Moss", "Cylinder", { 0, 13, 0 }, { 10.8, 26, 10.8 }, C.mossA, "Grass", { style = "trunk" }),
+		p("Shelf", "Ball", { 5, 30, 3 }, { 12, 2.4, 12 }, C.ochre, "Fabric", { style = "canopy" }),
+		p("CrownA", "Ball", { 0, 76, 0 }, { 62, 20, 62 }, C.mossA, "Grass", { style = "canopy" }),
+		p("CrownB", "Ball", { 20, 64, 10 }, { 36, 14, 36 }, C.mossB, "Grass", { style = "canopy" }),
+		p("CrownC", "Ball", { -18, 66, -14 }, { 38, 14, 38 }, C.mossB, "Grass", { style = "canopy" }),
+		p("CrownD", "Ball", { 2, 87, -4 }, { 38, 14, 38 }, C.mossC, "Grass", { style = "canopy" }),
+	}
+	for i = 0, 4 do
+		local a = math.rad(i * 72 + 10)
+		table.insert(
+			parts,
+			p(
+				"Root" .. i,
+				"Wedge",
+				{ math.sin(a) * 9, 5, math.cos(a) * 9 },
+				{ 3, 13, 14 },
+				C.wood,
+				"Wood",
+				{ rot = { 0, i * 72 + 190, 0 }, style = "root" }
+			)
+		)
+	end
+	for i = 0, 6 do
+		local a, long = math.rad(i * 51), 18 + (i * 7 % 5) * 5
+		local at = { math.sin(a) * (14 + i % 3 * 6), 66 - long / 2, math.cos(a) * (14 + i % 3 * 6) }
+		table.insert(
+			parts,
+			p("Vine" .. i, "Cylinder", at, { 0.5, long, 0.5 }, C.jade, "Grass", { style = "feather" })
+		)
+	end
+	return parts
+end
+P.greatmoss = { ground = 0, parts = giant() }
+P.fallrock = {
+	ground = 0,
+	parts = {
+		p("RockA", "Ball", { 0, 1.4, 0 }, { 8, 7, 9 }, C.slate, "Slate", { style = "slag" }),
+		p("RockB", "Ball", { 2.6, 0.6, 4 }, { 5, 4, 5 }, C.slate, "Slate", { style = "slag" }),
+	},
+}
+local function raft(roofed: boolean): { Part }
+	local parts = {
+		p("Deck", "Cylinder", { 0, 0, 0 }, { 30, 0.8, 30 }, C.straw, "WoodPlanks", {}),
+		p("Rim", "Cylinder", { 0, -0.7, 0 }, { 31, 0.8, 31 }, C.wood, "Wood", {}),
+		p("Lamp", "Ball", { 11, 5.4, 5 }, { 2, 2.4, 2 }, C.ember, "Neon", { light = 30 }),
+		p("LampPost", "Cylinder", { 11, 2.4, 5 }, { 0.5, 5, 0.5 }, C.wood, "Wood", {}),
+	}
+	for i = 0, 3 do
+		local a = math.rad(45 + i * 90)
+		local at = { math.cos(a) * 12, -10, math.sin(a) * 12 }
+		table.insert(parts, p("Stilt" .. i, "Cylinder", at, { 1.4, 20, 1.4 }, C.wood, "Wood", {}))
+	end
+	if roofed then
+		table.insert(parts, p("Wall", "Cylinder", { -3, 3.6, -2 }, { 14, 7, 14 }, C.bone, "Fabric", {}))
+		table.insert(
+			parts,
+			p("Mouth", "Block", { 2.4, 2.9, 2.6 }, { 4.6, 5, 4 }, C.ink, "Slate", { rot = { 0, 45, 0 } })
+		)
+		table.insert(
+			parts,
+			p("Roof", "Ball", { -3, 8, -2 }, { 20, 8, 20 }, C.teal, "Fabric", { style = "canopy" })
+		)
+		table.insert(
+			parts,
+			p("Band", "Cylinder", { -3, 7, -2 }, { 14.6, 0.5, 14.6 }, C.gold, "SmoothPlastic", {})
+		)
+	else
+		table.insert(parts, p("Boat", "Ball", { -5, 1.8, -4 }, { 5, 3.4, 13 }, C.wood, "Wood", {}))
+		table.insert(parts, p("Mast", "Cylinder", { -5, 8, -4 }, { 0.5, 14, 0.5 }, C.wood, "Wood", {}))
+		table.insert(
+			parts,
+			p("Sail", "Wedge", { -5, 9, -1 }, { 0.3, 9, 6 }, C.bone, "Fabric", { style = "sail" })
+		)
+	end
+	return parts
+end
+P.raft = { ground = 0, parts = raft(true) }
+P.openraft = { ground = 0, parts = raft(false) }
 P.elderpaper = {
 	ground = 0,
 	parts = {
