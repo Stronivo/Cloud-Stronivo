@@ -1,18 +1,7 @@
 import { GOOGLE_PROFILE } from '../data/site'
 import { Reveal, SplitText } from '../components/Reveal'
 import { Arrow, MagneticLink } from '../components/Magnetic'
-
-/** Five stars filled up to `value` (e.g. 4.5). */
-function Stars({ value, label }: { value: number; label: string }) {
-  return (
-    <span role="img" aria-label={label} className="relative inline-block whitespace-nowrap text-2xl leading-none tracking-[0.1em]">
-      <span aria-hidden className="text-line">★★★★★</span>
-      <span aria-hidden className="absolute inset-y-0 left-0 overflow-hidden text-gold" style={{ width: `${(value / 5) * 100}%` }}>
-        ★★★★★
-      </span>
-    </span>
-  )
-}
+import { Stars } from '../components/Stars'
 
 const num = (n: number) => n.toLocaleString('pl-PL', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 

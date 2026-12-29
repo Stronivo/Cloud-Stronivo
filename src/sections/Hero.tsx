@@ -1,6 +1,7 @@
 import { useRef, type CSSProperties, type ReactNode } from 'react'
 import { MagneticLink } from '../components/Magnetic'
-import { CONTACT } from '../data/site'
+import { CONTACT, GOOGLE_PROFILE } from '../data/site'
+import { Stars } from '../components/Stars'
 import { usePointerVars, useScrollVar } from '../hooks/useMotionVars'
 
 const delay = (ms: number) => ({ '--d': ms }) as CSSProperties
@@ -68,7 +69,28 @@ export function Hero() {
             </MagneticLink>
           </div>
 
-          <p className="intro-fade mt-6 text-mist" style={delay(620)}>
+          {GOOGLE_PROFILE.rating && (
+            <div className="intro-fade mt-5 flex flex-wrap items-center gap-x-3 gap-y-1" style={delay(580)}>
+              <a href="#opinie" className="inline-flex min-h-11 items-center gap-2">
+                <Stars value={GOOGLE_PROFILE.rating.value} label={`Ocena ${GOOGLE_PROFILE.rating.value} na 5`} className="text-xl" />
+                <span className="font-semibold">
+                  {GOOGLE_PROFILE.rating.value.toLocaleString('pl-PL', { minimumFractionDigits: 1 })} w Google
+                </span>
+                <span className="text-mist">(opinie: {GOOGLE_PROFILE.rating.count})</span>
+              </a>
+              <a
+                href={GOOGLE_PROFILE.reviewUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center font-semibold text-lime underline decoration-lime/30 decoration-2 underline-offset-4 hover:decoration-lime"
+              >
+                Napisz opinię
+                <span className="sr-only"> (otwiera się w nowej karcie)</span>
+              </a>
+            </div>
+          )}
+
+          <p className="intro-fade mt-2 text-mist" style={delay(620)}>
             Napisz:{' '}
             <a href={`mailto:${CONTACT.email}`} className="font-semibold text-paper underline decoration-lime/40 decoration-2 underline-offset-4 transition-colors hover:text-lime">
               {CONTACT.email}

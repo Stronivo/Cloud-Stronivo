@@ -205,6 +205,12 @@ export const GOOGLE_PROFILE: {
 } = {
   url: `https://www.google.com/maps/search/?api=1&query=Stronivo&query_place_id=${PLACE_ID}`,
   reviewUrl: `https://search.google.com/local/writereview?placeid=${PLACE_ID}`,
-  rating: null,
-  reviews: [],
+  rating: { value: 5, count: 1 },
+  reviews: [
+    {
+      author: 'Anna Kurasińska',
+      stars: 5,
+      text: 'Profesjonalna obsługa klienta, fachowa pomoc i dostępność 24/7. Polecam na 1000%.',
+    },
+  ],
 }
