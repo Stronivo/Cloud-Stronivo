@@ -189,3 +189,22 @@ export const FAQ = [
     a: 'Najczęściej pracujemy dla firm z Żor, Rybnika, Jastrzębia-Zdroju, Katowic i całego Śląska. Wszystko możemy załatwić mailowo, więc odległość nie jest problemem.',
   },
 ] as const
+
+/**
+ * Google Business Profile. Links only carry the public place ID — no address or coordinates.
+ * `rating` and `reviews` must be copied exactly from the real profile; while empty, the site
+ * shows no stars and no quotes (never fill them with made-up content).
+ */
+const PLACE_ID = 'ChIJB94LKPPxoqQRgZbkc6RLoqo'
+
+export const GOOGLE_PROFILE: {
+  url: string
+  reviewUrl: string
+  rating: { value: number; count: number } | null
+  reviews: { author: string; stars: number; text: string }[]
+} = {
+  url: `https://www.google.com/maps/search/?api=1&query=Stronivo&query_place_id=${PLACE_ID}`,
+  reviewUrl: `https://search.google.com/local/writereview?placeid=${PLACE_ID}`,
+  rating: null,
+  reviews: [],
+}

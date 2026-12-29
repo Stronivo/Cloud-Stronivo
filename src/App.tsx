@@ -8,6 +8,7 @@ import { About } from './sections/About'
 import { ValueStrip } from './sections/ValueStrip'
 import { Why } from './sections/Why'
 import { Collaboration } from './sections/Collaboration'
+import { Reviews } from './sections/Reviews'
 import { Contact } from './sections/Contact'
 import { Pricing } from './sections/Pricing'
 import { Faq } from './sections/Faq'
@@ -103,6 +104,9 @@ export default function App({ path }: { path: string }) {
               <Collaboration />
             </Lazy>
             <Lazy>
+              <Reviews />
+            </Lazy>
+            <Lazy>
               <Faq />
             </Lazy>
             <Lazy>
@@ -138,6 +142,7 @@ function SubPage({ path }: { path: SitePath }) {
       <>
         {first(<About />)}
         <Collaboration />
+        <Reviews />
       </>
     ),
     '/faq': first(<Faq />),
