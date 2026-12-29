@@ -14,7 +14,12 @@ local Models = require(Shared.Models)
 local Settlements = require(Shared.Settlements)
 local WorldDef = require(Shared.WorldDef)
 
-local World = { ready = false }
+export type Node = { item: string, amount: number, reach: number, at: Vector3, find: string? }
+local World = {
+	ready = false,
+	nodes = {} :: { Node }, -- everything that can be gathered
+	benches = {} :: { Vector3 },
+}
 
 local SIZE, VOXEL = Config.World.Size, Config.World.Voxel
 local CELLS = SIZE / VOXEL
@@ -132,9 +137,28 @@ local function ground(x: number, z: number): Vector3
 	return Vector3.new(x, WorldDef.heightAt(x, z), z)
 end
 
+-- Clients find gatherable things by tag and answer with the node number.
+local function register(model: Model, node: Node)
+	table.insert(World.nodes, node)
+	model:SetAttribute("Node", #World.nodes)
+	model:SetAttribute("Item", node.item)
+	model:SetAttribute("Reach", node.reach)
+	model:SetAttribute("Find", node.find)
+	model:AddTag("Gather")
+end
+
 local function place(parent: Instance, name: string, at: CFrame, scale: number?)
 	local spec = assert(Models.Props[name], "unknown prop " .. name)
-	ModelBuilder.prop(name, spec, at, scale).Parent = parent
+	local model = ModelBuilder.prop(name, spec, at, scale)
+	local yields = Settlements.Yields[name]
+	if yields then
+		local item = if yields.by then yields.by[WorldDef.regionAt(at.X, at.Z)] else yields.item
+		local reach = yields.reach * math.max(1, scale or 1)
+		register(model, { item = item :: string, amount = yields.amount, reach = reach, at = at.Position })
+	elseif name == "workbench" then
+		table.insert(World.benches, at.Position)
+	end
+	model.Parent = parent
 	breathe()
 end
 
@@ -164,6 +188,17 @@ local function buildSettlements(parent: Instance)
 				place(folder, entry.prop, facing(spot, site.x, site.z), entry.scale)
 			end
 		end
+	end
+end
+
+local function hideFinds(parent: Instance)
+	for id, find in Settlements.Finds do
+		local site = WorldDef.site(find.site)
+		local spot = ground(site.x + find.at[1], site.z + find.at[2])
+		local model = ModelBuilder.prop(find.prop, Models.Props[find.prop], CFrame.new(spot))
+		model.Name = id
+		register(model, { item = find.item, amount = 1, reach = 11, at = spot, find = id })
+		model.Parent = parent
 	end
 end
 
@@ -325,6 +360,7 @@ function World.start()
 	pourTerrain()
 	local poured = os.clock()
 	buildSettlements(group("Settlements"))
+	hideFinds(group("Finds"))
 	settleTownspeople(group("Npcs"))
 	lightLava(group("Lights"))
 	World.ready = true

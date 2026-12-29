@@ -4,7 +4,6 @@
 -- anyone is mounted at all.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage.Shared
 local Config = require(Shared.Config)
@@ -14,6 +13,7 @@ local Riding = require(Shared.Util.Riding)
 local Rules = require(Shared.Util.Rules)
 local WorldDef = require(Shared.WorldDef)
 local Creatures = require(script.Parent.Creatures)
+local Journey = require(script.Parent.Journey)
 local Net = require(script.Parent.Net)
 local Profiles = require(script.Parent.Profiles)
 local Vitals = require(script.Parent.Vitals)
@@ -130,7 +130,7 @@ local function offer(player: Player, beast: Creatures.Beast)
 	else
 		profile.bonding[kind] = nil
 		profile.mounts[kind] = 1
-		Rules.progress(profile, "bond", kind, 1)
+		Journey.record(player, "bond", kind, 1)
 		Net.fire(
 			player,
 			"Notify",
@@ -304,17 +304,6 @@ function Mounts.init()
 	end)
 	Profiles.onLoaded(function(player)
 		paces[player] = { at = nil, since = 0, strikes = 0, good = nil }
-		-- Shops and crafting arrive in stage 4. Until then Studio sessions get
-		-- treats, so taming can be played. Live servers never do.
-		local profile = Profiles.get(player)
-		if profile and RunService:IsStudio() then
-			for kind in tameable do
-				local treat = Defs[kind].treat :: string
-				if not Rules.has(profile, treat, 3) then
-					Rules.give(profile, treat, 3)
-				end
-			end
-		end
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		rides[player], called[player], paces[player], Vitals.pace[player] = nil, nil, nil, nil

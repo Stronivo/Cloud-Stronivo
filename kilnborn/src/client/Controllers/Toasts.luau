@@ -2,6 +2,7 @@
 -- Short messages from the server: loot, levels, warnings.
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
+local Kit = require(script.Parent.Parent.UI.Kit)
 local Net = require(script.Parent.Parent.Net)
 
 local Toasts = {}
@@ -42,8 +43,8 @@ function Toasts.start()
 		label.BackgroundColor3 = Color3.fromRGB(38, 32, 36)
 		label.BackgroundTransparency = 1
 		label.TextTransparency = 1
-		label.FontFace = Font.fromName("Alegreya", Enum.FontWeight.Medium)
-		label.TextSize = 21
+		label.FontFace = Kit.Body
+		label.TextSize = 18
 		label.TextWrapped = true
 		label.TextColor3 = TINT[kind or "info"] or TINT.info
 		label.Text = text

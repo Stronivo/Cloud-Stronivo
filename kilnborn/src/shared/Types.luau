@@ -60,7 +60,8 @@ export type Quest = {
 	steps: { Step },
 	xp: number,
 	shards: number,
-	items: { [string]: number }?,
+	gives: { [string]: number }?, -- handed over when the quest starts
+	items: { [string]: number }?, -- reward
 	rep: { [string]: number }?,
 }
 return nil

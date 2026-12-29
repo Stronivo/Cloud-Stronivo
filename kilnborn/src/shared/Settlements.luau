@@ -19,6 +19,8 @@ export type Scatter = {
 	gap: number,
 }
 
+local Quests = require("./Quests")
+
 local Settlements = {}
 
 Settlements.Sites = {
@@ -79,6 +81,66 @@ Settlements.Sites = {
 		{ prop = "firepit", ring = { 6, 62, 30 }, scale = 1.3 },
 	},
 } :: { [string]: { Entry } }
+
+-- What a prop gives when gathered. `by` picks the item from the region.
+Settlements.Yields =
+	{
+		reedclump = { item = "reed", amount = 2, reach = 9 },
+		slagrock = { item = "clinker", amount = 2, reach = 13 },
+		saltfan = { item = "salt_crust", amount = 2, reach = 12 },
+		glassshard = { item = "glass_shard", amount = 1, reach = 11 },
+		pickup = {
+			by = {
+				paperwood = "raw_clay",
+				saltmirror = "raw_clay",
+				slagmarch = "raw_clay",
+				stacks = "gold_seam",
+				greatkiln = "ember_heart",
+			},
+			amount = 1,
+			reach = 9,
+		},
+	} :: { [string]: { item: string?, by: { [string]: string }?, amount: number, reach: number } }
+
+-- One-time finds. `quest` ones exist only while that quest asks for them.
+export type Find = { item: string, prop: string, site: string, at: { number }, quest: string? }
+Settlements.Finds = {
+	letter = {
+		item = "undelivered_letter",
+		prop = "letter",
+		site = "letterfall",
+		at = { 3, -4 },
+		quest = "c1_letter",
+	},
+	tongue = {
+		item = "bell_tongue",
+		prop = "belltongue",
+		site = "sunkenkiln",
+		at = { 0, 17 },
+		quest = "c3_bell",
+	},
+	mark_bed = { item = "maker_mark", prop = "makermark", site = "coolingbed", at = { -30, -22 } },
+	mark_stacks = { item = "maker_mark", prop = "makermark", site = "highline", at = { 38, -28 } },
+	mark_glass = { item = "maker_mark", prop = "makermark", site = "glassgarden", at = { 0, 2 } },
+	mark_salt = { item = "maker_mark", prop = "makermark", site = "hullhaven", at = { -52, 48 } },
+	mark_kiln = { item = "maker_mark", prop = "makermark", site = "kilnmouth", at = { 22, 14 } },
+} :: { [string]: Find }
+
+-- `profile` needs only `done`, `quests` and `inventory`.
+function Settlements.canFind(profile: any, id: string): boolean
+	local find = Settlements.Finds[id]
+	if find.quest then
+		-- a lost quest item can be picked up again while the quest runs
+		local asked = false
+		local state = profile.quests[find.quest]
+		if state then
+			local step = Quests[find.quest].steps[state.step]
+			asked = step ~= nil and step.kind == "collect" and step.target == find.item
+		end
+		return asked and (profile.inventory[find.item] or 0) == 0
+	end
+	return not profile.done["find_" .. id]
+end
 
 Settlements.Scatter = {
 	{
@@ -206,6 +268,51 @@ Settlements.Scatter = {
 		slope = 0.8,
 		height = { 1, 14 },
 		gap = 24,
+	},
+	{
+		prop = "pickup",
+		region = "paperwood",
+		count = 55,
+		scale = { 0.9, 1.3 },
+		slope = 0.8,
+		height = { 4, 90 },
+		gap = 24,
+	},
+	{
+		prop = "pickup",
+		region = "saltmirror",
+		count = 18,
+		scale = { 0.9, 1.3 },
+		slope = 0.8,
+		height = { 0.5, 14 },
+		gap = 30,
+	},
+	{
+		prop = "pickup",
+		region = "slagmarch",
+		count = 16,
+		scale = { 0.9, 1.3 },
+		slope = 0.8,
+		height = { 6, 160 },
+		gap = 40,
+	},
+	{
+		prop = "pickup",
+		region = "stacks",
+		count = 7,
+		scale = { 0.9, 1.3 },
+		slope = 0.8,
+		height = { 30, 250 },
+		gap = 70,
+	},
+	{
+		prop = "pickup",
+		region = "greatkiln",
+		count = 9,
+		scale = { 0.9, 1.3 },
+		slope = 0.8,
+		height = { 60, 330 },
+		gap = 40,
 	},
 } :: { Scatter }
 

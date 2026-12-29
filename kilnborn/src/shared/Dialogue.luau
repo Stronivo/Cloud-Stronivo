@@ -14,7 +14,6 @@ export type Npc = {
 	offers: { [string]: { string } },
 	ends: { [string]: { string } },
 	shop: { string }?,
-	bench: boolean?,
 }
 return {
 	pell = {
@@ -41,7 +40,6 @@ return {
 			},
 		},
 		ends = {
-			c1_wake = { "Pell said you would be taller." },
 			s_marks = {
 				"Five tiles. Same hand, same slip of the thumb on every one.",
 				"Whoever made us was left-handed, and in a hurry.",
@@ -63,7 +61,7 @@ return {
 		night = "The lanterns are lit for whoever is still walking.",
 		offers = {
 			c1_burrs = {
-				"So you are the late one. Welcome to Hearthloom.",
+				"So you are the late one. Pell said you would be taller. Welcome to Hearthloom.",
 				"Burrhogs have taken the south path. Three fewer would be a courtesy.",
 				"And use the potter's wheel by my door. Anyone who shoots should know how an arrow is made.",
 			},
@@ -87,8 +85,7 @@ return {
 			d_gather = { "Good reeds. Same again tomorrow." },
 			c3_side = { "Then that is what I will carry back." },
 		},
-		shop = { "arrow", "clay_patch", "reed", "raw_clay", "honey_wick", "fork_spear" },
-		bench = true,
+		shop = { "arrow", "clay_patch", "reed", "raw_clay", "clinker", "honey_wick", "fork_spear" },
 	},
 	osier = {
 		name = "Osier",
@@ -112,7 +109,6 @@ return {
 			s_silk = { "This one had a patch I sewed. Thank you. Take the bow, I am done with strings." },
 		},
 		shop = { "honey_wick", "arrow", "salt_tea" },
-		bench = true,
 	},
 	cinnabar = {
 		name = "Mother Cinnabar",
@@ -152,7 +148,6 @@ return {
 			c4_mouth = { "'Let us out.' Say it again. Slowly." },
 		},
 		shop = { "ash_shawl", "clinker", "clay_patch", "slag_maul", "mineral_lick" },
-		bench = true,
 	},
 	ferrous = {
 		name = "Ferrous",
@@ -213,7 +208,6 @@ return {
 			d_salt = { "Good weight." },
 		},
 		shop = { "salt_tea", "brine_shrimp", "salt_crust", "rib_bow", "salt_glaze", "gold_mend" },
-		bench = true,
 	},
 	door = {
 		name = "The Door",

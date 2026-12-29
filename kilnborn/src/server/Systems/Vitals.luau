@@ -73,6 +73,24 @@ function Vitals.hurt(player: Player, amount: number, heat: boolean?, from: Vecto
 	return dealt
 end
 
+-- Food and mending. False when nothing would change.
+function Vitals.restore(player: Player, health: number, stamina: number): boolean
+	local profile, state, character = Profiles.get(player), states[player], player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not profile or not state or not humanoid or humanoid.Health <= 0 then
+		return false
+	end
+	local full = Rules.maxStamina(profile)
+	local helps = (health > 0 and humanoid.Health < humanoid.MaxHealth - 0.5)
+		or (stamina > 0 and state.stamina < full - 0.5)
+	if helps then
+		humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + health)
+		state.stamina = math.min(full, state.stamina + stamina)
+		state.winded = false
+	end
+	return helps
+end
+
 -- Spends stamina if there is enough of it.
 function Vitals.spend(player: Player, amount: number): boolean
 	local state = states[player]

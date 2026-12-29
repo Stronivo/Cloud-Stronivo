@@ -10,6 +10,7 @@ return table.freeze({
 	"Hit", -- (position, amount, crit, targetWasPlayer)
 	"Cinematic", -- (id)
 	"Weather", -- (regionId, weather)
+	"Picked", -- (node, seconds until it can be gathered again)
 	-- client -> server
 	"Ready",
 	"SetLook",
@@ -24,7 +25,7 @@ return table.freeze({
 	"Sell",
 	"Equip",
 	"UseItem",
-	"DropItem",
+	"Gather",
 	"SpendSkill",
 	"CallMount",
 	"Dismount",

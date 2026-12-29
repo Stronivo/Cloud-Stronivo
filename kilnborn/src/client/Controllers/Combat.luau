@@ -9,6 +9,7 @@ local TweenService = game:GetService("TweenService")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
 local Items = require(Shared.Items)
+local Kit = require(script.Parent.Parent.UI.Kit)
 local Net = require(script.Parent.Parent.Net)
 
 local Combat = {}
@@ -159,7 +160,7 @@ local function number(at: Vector3, amount: number, crit: boolean, onPlayer: bool
 	gui.Size, gui.AlwaysOnTop, gui.MaxDistance = UDim2.fromOffset(120, 44), true, 160
 	local label = Instance.new("TextLabel")
 	label.Size, label.BackgroundTransparency = UDim2.fromScale(1, 1), 1
-	label.FontFace = Font.fromName("Alegreya", Enum.FontWeight.Bold)
+	label.FontFace = Kit.Strong
 	label.TextSize = if crit then 34 else 24
 	label.Text = tostring(amount) .. (if crit then "!" else "")
 	label.TextColor3 = if onPlayer
@@ -183,7 +184,7 @@ end
 
 local function bind(name: string, title: string, press: () -> (), release: (() -> ())?, ...: any)
 	ContextActionService:BindAction(name, function(_, state)
-		if state == Enum.UserInputState.Begin then
+		if state == Enum.UserInputState.Begin and not Kit.isModal() then
 			press()
 		elseif release and (state == Enum.UserInputState.End or state == Enum.UserInputState.Cancel) then
 			release()

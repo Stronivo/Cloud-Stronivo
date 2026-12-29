@@ -982,6 +982,45 @@ P.kilnarch = {
 		p("Seam", "Block", { 0, 33, -5.2 }, { 34, 1, 0.4 }, C.gold, "Neon", { light = 20 }),
 	},
 }
+P.letter = {
+	ground = 0,
+	parts = {
+		p(
+			"Leaf",
+			"Block",
+			{ 0, 1.3, 0 },
+			{ 2.4, 0.16, 1.7 },
+			C.cream,
+			"Fabric",
+			{ rot = { 24, 18, 0 }, style = "page" }
+		),
+		p("Fold", "Wedge", { 0, 1.55, 0.1 }, { 2.2, 0.3, 0.8 }, C.leafB, "Fabric", { rot = { 24, 18, 0 } }),
+		p("Glow", "Ball", { 0, 0.6, 0 }, { 0.7, 0.7, 0.7 }, C.gold, "Neon", { light = 14 }),
+	},
+}
+P.belltongue = {
+	ground = 0,
+	parts = {
+		p("Rod", "Cylinder", { 0, 3, 0 }, { 0.8, 6, 0.8 }, C.soot, "Metal", { rot = { 0, 0, 24 } }),
+		p("Weight", "Ball", { 1.2, 0.9, 0 }, { 2.4, 2.4, 2.4 }, C.gold, "Foil", { style = "pot" }),
+		p("Glow", "Ball", { 1.2, 0.9, 0 }, { 2.5, 0.5, 2.5 }, C.gold, "Neon", { light = 22 }),
+	},
+}
+P.makermark = {
+	ground = 0,
+	parts = {
+		p("Tile", "Block", { 0, 1.1, 0 }, { 2.2, 2.2, 0.4 }, C.clay, "Marble", { rot = { -14, 0, 0 } }),
+		p(
+			"Stamp",
+			"Cylinder",
+			{ 0, 1.1, -0.26 },
+			{ 1.2, 0.2, 1.2 },
+			C.gold,
+			"Neon",
+			{ rot = { 76, 0, 0 }, light = 9 }
+		),
+	},
+}
 P.pickup = {
 	ground = 0,
 	parts = {

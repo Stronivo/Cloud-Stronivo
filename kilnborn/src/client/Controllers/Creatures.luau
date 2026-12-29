@@ -24,6 +24,8 @@ type View = {
 	folded: number, -- 1 when wings rest
 }
 
+local Kit = require(script.Parent.Parent.UI.Kit)
+
 local Creatures = {}
 local DRAW = 380
 local views: { [Instance]: View } = {}
@@ -43,7 +45,7 @@ local function healthBar(kind: string, parent: BasePart): (BillboardGui, Frame)
 	local label = Instance.new("TextLabel")
 	label.Size = UDim2.new(1, 0, 0, 16)
 	label.BackgroundTransparency = 1
-	label.FontFace = Font.fromName("Alegreya", Enum.FontWeight.Bold)
+	label.FontFace = Kit.Strong
 	label.TextSize = if def.boss then 20 else 15
 	label.TextColor3 = Color3.fromRGB(248, 238, 218)
 	label.TextStrokeTransparency = 0.5

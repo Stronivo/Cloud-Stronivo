@@ -11,7 +11,7 @@ local Quests: { [string]: Types.Quest } = {
 		requires = {},
 		xp = 40,
 		shards = 20,
-		items = { arrow = 20, clay_patch = 3 },
+		items = { arrow = 20, clay_patch = 3, clinker = 3 },
 		desc = "You are the last thing the Great Kiln ever made. Pell has been sitting beside you, waiting to find out what you are.",
 		steps = {
 			{ kind = "talk", target = "pell", amount = 1, text = "Speak with Pell at the Cooling Bed" },
@@ -65,7 +65,7 @@ local Quests: { [string]: Types.Quest } = {
 		requires = { "c1_letter" },
 		xp = 120,
 		shards = 50,
-		items = { ash_shawl = 1 },
+		gives = { ash_shawl = 1 },
 		desc = "The letter says only: ask the Choir why it is so quiet in there. The Soot Choir sings to the Kiln from Clinker Rest.",
 		steps = {
 			{
@@ -101,7 +101,7 @@ local Quests: { [string]: Types.Quest } = {
 		requires = { "c2_geese" },
 		xp = 160,
 		shards = 60,
-		items = { mineral_lick = 3 },
+		gives = { mineral_lick = 3 },
 		desc = "Ferrous breeds kilnrams and trusts them more than people. Nobody walks to the Kiln. They ride.",
 		steps = {
 			{
@@ -142,7 +142,7 @@ local Quests: { [string]: Types.Quest } = {
 		xp = 260,
 		shards = 100,
 		rep = { tide = 14 },
-		items = { honey_wick = 3 },
+		gives = { honey_wick = 3 },
 		desc = "The Bell Stack used to call all three peoples to council. Its tongue is in the Sunken Kiln, under forty studs of brine.",
 		steps = {
 			{

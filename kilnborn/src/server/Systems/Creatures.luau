@@ -11,6 +11,7 @@ local Items = require(Shared.Items)
 local Models = require(Shared.Models)
 local Rules = require(Shared.Util.Rules)
 local WorldDef = require(Shared.WorldDef)
+local Journey = require(script.Parent.Journey)
 local Net = require(script.Parent.Net)
 local Profiles = require(script.Parent.Profiles)
 local Vitals = require(script.Parent.Vitals)
@@ -202,26 +203,26 @@ local function reward(beast: Beast)
 		if profile and share >= beast.def.hp * 0.1 then
 			local levels = Rules.addXp(profile, beast.def.xp)
 			profile.bestiary[beast.kind] = (profile.bestiary[beast.kind] or 0) + 1
-			local found = {}
+			local found, got = {}, {}
 			for id, amount in beast.def.drops do
 				local count = if amount >= 1 then amount elseif random:NextNumber() < amount then 1 else 0
 				if count > 0 then
 					Rules.give(profile, id, count)
-					Rules.progress(profile, "collect", id, count)
+					table.insert(got, { id, count })
 					table.insert(found, `{count} {Items[id].name}`)
 				end
 			end
-			Rules.progress(profile, "kill", beast.kind, 1)
 			Net.fire(
 				player,
 				"Notify",
 				`+{beast.def.xp} xp` .. (if #found > 0 then "  ·  " .. table.concat(found, ", ") else ""),
 				"loot"
 			)
-			if levels > 0 then
-				Net.fire(player, "Notify", `Level {profile.level}. You have a skill point to spend.`, "level")
+			Journey.levels(player, levels)
+			Journey.record(player, "kill", beast.kind, 1)
+			for _, drop in got do
+				Journey.record(player, "collect", drop[1], drop[2])
 			end
-			Profiles.changed(player)
 			for _, listener in killed do
 				task.spawn(listener, player, beast.kind)
 			end

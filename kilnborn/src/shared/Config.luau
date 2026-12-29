@@ -41,6 +41,12 @@ return table.freeze({
 		BoostCost = 8,
 		Regen = 16,
 	},
+	Economy = {
+		NodeRest = 90, -- seconds before the same plant or rock gives again
+		GatherXp = 2,
+		CraftXp = 6,
+		BenchReach = 18,
+	},
 	World_Events = {
 		DayLengthSeconds = 960,
 		WeatherMin = 90,

@@ -42,12 +42,25 @@ Stage 3, run in a Studio playtest:
   water. Space climbs, C descends. A tired flier can only glide down.
 - The server owns bonds, mount stamina and speed limits. Anyone moving too fast
   for three seconds in a row is put back; shorter bursts are not caught.
-- Until shops and crafting exist, Studio sessions start with three of each
-  treat (`Mounts.luau`). Live servers never give them. Remove in stage 4.
 - Two players riding together, touch and gamepad riding are untested.
 
-Not written yet: quests, inventory,
-crafting and trade, menus and full HUD, weather and audio, Blender meshes.
+Stage 4, run in a Studio playtest:
+- `Journey` (server) with `Util/Journal` (rules): 18 quests, tracking, rewards,
+  reputation, dailies that return each UTC day. `Talk`: conversations, offers,
+  hand-ins and the two story choices. `Satchel`: gathering, crafting, trade,
+  equipment, food and mending.
+- Played with real keys and clicks: "Still Warm" (gather, walk, reward), crafting
+  arrows, "A Letter for Nobody", the council choice, the final door with one
+  answer locked by trust, buying, selling, wearing a charm, healing.
+  Kills, one visit and earlier chapters were filled in by a test hook, so the
+  campaign has not been walked from start to finish in Studio. The tests run it
+  as plain data, all 16 story and side quests.
+- Keys: E talk and gather, B pack, J journal, X or B on a pad closes a panel.
+- Gathering: reeds, slag, salt fans, glass and pots rest 90 s per player.
+- Pad and touch use of the panels is untested.
+
+Not written yet: main menu, character creator, map, skills, bestiary, settings,
+full HUD, weather and audio, Blender meshes.
 
 ## Architecture
 

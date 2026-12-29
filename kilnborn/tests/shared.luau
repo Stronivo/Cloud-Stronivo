@@ -156,6 +156,128 @@ for id, item in Items do
 		check(require("../src/shared/Arms")[id], "no held shape for " .. id)
 	end
 end
+-- quests as the server runs them, start to finish
+local Journal = require("../src/shared/Util/Journal")
+local sources = { reed = true }
+for _, y in Settlements.Yields do
+	if y.item then
+		sources[y.item] = true
+	end
+	for region, item in y.by or {} do
+		sources[item] = true
+		check(Items[item], `{region} pot holds {item}`)
+	end
+end
+for _, c in Creatures do
+	for id in c.drops do
+		sources[id] = true
+	end
+end
+for _, n in Dialogue do
+	for _, id in n.shop or {} do
+		sources[id] = true
+	end
+end
+for _, q in Quests do
+	for _, pack in { q.gives or {}, q.items or {} } do
+		for id in pack do
+			sources[id] = true
+		end
+	end
+end
+for id, find in Settlements.Finds do
+	sources[find.item] = true
+	local site = World.site(find.site)
+	local x, z = site.x + find.at[1], site.z + find.at[2]
+	check(Models.Props[find.prop] and Items[find.item], id .. " has a shape")
+	check(World.lavaDistance(x, z) > 14, id .. " is clear of lava")
+	check(
+		(World.heightAt(x, z) > 1) == (find.site ~= "sunkenkiln"),
+		id .. " lies on the right side of the water"
+	)
+end
+for _, r in Recipes do
+	sources[r.out] = true
+end
+for id in Data.new().inventory do
+	sources[id] = true
+end
+for id in Items do
+	check(sources[id], "no way to get " .. id)
+end
+
+local hero = Data.new()
+local order = {}
+local function finish(id)
+	while not Rules.questFinished(hero, id) do
+		local step = Journal.step(hero, id)
+		local last = hero.quests[id].step == #Quests[id].steps
+		if step.kind == "talk" and last and not Choices[id] then
+			local ok, short = Journal.handOver(hero, id)
+			check(ok, `{id} is short on {short}`)
+			hero.quests[id].step += 1
+		else
+			if step.kind == "collect" then
+				Rules.give(hero, step.target, 1)
+			elseif step.kind == "bond" then
+				hero.mounts[step.target] = 1
+			end
+			Rules.progress(hero, step.kind, step.target, 1)
+			Journal.settle(hero)
+		end
+	end
+	Journal.finish(hero, id)
+	table.insert(order, id)
+end
+Journal.newDay(hero, 1)
+for _ = 1, 30 do
+	for id in Quests do
+		if Rules.questAvailable(hero, id) and Quests[id].category ~= "Daily" then
+			check(Journal.start(hero, id), id .. " starts")
+			if Choices[id] then
+				while Journal.step(hero, id).kind ~= "talk" do
+					local step = Journal.step(hero, id)
+					Rules.progress(hero, step.kind, step.target, step.amount)
+				end
+				local pick = if id == "c3_side" then "ask" else "share"
+				check(Journal.choose(hero, id, "nothing") == nil, id .. " refuses a made-up answer")
+				check(Journal.choose(hero, id, pick), `{id}: {pick} can be chosen after every side quest`)
+			end
+			finish(id)
+		end
+	end
+end
+check(#order == 16, `campaign and side quests finish, {#order}`)
+check(
+	hero.inventory.bell_tongue == nil and hero.inventory.maker_mark == nil,
+	"handed-in things leave the pack"
+)
+check(Journal.guide(hero) == nil, "nothing left to point at")
+local fresh = Data.new()
+check(Journal.guide(fresh).text == "Speak with Pell", "a new player is sent to Pell")
+Journal.start(fresh, "c1_wake")
+check(fresh.tracked == "c1_wake" and Journal.waiting(fresh, "pell")[1] == "c1_wake", "Pell is waiting")
+check(not Journal.start(fresh, "c1_wake") and not Journal.start(fresh, "c5_door"), "no early or double start")
+fresh.done.c1_wake, fresh.quests.c1_wake = true, nil
+Journal.start(fresh, "d_gather")
+Rules.give(fresh, "reed", 8)
+Journal.settle(fresh)
+Rules.take(fresh, "reed", 5)
+local handed, lacking = Journal.handOver(fresh, "d_gather")
+check(not handed and lacking == "reed" and fresh.quests.d_gather.step == 1, "sold reeds must be found again")
+Rules.give(fresh, "reed", 5)
+Journal.settle(fresh)
+check(Journal.handOver(fresh, "d_gather") and fresh.inventory.reed == nil, "the basket is handed over")
+fresh.quests.d_gather.step = 3
+Journal.finish(fresh, "d_gather")
+check(not Rules.questAvailable(fresh, "d_gather"), "a daily is done for the day")
+Journal.newDay(fresh, 2)
+check(Rules.questAvailable(fresh, "d_gather"), "and returns the next day")
+check(
+	not Settlements.canFind(fresh, "letter") and Settlements.canFind(fresh, "mark_bed"),
+	"finds appear when they should"
+)
+
 -- riding
 local Riding, Beasts = require("../src/shared/Util/Riding"), require("../src/shared/Creatures")
 for kind, def in Beasts do
