@@ -34,14 +34,11 @@ local PALETTE = {
 	Grass = { 170, 158, 98 },
 	LeafyGrass = { 150, 142, 74 },
 	Ground = { 150, 112, 80 },
-	Rock = { 138, 100, 78 },
+	Slate = { 92, 76, 74 },
 	Sand = { 226, 196, 164 },
 	Salt = { 240, 226, 218 },
 	Limestone = { 206, 178, 144 },
 	Sandstone = { 184, 128, 92 },
-	Basalt = { 74, 48, 42 },
-	Slate = { 104, 82, 76 },
-	CrackedLava = { 255, 56, 30 },
 }
 
 local function heightGrid(): { { number } }
