@@ -176,6 +176,8 @@ local function nearSite(x: number, z: number, margin: number): boolean
 	return false
 end
 
+World.nearSite = nearSite
+
 local function scatterProps(parent: Instance)
 	local random = Random.new(Config.World.Seed)
 	local regions = {}

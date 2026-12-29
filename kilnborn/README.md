@@ -21,7 +21,17 @@ Stage 1, run in a Studio playtest:
 - `Avatar`: ceramic body, saved look, respawn at the nearest known haven.
 - `Vitals`: health, stamina, sprint, air, lava, world edge.
 
-Not written yet: creature AI and combat, taming and mounts, quests, inventory,
+Stage 2, run in a Studio playtest:
+- `Creatures`: 79 wild creatures with idle, wander, search, chase, attack, flee
+  and return states, pack alerts, drops and xp. Clients draw and animate them.
+- `Combat`: melee, bow, dodge, block. Reach, cooldown, stamina, ammunition and
+  damage are decided on the server.
+- Bosses draw a warning ring before every hit. The Slag Matron was fought in a
+  playtest but not to the end; the Warden and both second phases are untested.
+- Controls: left click strike, R bow, Q dodge, F block, Shift sprint. Touch
+  buttons and gamepad keys are bound but untested.
+
+Not written yet: taming and mounts, quests, inventory,
 crafting and trade, menus and full HUD, weather and audio, Blender meshes.
 
 ## Architecture

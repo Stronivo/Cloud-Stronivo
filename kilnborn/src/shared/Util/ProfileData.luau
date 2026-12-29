@@ -32,7 +32,7 @@ function ProfileData.new(): Types.Profile
 		skillPoints = 0,
 		skills = {},
 		shards = 0,
-		inventory = { rib_knife = 1, reed_bow = 1 },
+		inventory = { rib_knife = 1, reed_bow = 1, arrow = 12 },
 		equipped = { weapon = "rib_knife", bow = "reed_bow", charm = "" },
 		quests = {},
 		done = {},

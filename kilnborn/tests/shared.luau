@@ -151,6 +151,11 @@ end
 for _, s in Settlements.Scatter do
 	check(Models.Props[s.prop], "scatter " .. s.prop)
 end
+for id, item in Items do
+	if item.kind == "weapon" or item.kind == "bow" then
+		check(require("../src/shared/Arms")[id], "no held shape for " .. id)
+	end
+end
 print(`{checks - fails}/{checks} passed; campaign-only level {p.level}`)
 if fails > 0 then
 	error("tests failed")

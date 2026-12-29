@@ -30,6 +30,10 @@ local HEAT_EVERY, HEAT_DAMAGE = 0.5, 9
 local WORLD_EDGE = Config.World.Size / 2 - 24
 local states: { [Player]: State } = {}
 
+-- Combat fills these in: how a hit from `from` is met, and who moves slowly.
+Vitals.guard = nil :: ((Player, Vector3, number) -> string?)?
+Vitals.slowed = {} :: { [Player]: boolean }
+
 local function fresh(player: Player): State
 	local profile = Profiles.get(player)
 	return {
@@ -45,13 +49,17 @@ local function fresh(player: Player): State
 end
 
 -- Every point of damage to a player goes through here. Returns what was dealt.
-function Vitals.hurt(player: Player, amount: number, heat: boolean?, blocking: boolean?): number
+function Vitals.hurt(player: Player, amount: number, heat: boolean?, from: Vector3?): number
 	local profile, state, character = Profiles.get(player), states[player], player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if not profile or not state or not humanoid or humanoid.Health <= 0 then
 		return 0
 	end
-	local dealt = Rules.mitigate(profile, amount, blocking == true, heat == true)
+	local met = if from and Vitals.guard then Vitals.guard(player, from, amount) else nil
+	if met == "dodge" then
+		return 0
+	end
+	local dealt = Rules.mitigate(profile, amount, met == "block", heat == true)
 	state.hurtAt = os.clock()
 	humanoid.Health = math.max(0, humanoid.Health - dealt)
 	Net.fire(player, "Hit", character:GetPivot().Position, dealt, false, true)
@@ -115,6 +123,9 @@ local function step(player: Player, state: State, dt: number)
 		end
 	end
 	local speed = if sprinting and not state.winded then V.SprintSpeed else V.WalkSpeed
+	if Vitals.slowed[player] then
+		speed = 8
+	end
 	if humanoid.WalkSpeed ~= speed then
 		humanoid.WalkSpeed = speed
 	end
@@ -186,7 +197,7 @@ function Vitals.init()
 		states[player] = fresh(player)
 	end)
 	Players.PlayerRemoving:Connect(function(player)
-		states[player] = nil
+		states[player], Vitals.slowed[player] = nil, nil
 	end)
 end
 
