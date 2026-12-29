@@ -6,6 +6,9 @@ local Net = require(script.Parent.Parent.Net)
 
 local Toasts = {}
 local MAX, STAY = 4, 3.6
+-- Built in start(); other controllers call it for local hints.
+function Toasts.show(_text: string, _kind: string?) end
+
 local TINT = {
 	info = Color3.fromRGB(248, 238, 218),
 	loot = Color3.fromRGB(240, 200, 112),
@@ -31,7 +34,7 @@ function Toasts.start()
 	gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
 
 	local order, live = 0, {} :: { TextLabel }
-	Net.on("Notify", function(text: string, kind: string?)
+	function Toasts.show(text: string, kind: string?)
 		order += 1
 		local label = Instance.new("TextLabel")
 		label.LayoutOrder = order
@@ -72,6 +75,9 @@ function Toasts.start()
 				fade:Play()
 			end
 		end)
+	end
+	Net.on("Notify", function(text: string, kind: string?)
+		Toasts.show(text, kind)
 	end)
 end
 

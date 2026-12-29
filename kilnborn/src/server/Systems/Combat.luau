@@ -121,6 +121,7 @@ local function dodge(player: Player)
 	if
 		not profile
 		or not state
+		or Vitals.pace[player] ~= nil -- nobody rolls out of a saddle
 		or now < state.dodge - LAG
 		or not Vitals.spend(player, Config.Vitals.DodgeCost)
 	then

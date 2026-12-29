@@ -38,12 +38,21 @@ export type Beast = {
 
 local Creatures = {}
 local TICK, AWAKE = 0.1, 340
+local CURIOUS = 46
 local RESPAWN, BOSS_RESPAWN, WINDUP = 45, 300, 0.45
 local MINION = { slagmatron = "clinkercrab", warden = "unfired" }
 local beasts: { [Beast]: boolean } = {}
 local folder: Folder
 local random = Random.new()
 local killed: { (Player, string) -> () } = {}
+local spawned: { (Beast) -> () } = {}
+
+-- Mounts answers this: is the player holding something this creature wants?
+Creatures.curious = nil :: ((Player, string) -> boolean)?
+
+function Creatures.onSpawn(listener: (Beast) -> ())
+	table.insert(spawned, listener)
+end
 
 function Creatures.onKilled(listener: (Player, string) -> ())
 	table.insert(killed, listener)
@@ -143,6 +152,9 @@ local function create(kind: string, home: Vector3, minion: boolean): Beast
 		move = 0,
 	}
 	beasts[beast] = true
+	for _, listener in spawned do
+		listener(beast)
+	end
 	return beast
 end
 
@@ -171,6 +183,15 @@ local function remove(beast: Beast, delay: number)
 	end)
 	if not beast.minion then
 		task.delay(if beast.def.boss then BOSS_RESPAWN else RESPAWN, spawnWild, beast.kind)
+	end
+end
+
+-- Takes a tamed creature out of the wild; another one moves in later.
+function Creatures.release(beast: Beast)
+	if beasts[beast] then
+		beasts[beast] = nil
+		beast.root:Destroy()
+		task.delay(RESPAWN, spawnWild, beast.kind)
 	end
 end
 
@@ -445,6 +466,26 @@ local function think(beast: Beast, dt: number, now: number, nearest: Player?, ne
 
 	-- noticing people
 	local seen = nearest and rootOf(nearest)
+	if seen and nearest and def.treat and nearestDistance < math.max(CURIOUS, def.detect) then
+		local calm = flat(seen.AssemblyLinearVelocity).Magnitude <= 20
+		if calm and Creatures.curious and Creatures.curious(nearest, beast.kind) then
+			-- comes down, turns to look, and waits to be fed
+			setState(beast, "settle")
+			local x, z = beast.pos.X, beast.pos.Z
+			local rest = math.max(WorldDef.heightAt(x, z) + Models.Creatures[beast.kind].ground, -2.5)
+			beast.pos = Vector3.new(x, beast.pos.Y + math.clamp(rest - beast.pos.Y, -9 * dt, 9 * dt), z)
+			local toward = flat(seen.Position - beast.pos)
+			if toward.Magnitude > 1 then
+				local turned = flat(beast.face:Lerp(toward.Unit, math.min(1, dt * 3)))
+				beast.face = if turned.Magnitude > 0.05 then turned.Unit else toward.Unit
+			end
+			return
+		end
+	end
+	if beast.state == "settle" then
+		beast.untilTime = now + 1
+		setState(beast, "idle")
+	end
 	if nearest and seen and beast.state ~= "return" and reachable(beast, seen.Position) then
 		if def.temper == "hostile" and nearestDistance < def.detect then
 			for other in beasts do

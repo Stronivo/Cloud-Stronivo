@@ -8,7 +8,6 @@ return table.freeze({
 	"Shot", -- (from, to)
 	"Telegraph", -- (position, radius, seconds)
 	"Hit", -- (position, amount, crit, targetWasPlayer)
-	"Mounted", -- (kind | nil, model)
 	"Cinematic", -- (id)
 	"Weather", -- (regionId, weather)
 	-- client -> server

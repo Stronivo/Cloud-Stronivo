@@ -156,6 +156,25 @@ for id, item in Items do
 		check(require("../src/shared/Arms")[id], "no held shape for " .. id)
 	end
 end
+-- riding
+local Riding, Beasts = require("../src/shared/Util/Riding"), require("../src/shared/Creatures")
+for kind, def in Beasts do
+	if def.mount then
+		check(Items[def.treat] and Items[def.treat].kind == "creature", kind .. " has a real treat")
+		check(def.mount.fly == 0 or def.mount.swim == 0, kind .. " flies or swims, not both")
+		local above, high = Riding.perch(kind)
+		check(high > above and above > 1, kind .. " perch")
+		for _, mode in { "ground", "air", "water" } do
+			local easy, fast = Riding.speed(kind, mode, false, 0), Riding.speed(kind, mode, true, 0)
+			check(easy <= fast and Riding.speed(kind, mode, true, 0.21) >= fast, `{kind} {mode} speeds`)
+		end
+	end
+end
+check(Riding.speed("kilnram", "ground", true, 0) == 40, "kilnram gallops at 40")
+check(Riding.treatsNeeded(0) == 3 and Riding.treatsNeeded(1) == 2 and Riding.treatsNeeded(9) == 1, "treats")
+check(Riding.effort("air", false, false, 0) < 0 and Riding.effort("ground", true, false, 0) > 0, "effort")
+check(Riding.effort("air", true, true, 0.5) == Riding.effort("air", true, true, 0) / 2, "deep lungs")
+
 print(`{checks - fails}/{checks} passed; campaign-only level {p.level}`)
 if fails > 0 then
 	error("tests failed")

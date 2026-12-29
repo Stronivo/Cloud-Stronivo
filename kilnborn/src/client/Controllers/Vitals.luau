@@ -56,6 +56,8 @@ function Vitals.start()
 	local _, setStamina = gauge(column, 2, 220, Color3.fromRGB(240, 190, 82))
 	local airTrack, setAir = gauge(column, 3, 160, Color3.fromRGB(110, 196, 196))
 	airTrack.Visible = false
+	local mountTrack, setMount = gauge(column, 4, 220, Color3.fromRGB(143, 186, 164))
+	mountTrack.Visible = false
 	gui.Parent = player:WaitForChild("PlayerGui")
 
 	local function stamina()
@@ -67,6 +69,14 @@ function Vitals.start()
 		local air = player:GetAttribute("Air") or Config.Vitals.MaxAir
 		airTrack.Visible = air < Config.Vitals.MaxAir
 		setAir(air / Config.Vitals.MaxAir)
+	end)
+
+	player:GetAttributeChangedSignal("MountStamina"):Connect(function()
+		local left = player:GetAttribute("MountStamina")
+		mountTrack.Visible = left ~= nil
+		if left then
+			setMount(left / (player:GetAttribute("MountMax") or 100))
+		end
 	end)
 
 	local function follow(character: Model)

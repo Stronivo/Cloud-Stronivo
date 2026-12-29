@@ -47,9 +47,10 @@ local function play(name: string, speed: number)
 end
 
 local function faceCamera()
-	local _, root = body()
+	local humanoid, root = body()
 	local camera = workspace.CurrentCamera
-	if root and camera then
+	-- a flying or swimming mount decides where it points
+	if humanoid and root and camera and humanoid:GetState() ~= Enum.HumanoidStateType.Physics then
 		local look = camera.CFrame.LookVector * Vector3.new(1, 0, 1)
 		if look.Magnitude > 0.05 then
 			root.CFrame = CFrame.lookAlong(root.Position, look.Unit)
@@ -86,7 +87,7 @@ end
 
 local function dodge()
 	local humanoid, root = body()
-	if not humanoid or not root or os.clock() < nextDodge then
+	if not humanoid or not root or os.clock() < nextDodge or player:GetAttribute("MountStamina") then
 		return
 	end
 	if (player:GetAttribute("Stamina") or 0) < Config.Vitals.DodgeCost then

@@ -34,6 +34,12 @@ return table.freeze({
 		BondNeeded = 3, -- treats before a wild mount accepts a rider
 		CallCooldown = 4,
 		MaxSpeedTolerance = 1.6,
+		SitHeight = 1.1, -- rider's root above the saddle
+		Cruise = 0.62, -- share of top speed without boosting
+		TrotFloor = 14,
+		FlyCost = 3,
+		BoostCost = 8,
+		Regen = 16,
 	},
 	World_Events = {
 		DayLengthSeconds = 960,

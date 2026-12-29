@@ -26,14 +26,27 @@ Stage 2, run in a Studio playtest:
   and return states, pack alerts, drops and xp. Clients draw and animate them.
 - `Combat`: melee, bow, dodge, block. Reach, cooldown, stamina, ammunition and
   damage are decided on the server.
-  Block and dodge respond to keys and cost stamina, but the damage they save
-  has not been measured yet.
+  Against a burrhog, a block cut each hit from 8 to 3 and four timed dodges
+  avoided four hits.
 - Bosses draw a warning ring before every hit. The Slag Matron was fought in a
   playtest but not to the end; the Warden and both second phases are untested.
 - Controls: left click strike, R bow, Q dodge, F block, Shift sprint. Touch
   buttons and gamepad keys are bound but untested.
 
-Not written yet: taming and mounts, quests, inventory,
+Stage 3, run in a Studio playtest:
+- Taming: walk up holding the right treat and the animal settles and waits.
+  Three treats (E) win it over. Kilnram, Vellwing and Brinewick were tamed; the
+  Goldwing, which appears only at night, was not.
+- Riding (H calls and dismounts, G picks another mount, Shift goes faster):
+  Kilnram 24 / 40 studs/s, Vellwing in the air 38 / 61, Brinewick up to 47 under
+  water. Space climbs, C descends. A tired flier can only glide down.
+- The server owns bonds, mount stamina and speed limits. Anyone moving too fast
+  for three seconds in a row is put back; shorter bursts are not caught.
+- Until shops and crafting exist, Studio sessions start with three of each
+  treat (`Mounts.luau`). Live servers never give them. Remove in stage 4.
+- Two players riding together, touch and gamepad riding are untested.
+
+Not written yet: quests, inventory,
 crafting and trade, menus and full HUD, weather and audio, Blender meshes.
 
 ## Architecture

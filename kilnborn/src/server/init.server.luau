@@ -3,7 +3,7 @@
 local Players = game:GetService("Players")
 Players.CharacterAutoLoads = false
 
-local ORDER = { "Net", "Profiles", "World", "Avatar", "Vitals", "Creatures", "Combat" }
+local ORDER = { "Net", "Profiles", "World", "Avatar", "Vitals", "Creatures", "Combat", "Mounts" }
 local systems = {}
 for _, name in ORDER do
 	table.insert(systems, { name = name, module = require((script :: any).Systems[name]) :: any })

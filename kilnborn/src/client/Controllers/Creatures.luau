@@ -1,12 +1,14 @@
 --!strict
 -- Draws creatures around the invisible roots the server moves.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Defs = require(Shared.Creatures)
 local ModelBuilder = require(Shared.ModelBuilder)
 local Models = require(Shared.Models)
+local Riding = require(Shared.Util.Riding)
 
 type Piece = { part: BasePart, offset: CFrame, hinge: Vector3?, anim: string?, side: number, phase: number }
 type View = {
@@ -19,14 +21,17 @@ type View = {
 	clock: number,
 	swing: number,
 	diedAt: number?,
-	bar: BillboardGui,
-	fill: Frame,
+	folded: number, -- 1 when wings rest
 }
 
 local Creatures = {}
 local DRAW = 380
 local views: { [Instance]: View } = {}
 local holder: Folder
+
+-- Mounts are drawn under their riders, from the rider's own position.
+type Steed = { view: View, character: Model, below: CFrame, came: number }
+local steeds: { [Player]: Steed } = {}
 
 local function healthBar(kind: string, parent: BasePart): (BillboardGui, Frame)
 	local def = Defs[kind]
@@ -61,17 +66,13 @@ local function healthBar(kind: string, parent: BasePart): (BillboardGui, Frame)
 	return gui, fill
 end
 
-local function add(root: Instance)
-	local kind = root:GetAttribute("Kind")
-	if not root:IsA("BasePart") or type(kind) ~= "string" or views[root] then
-		return
-	end
+local function build(kind: string, at: CFrame): (Model, { Piece })
 	local model = Instance.new("Model")
 	model.Name = kind
 	local pieces: { Piece } = {}
 	for _, spec in Models.Creatures[kind].parts do
 		local part, offset = ModelBuilder.part(spec, kind, { anchored = true })
-		part.CFrame = root.CFrame * offset
+		part.CFrame = at * offset
 		part.Parent = model
 		table.insert(pieces, {
 			part = part,
@@ -82,6 +83,15 @@ local function add(root: Instance)
 			phase = spec.phase or 0,
 		})
 	end
+	return model, pieces
+end
+
+local function add(root: Instance)
+	local kind = root:GetAttribute("Kind")
+	if not root:IsA("BasePart") or type(kind) ~= "string" or views[root] then
+		return
+	end
+	local model, pieces = build(kind, root.CFrame)
 	local bar, fill = healthBar(kind, root)
 	model.Parent = holder
 	local view: View = {
@@ -94,8 +104,7 @@ local function add(root: Instance)
 		clock = math.random() * 10,
 		swing = 0,
 		diedAt = nil,
-		bar = bar,
-		fill = fill,
+		folded = 0,
 	}
 	views[root] = view
 	root:GetAttributeChangedSignal("State"):Connect(function()
@@ -130,7 +139,11 @@ local function pose(view: View, piece: Piece): CFrame
 	local wave = math.sin((view.clock + piece.phase) * math.pi * 2)
 	local turn = CFrame.identity
 	if anim == "wing" then
-		turn = CFrame.Angles(0, 0, piece.side * (0.12 + wave * (0.42 + stride * 0.22)))
+		turn = CFrame.Angles(
+			0,
+			0,
+			piece.side * (0.12 + wave * (0.42 + stride * 0.22) * (1 - view.folded * 0.88))
+		)
 	elseif anim == "leg" then
 		turn = CFrame.Angles(wave * 0.7 * stride, 0, 0)
 	elseif anim == "tail" then
@@ -164,6 +177,8 @@ local function draw(dt: number)
 		view.at = view.at:Lerp((root :: BasePart).CFrame, 1 - math.exp(-9 * dt))
 		local moved = (view.at.Position - before).Magnitude / math.max(dt, 0.001)
 		view.speed += (moved - view.speed) * math.min(1, dt * 8)
+		local resting = if root:GetAttribute("State") == "settle" then 1 else 0
+		view.folded += (resting - view.folded) * math.min(1, dt * 3)
 		local rate = if Defs[view.kind].realm == "air"
 			then 1.1 + view.speed * 0.02
 			else 0.35 + view.speed * 0.09
@@ -183,8 +198,81 @@ local function draw(dt: number)
 			table.insert(frames, at * pose(view, piece))
 		end
 	end
+	for _, steed in steeds do
+		local view = steed.view
+		local rider = steed.character:FindFirstChild("HumanoidRootPart")
+		if not rider or not rider:IsA("BasePart") then
+			continue
+		end
+		-- it trots in from behind when called
+		local late = math.clamp(1 - (os.clock() - steed.came) / 0.45, 0, 1)
+		local at = rider.CFrame * steed.below * CFrame.new(0, 0, late * late * 22)
+		view.speed += (rider.AssemblyLinearVelocity.Magnitude - view.speed) * math.min(1, dt * 8)
+		local aloft = steed.character:GetAttribute("MountMode") == "air"
+		view.folded += ((if aloft then 0 else 1) - view.folded) * math.min(1, dt * 5)
+		local flies = aloft and Defs[view.kind].realm == "air"
+		view.clock += dt * (if flies then 1.2 + view.speed * 0.012 else 0.35 + view.speed * 0.07)
+		view.at = at
+		for _, piece in view.pieces do
+			table.insert(parts, piece.part)
+			table.insert(frames, at * pose(view, piece))
+		end
+	end
 	if #parts > 0 then
 		workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
+	end
+end
+
+local function unsaddle(player: Player)
+	local steed = steeds[player]
+	if steed then
+		steeds[player] = nil
+		steed.view.model:Destroy()
+	end
+end
+
+local function saddle(player: Player, character: Model)
+	unsaddle(player)
+	local kind = character:GetAttribute("Mount")
+	if type(kind) ~= "string" then
+		return
+	end
+	local above = Riding.perch(kind)
+	local start = character:GetPivot()
+	local model, pieces = build(kind, start)
+	model.Parent = holder
+	steeds[player] = {
+		character = character,
+		below = CFrame.new(0, -above, 0),
+		came = os.clock(),
+		view = {
+			root = pieces[1].part,
+			kind = kind,
+			model = model,
+			pieces = pieces,
+			at = start,
+			speed = 0,
+			clock = 0,
+			swing = 0,
+			diedAt = nil,
+			folded = 1,
+		},
+	}
+end
+
+local function watchRider(player: Player)
+	local function follow(character: Model)
+		character:GetAttributeChangedSignal("Mount"):Connect(function()
+			saddle(player, character)
+		end)
+		saddle(player, character)
+	end
+	player.CharacterAdded:Connect(follow)
+	player.CharacterRemoving:Connect(function()
+		unsaddle(player)
+	end)
+	if player.Character then
+		follow(player.Character)
 	end
 end
 
@@ -197,6 +285,11 @@ function Creatures.start()
 	roots.ChildRemoved:Connect(drop)
 	for _, root in roots:GetChildren() do
 		add(root)
+	end
+	Players.PlayerAdded:Connect(watchRider)
+	Players.PlayerRemoving:Connect(unsaddle)
+	for _, player in Players:GetPlayers() do
+		watchRider(player)
 	end
 	RunService.PreRender:Connect(draw)
 end

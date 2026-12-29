@@ -33,6 +33,13 @@ local states: { [Player]: State } = {}
 -- Combat fills these in: how a hit from `from` is met, and who moves slowly.
 Vitals.guard = nil :: ((Player, Vector3, number) -> string?)?
 Vitals.slowed = {} :: { [Player]: boolean }
+-- Mounts sets the walking speed of anyone in the saddle here.
+Vitals.pace = {} :: { [Player]: number }
+
+function Vitals.wantsSprint(player: Player): boolean
+	local state = states[player]
+	return state ~= nil and state.wantsSprint
+end
 
 local function fresh(player: Player): State
 	local profile = Profiles.get(player)
@@ -111,7 +118,8 @@ local function step(player: Player, state: State, dt: number)
 	humanoid.JumpPower = 50 + Rules.skill(profile, "rope_hand")
 
 	-- stamina: once empty, a third must return before sprinting again
-	local sprinting = state.wantsSprint and not state.winded and state.stamina > 0
+	local riding = Vitals.pace[player]
+	local sprinting = not riding and state.wantsSprint and not state.winded and state.stamina > 0
 	if sprinting and flat.Magnitude > 3 then
 		state.stamina =
 			math.max(0, state.stamina - V.SprintCost * (1 - Rules.skill(profile, "light_foot")) * dt)
@@ -123,7 +131,9 @@ local function step(player: Player, state: State, dt: number)
 		end
 	end
 	local speed = if sprinting and not state.winded then V.SprintSpeed else V.WalkSpeed
-	if Vitals.slowed[player] then
+	if riding then
+		speed = riding
+	elseif Vitals.slowed[player] then
 		speed = 8
 	end
 	if humanoid.WalkSpeed ~= speed then
