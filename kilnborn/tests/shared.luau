@@ -100,6 +100,57 @@ for id in Quests do
 end
 Rules.give(p, "reed", 5)
 check(not Rules.take(p, "reed", 6) and Rules.take(p, "reed", 5) and p.inventory.reed == nil, "inventory take")
+-- saved profiles: defaults, repair and the session lock
+local Data, Looks = require("../src/shared/Util/ProfileData"), require("../src/shared/Looks")
+local first, why = Data.claim(nil, "A", 1000, 180)
+check(first and why == "ok" and first.lock.job == "A", "new player claims a profile")
+local held, reason = Data.claim(first, "B", 1100, 180)
+check(held == nil and reason == "locked", "second server is refused while the lock is fresh")
+check(Data.claim(first, "B", 1181, 180) ~= nil, "a stale lock can be taken over")
+check(Data.claim(first, "A", 1001, 180) ~= nil, "the owner can claim again")
+local stolen = Data.claim(first, "B", 1181, 180)
+check(Data.commit(stolen, first.data, "A", 1200, false) == nil, "the old owner cannot overwrite")
+local released = Data.commit(first, first.data, "A", 1200, true)
+check(released and released.lock == nil, "release clears the lock")
+check(Data.commit(released, first.data, "A", 1201, false) == nil, "a late autosave cannot undo a release")
+check(Data.claim(released, "B", 1201, 180) ~= nil, "a released profile opens anywhere")
+local _, bad = Data.claim({ data = "junk" }, "A", 1, 180)
+check(bad == "unreadable", "broken data is never replaced by a new profile")
+local _, newer = Data.claim({ data = { version = 99 } }, "A", 1, 180)
+check(newer == "unreadable", "data from a newer game version is left alone")
+local odd = Data.new()
+odd.inventory.no_such_item, odd.inventory.reed, odd.equipped.weapon, odd.look.glaze =
+	4, 7, "slag_maul", "neon"
+odd.skills = nil
+local fixed = Data.repair(odd)
+check(fixed.inventory.no_such_item == nil and fixed.inventory.reed == 7, "unknown items drop, known stay")
+check(fixed.equipped.weapon == "rib_knife" and fixed.look.glaze == "celadon", "bad equipment and look reset")
+check(type(fixed.skills) == "table" and odd.skills == nil, "repair fills gaps on a copy")
+check(not Data.validLook({ glaze = "celadon" }) and not Data.validLook(5), "partial looks are refused")
+
+-- every look builds, and every settlement prop exists
+local Figure, Settlements = require("../src/shared/Figure"), require("../src/shared/Settlements")
+local shapes = { Ball = true, Block = true, Cylinder = true, Wedge = true }
+for mask in Looks.mask do
+	for crest in Looks.crest do
+		local look = { glaze = "ivory", seam = "ember", mask = mask, crest = crest, shawl = "tide" }
+		check(Data.validLook(look), `look {mask}/{crest}`)
+		for _, piece in Figure.pieces(Figure.style(look)) do
+			if not (shapes[piece.shape] and piece.color and piece.limb) then
+				check(false, `figure {mask}/{crest} {piece.name}`)
+			end
+		end
+	end
+end
+for id, entries in Settlements.Sites do
+	check(sites[id], "settlement " .. id)
+	for _, e in entries do
+		check(Models.Props[e.prop] and (e.at or e.ring), `{id} prop {e.prop}`)
+	end
+end
+for _, s in Settlements.Scatter do
+	check(Models.Props[s.prop], "scatter " .. s.prop)
+end
 print(`{checks - fails}/{checks} passed; campaign-only level {p.level}`)
 if fails > 0 then
 	error("tests failed")

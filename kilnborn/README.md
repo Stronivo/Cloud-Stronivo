@@ -6,18 +6,23 @@ do not add names, designs or assets from existing films or games.
 
 ## Status
 
-Done and tested (`lune run tests/shared`):
-- `src/shared`: config, world height field and regions, creature and prop shape
-  specs, items, recipes, skills, creature balance, 18 quests in 5 chapters plus
-  side and daily quests, dialogue, choices, progression/combat/economy rules.
+Shared data and rules, tested with `lune run tests/shared`:
+- `src/shared`: config, world height field, shape specs, items, recipes, skills,
+  creature balance, 18 quests, dialogue, choices, progression rules, profile
+  repair and session lock (`Util/ProfileData`), ceramic body (`Figure`),
+  settlement layout (`Settlements`).
 
-Not written yet:
-- `src/server`: networking, saving (session lock), terrain and settlements,
-  avatars and vitals, inventory, creature AI, combat, mounts, quests, events.
-- `src/client`: menus, HUD, dialogue, map, camera, flight, lighting, audio.
-- `blender/`: meshes built from `src/shared/Models.luau`.
+Stage 1, run in a Studio playtest:
+- `Net`: remotes from one list, rate limits and argument checks.
+- `Profiles`: load, autosave, release and session lock. Checked in Studio only
+  with the in-memory store; real DataStores need a published place with API
+  access switched on.
+- `World`: terrain, eleven sites, wild props, six townspeople (about 4 s).
+- `Avatar`: ceramic body, saved look, respawn at the nearest known haven.
+- `Vitals`: health, stamina, sprint, air, lava, world edge.
 
-Nothing has been run in Roblox Studio yet.
+Not written yet: creature AI and combat, taming and mounts, quests, inventory,
+crafting and trade, menus and full HUD, weather and audio, Blender meshes.
 
 ## Architecture
 
@@ -32,4 +37,5 @@ Nothing has been run in Roblox Studio yet.
 
 ## Run
 
+    rokit install                  # rojo, lune, selene, stylua
     rojo build -o kilnborn.rbxl    # or: rojo serve

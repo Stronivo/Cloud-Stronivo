@@ -31,7 +31,7 @@ local C = {
 	soot = { 52, 48, 50 },
 	ember = { 255, 138, 52 },
 	gold = { 240, 190, 82 },
-	bark = { 226, 214, 196 },
+	bark = { 204, 180, 152 },
 	leafA = { 206, 74, 48 },
 	leafB = { 236, 168, 66 },
 	wood = { 118, 80, 56 },
@@ -720,9 +720,9 @@ local function paperTree(leafOne: { number }, leafTwo: { number }): { Part }
 			"Wood",
 			{ rot = { 0, 215, 0 }, style = "root" }
 		),
-		p("CrownA", "Ball", { 0, 24, 0 }, { 17, 7, 17 }, leafOne, "LeafyGrass", { style = "canopy" }),
-		p("CrownB", "Ball", { 4, 19, 3 }, { 11, 5, 11 }, leafTwo, "LeafyGrass", { style = "canopy" }),
-		p("CrownC", "Ball", { -4, 28, -2 }, { 11, 5, 11 }, leafTwo, "LeafyGrass", { style = "canopy" }),
+		p("CrownA", "Ball", { 0, 24, 0 }, { 17, 7, 17 }, leafOne, "Cardboard", { style = "canopy" }),
+		p("CrownB", "Ball", { 4, 19, 3 }, { 11, 5, 11 }, leafTwo, "Cardboard", { style = "canopy" }),
+		p("CrownC", "Ball", { -4, 28, -2 }, { 11, 5, 11 }, leafTwo, "Cardboard", { style = "canopy" }),
 	}
 end
 P.papertree = { ground = 0, parts = paperTree(C.leafA, C.leafB) }
@@ -758,9 +758,9 @@ P.elderpaper = {
 			"Wood",
 			{ rot = { 0, 180, 0 }, style = "root" }
 		),
-		p("CrownA", "Ball", { 0, 74, 0 }, { 78, 24, 78 }, C.leafA, "LeafyGrass", { style = "canopy" }),
-		p("CrownB", "Ball", { 18, 60, 12 }, { 44, 16, 44 }, C.leafB, "LeafyGrass", { style = "canopy" }),
-		p("CrownC", "Ball", { -20, 62, -10 }, { 42, 16, 42 }, C.cream, "LeafyGrass", { style = "canopy" }),
+		p("CrownA", "Ball", { 0, 74, 0 }, { 78, 24, 78 }, C.leafA, "Cardboard", { style = "canopy" }),
+		p("CrownB", "Ball", { 18, 60, 12 }, { 44, 16, 44 }, C.leafB, "Cardboard", { style = "canopy" }),
+		p("CrownC", "Ball", { -20, 62, -10 }, { 42, 16, 42 }, C.cream, "Cardboard", { style = "canopy" }),
 	},
 }
 P.lanternbush = {
@@ -772,11 +772,45 @@ P.lanternbush = {
 			{ 0, 1.2, 0 },
 			{ 4.4, 3, 4.4 },
 			{ 122, 116, 62 },
-			"LeafyGrass",
+			"Cardboard",
 			{ style = "canopy" }
 		),
 		p("FruitA", "Ball", { 1.3, 2.3, 0.6 }, { 0.8, 1, 0.8 }, C.ember, "Neon", { light = 9 }),
 		p("FruitB", "Ball", { -1.1, 2, -1 }, { 0.7, 0.9, 0.7 }, C.gold, "Neon", {}),
+	},
+}
+P.reedclump = {
+	ground = 0,
+	parts = {
+		p("ReedA", "Cylinder", { 0, 2.6, 0 }, { 0.28, 5.2, 0.28 }, C.straw, "Fabric", { rot = { 4, 0, 3 } }),
+		p(
+			"ReedB",
+			"Cylinder",
+			{ 0.7, 2, 0.3 },
+			{ 0.26, 4.2, 0.26 },
+			C.ochre,
+			"Fabric",
+			{ rot = { 10, 0, -12 } }
+		),
+		p(
+			"ReedC",
+			"Cylinder",
+			{ -0.6, 2.2, 0.4 },
+			{ 0.26, 4.6, 0.26 },
+			C.straw,
+			"Fabric",
+			{ rot = { 8, 0, 11 } }
+		),
+		p(
+			"ReedD",
+			"Cylinder",
+			{ 0.1, 1.8, -0.7 },
+			{ 0.26, 3.8, 0.26 },
+			C.celadon,
+			"Fabric",
+			{ rot = { -13, 0, 2 } }
+		),
+		p("Plume", "Ball", { -0.15, 5.5, 0.2 }, { 0.55, 1.5, 0.55 }, C.rust, "Fabric", { style = "feather" }),
 	},
 }
 P.baskethouse = {

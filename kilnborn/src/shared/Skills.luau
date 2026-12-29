@@ -1,6 +1,5 @@
 --!strict
-export type Skill =
-	{ name: string, branch: string, max: number, per: number, desc: string, requires: string? }
+export type Skill = { name: string, branch: string, max: number, per: number, desc: string, requires: string? }
 return {
 	-- exploration
 	long_stride = {

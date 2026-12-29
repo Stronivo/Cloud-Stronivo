@@ -1,0 +1,212 @@
+--!strict
+-- What stands where. Offsets are relative to a site; every entry faces its centre
+-- unless `turn` (degrees) says otherwise.
+export type Entry = {
+	prop: string,
+	at: { number }?,
+	ring: { number }?, -- count, radius, first angle in degrees
+	scale: number?,
+	turn: number?,
+	sink: number?,
+}
+export type Scatter = {
+	prop: string,
+	region: string,
+	count: number,
+	scale: { number },
+	slope: number,
+	height: { number },
+	gap: number,
+}
+
+local Settlements = {}
+
+Settlements.Sites = {
+	coolingbed = {
+		{ prop = "firepit", at = { 16, -10 } },
+		{ prop = "kilnarch", at = { 0, -36 }, scale = 0.7 },
+		{ prop = "baskethouse", at = { -28, 14 } },
+		{ prop = "lanternbush", ring = { 7, 40, 20 } },
+	},
+	hearthloom = {
+		{ prop = "elderpaper", at = { 0, 0 } },
+		{ prop = "baskethouse", ring = { 8, 66, 22 }, scale = 1.1 },
+		{ prop = "stall", ring = { 3, 38, 190 } },
+		{ prop = "workbench", at = { 14, 28 } },
+		{ prop = "firepit", at = { -18, 30 } },
+		{ prop = "lanternbush", ring = { 11, 48, 5 } },
+		{ prop = "windkite", ring = { 3, 86, 60 } },
+	},
+	letterfall = {
+		{ prop = "papertree2", ring = { 9, 32, 0 }, scale = 1.25 },
+		{ prop = "lanternbush", ring = { 6, 17, 30 } },
+	},
+	clinkerrest = {
+		{ prop = "firepit", at = { 0, 0 }, scale = 1.8 },
+		{ prop = "kilnhouse", ring = { 7, 70, 12 } },
+		{ prop = "watchkiln", ring = { 2, 90, 40 } },
+		{ prop = "stall", ring = { 3, 34, 200 } },
+		{ prop = "workbench", at = { 16, 30 } },
+		{ prop = "kilnarch", at = { 0, 90 } },
+	},
+	glassgarden = {
+		{ prop = "glassshard", ring = { 6, 12, 0 }, scale = 1.5 },
+		{ prop = "glassshard", ring = { 11, 26, 15 } },
+		{ prop = "glassshard", ring = { 14, 38, 5 }, scale = 0.7 },
+	},
+	highline = {
+		{ prop = "baskethouse", ring = { 3, 36, 200 } },
+		{ prop = "windkite", ring = { 6, 48, 0 } },
+		{ prop = "firepit", at = { -8, 8 } },
+		{ prop = "workbench", at = { 18, 4 } },
+		{ prop = "stall", at = { 4, 26 } },
+	},
+	bellstack = { { prop = "bell", at = { 0, 0 } }, { prop = "windkite", ring = { 4, 36, 45 } } },
+	hullhaven = {
+		{ prop = "firepit", at = { 0, 0 } },
+		{ prop = "hullhouse", ring = { 7, 62, 10 } },
+		{ prop = "stall", ring = { 3, 32, 200 } },
+		{ prop = "workbench", at = { 16, 26 } },
+		{ prop = "windkite", ring = { 2, 84, 80 } },
+	},
+	sunkenkiln = {
+		{ prop = "kilnhouse", at = { 0, 0 }, scale = 1.5 },
+		{ prop = "saltfan", ring = { 10, 34, 0 }, scale = 1.4 },
+	},
+	kilnmouth = { { prop = "kilnarch", at = { 0, -20 } }, { prop = "slagrock", ring = { 5, 34, 200 } } },
+	firingfloor = {
+		{ prop = "kilnarch", at = { 0, -72 }, scale = 1.35 },
+		{ prop = "firepit", ring = { 6, 62, 30 }, scale = 1.3 },
+	},
+} :: { [string]: { Entry } }
+
+Settlements.Scatter = {
+	{
+		prop = "reedclump",
+		region = "paperwood",
+		count = 190,
+		scale = { 0.8, 1.5 },
+		slope = 0.8,
+		height = { 1, 90 },
+		gap = 7,
+	},
+	{
+		prop = "reedclump",
+		region = "saltmirror",
+		count = 50,
+		scale = { 0.7, 1.2 },
+		slope = 0.8,
+		height = { 0.5, 12 },
+		gap = 9,
+	},
+	{
+		prop = "papertree",
+		region = "paperwood",
+		count = 150,
+		scale = { 0.8, 1.5 },
+		slope = 0.7,
+		height = { 6, 90 },
+		gap = 17,
+	},
+	{
+		prop = "papertree2",
+		region = "paperwood",
+		count = 90,
+		scale = { 0.7, 1.3 },
+		slope = 0.7,
+		height = { 6, 90 },
+		gap = 15,
+	},
+	{
+		prop = "elderpaper",
+		region = "paperwood",
+		count = 4,
+		scale = { 0.6, 0.8 },
+		slope = 0.5,
+		height = { 14, 90 },
+		gap = 60,
+	},
+	{
+		prop = "lanternbush",
+		region = "paperwood",
+		count = 90,
+		scale = { 0.8, 1.5 },
+		slope = 0.8,
+		height = { 4, 90 },
+		gap = 8,
+	},
+	{
+		prop = "papertree2",
+		region = "stacks",
+		count = 46,
+		scale = { 0.6, 1 },
+		slope = 0.7,
+		height = { 12, 250 },
+		gap = 14,
+	},
+	{
+		prop = "windkite",
+		region = "stacks",
+		count = 16,
+		scale = { 0.8, 1.2 },
+		slope = 0.5,
+		height = { 60, 250 },
+		gap = 40,
+	},
+	{
+		prop = "lanternbush",
+		region = "stacks",
+		count = 34,
+		scale = { 0.7, 1.1 },
+		slope = 0.8,
+		height = { 12, 250 },
+		gap = 10,
+	},
+	{
+		prop = "slagrock",
+		region = "slagmarch",
+		count = 100,
+		scale = { 0.6, 1.7 },
+		slope = 1.4,
+		height = { 6, 160 },
+		gap = 16,
+	},
+	{
+		prop = "glassshard",
+		region = "slagmarch",
+		count = 24,
+		scale = { 0.6, 1.1 },
+		slope = 0.9,
+		height = { 6, 160 },
+		gap = 26,
+	},
+	{
+		prop = "slagrock",
+		region = "greatkiln",
+		count = 44,
+		scale = { 0.9, 2.2 },
+		slope = 1.6,
+		height = { 40, 330 },
+		gap = 26,
+	},
+	{
+		prop = "saltfan",
+		region = "saltmirror",
+		count = 100,
+		scale = { 0.8, 2.2 },
+		slope = 1.2,
+		height = { -60, 9 },
+		gap = 14,
+	},
+	{
+		prop = "glassshard",
+		region = "saltmirror",
+		count = 26,
+		scale = { 0.5, 1 },
+		slope = 0.8,
+		height = { 1, 14 },
+		gap = 24,
+	},
+} :: { Scatter }
+
+return Settlements
