@@ -3,6 +3,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Defs = require(Shared.Creatures)
@@ -21,6 +22,7 @@ type View = {
 	clock: number,
 	swing: number,
 	diedAt: number?,
+	satAt: number?, -- a boss that gave up
 	folded: number, -- 1 when wings rest
 }
 
@@ -122,6 +124,7 @@ local function add(root: Instance)
 		clock = math.random() * 10,
 		swing = 0,
 		diedAt = nil,
+		satAt = nil,
 		folded = 0,
 	}
 	views[root] = view
@@ -131,6 +134,15 @@ local function add(root: Instance)
 			view.swing = if state == "attack" then 1 else 0.5
 		elseif state == "dead" then
 			view.diedAt = os.clock()
+		elseif state == "yield" then
+			view.satAt = os.clock()
+			for _, piece in pieces do
+				local lamp = piece.part:FindFirstChildWhichIsA("PointLight", true)
+				if lamp then
+					TweenService:Create(lamp, TweenInfo.new(4), { Brightness = lamp.Brightness * 0.35 })
+						:Play()
+				end
+			end
 		end
 	end)
 	root:GetAttributeChangedSignal("Hp"):Connect(function()
@@ -156,7 +168,18 @@ local function pose(view: View, piece: Piece): CFrame
 	local stride = math.clamp(view.speed / 14, 0, 1.4)
 	local wave = math.sin((view.clock + piece.phase) * math.pi * 2)
 	local turn = CFrame.identity
-	if anim == "wing" then
+	local sat = if view.satAt then math.clamp((os.clock() - view.satAt) / 2.6, 0, 1) else 0
+	if sat > 0 then
+		-- down onto the ground, legs out, hands in the lap, head low
+		local ease = sat * sat * (3 - 2 * sat)
+		if anim == "leg" then
+			turn = CFrame.Angles(ease * 1.45, 0, 0)
+		elseif anim == "claw" then
+			turn = CFrame.Angles(ease * 0.75, 0, piece.side * ease * -0.16)
+		elseif anim == "head" then
+			turn = CFrame.Angles(ease * -0.42 + wave * 0.012, 0, 0)
+		end
+	elseif anim == "wing" then
 		turn = CFrame.Angles(
 			0,
 			0,
@@ -203,7 +226,10 @@ local function draw(dt: number)
 		view.clock += dt * rate
 		view.swing = math.max(0, view.swing - dt * 2.4)
 		local at = view.at
-		if view.diedAt then
+		if view.satAt then
+			local t = math.clamp((os.clock() - view.satAt) / 2.6, 0, 1)
+			at *= CFrame.new(0, -t * t * Models.Creatures[view.kind].ground * 0.68, 0)
+		elseif view.diedAt then
 			-- fired clay does not bleed, it slumps
 			local t = math.clamp((os.clock() - view.diedAt) / 1.4, 0, 1)
 			at *= CFrame.new(0, -t * t * 3, 0) * CFrame.Angles(0, 0, t * 1.4)
@@ -273,6 +299,7 @@ local function saddle(player: Player, character: Model)
 			clock = 0,
 			swing = 0,
 			diedAt = nil,
+			satAt = nil,
 			folded = 1,
 		},
 	}

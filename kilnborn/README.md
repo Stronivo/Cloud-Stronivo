@@ -132,8 +132,27 @@ Sky, sound, map and settings, run in a Studio playtest:
 - In the iPhone 13 simulator the new buttons fit and the map opened by tapping.
   Settings were not tried there, and no gamepad has been.
 
-Not written yet: skills, bestiary, full HUD. The plan for the whole game is in
+Not written yet: full HUD, bond gifts. The plan for the whole game is in
 `docs/GAME-DESIGN.md`.
+
+The Waiting Yard and groups of up to four, run in a Studio playtest:
+- One place, two jobs (`Place`): a public server is the Waiting Yard, a reserved
+  server is one group's island. `Lobby` builds the yard and runs its four squares;
+  the rules are in `Util/Waiting`: 30 s from the first person in, 3 s once four
+  stand there, whoever steps out loses the seat.
+- A group travels with one `TeleportAsync` and a `ReservedServerId`. Profiles are
+  saved and released first. **Teleporting itself has not been run**: it needs a
+  published place. In Studio the group moves to the island on the same server.
+- Two real clients were run together: joining, leaving and rejoining a square,
+  travelling, and sharing a kill. Four and five people were only run as rules.
+- `workspace.StartOnIsland = true` in Studio skips the yard.
+
+The campaign was played from start to finish by a script through the game's own
+remotes (talking, gathering, crafting, taming, fighting; only long walks were
+jumps): 12 of 12 main quests, level 10, both bosses beaten in a fight.
+Skills (L), the field book (N) and bonds are pages of the satchel. Spending a
+skill point and the later bond gifts have not been tried in play; of the gifts,
+only the text exists so far.
 
 ## Architecture
 

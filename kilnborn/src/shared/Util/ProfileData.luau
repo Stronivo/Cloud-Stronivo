@@ -42,6 +42,8 @@ function ProfileData.new(): Types.Profile
 		mounts = {},
 		bonding = {},
 		bestiary = {},
+		lore = {},
+		records = {},
 		regions = {},
 		settings = { music = 0.6, sfx = 0.8, shake = true },
 		dailyDay = 0,

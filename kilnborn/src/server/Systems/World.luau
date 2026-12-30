@@ -14,6 +14,7 @@ local Models = require(Shared.Models)
 local Settlements = require(Shared.Settlements)
 local WorldDef = require(Shared.WorldDef)
 local Meshes = require(script.Parent.Meshes)
+local Place = require(script.Parent.Place)
 local Scenery = require(script.Parent.Scenery)
 
 export type Node = { item: string, amount: number, reach: number, at: Vector3, find: string? }
@@ -356,6 +357,9 @@ function World.waitUntilReady()
 end
 
 function World.start()
+	if not Place.hasIsland then
+		return -- this server is only a waiting yard
+	end
 	local began = os.clock()
 	sliceStart = began
 	local root = Instance.new("Folder")

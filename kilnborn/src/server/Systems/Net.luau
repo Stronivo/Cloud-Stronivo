@@ -69,6 +69,12 @@ function Net.vector(limit: number): Check
 	end
 end
 
+function Net.instance(class: string): Check
+	return function(value)
+		return typeof(value) == "Instance" and value:IsA(class)
+	end
+end
+
 function Net.on(name: string, rate: number, burst: number, checks: { Check }, handler: (Player, ...any) -> ())
 	local event = assert(events[name], "unknown remote " .. name)
 	event.OnServerEvent:Connect(function(player, ...)

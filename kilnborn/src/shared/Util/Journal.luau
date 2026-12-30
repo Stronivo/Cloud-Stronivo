@@ -39,8 +39,8 @@ function Journal.settle(profile: Types.Profile): { string }
 			if not step then
 				break
 			elseif step.kind == "collect" then
-				state.count =
-					math.min(step.amount, math.max(state.count, profile.inventory[step.target] or 0))
+				-- what is in the pack is the count: it has to be there to be handed over
+				state.count = math.min(step.amount, profile.inventory[step.target] or 0)
 			elseif step.kind == "bond" and profile.mounts[step.target] then
 				state.count = step.amount
 			end

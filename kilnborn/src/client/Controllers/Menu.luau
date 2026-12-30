@@ -7,8 +7,8 @@ local ReplicatedFirst = game:GetService("ReplicatedFirst")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterGui = game:GetService("StarterGui")
 local TweenService = game:GetService("TweenService")
-local UserInputService = game:GetService("UserInputService")
 
+local Cover = require(script.Parent.Parent.UI.Cover)
 local Creator = require(script.Parent.Parent.UI.Creator)
 local Kit = require(script.Parent.Parent.UI.Kit)
 local Net = require(script.Parent.Parent.Net)
@@ -22,31 +22,23 @@ local Types = require(ReplicatedStorage:WaitForChild("Shared").Types)
 local Menu = {}
 local player = Players.LocalPlayer
 local HUD = { "Vitals", "Tracker", "Toasts", "Pads" }
+local YARD = { Toasts = true, Yard = true } -- nothing to fight or follow in the Waiting Yard
 local SLOW = TweenInfo.new(0.9, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
 local QUICK = TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-local WIDTH, LINKS = 430, 30 -- the seam under the title
-local TIP_TIME = 6
-
-type Keys = { key: string, pad: string, touch: string }
-local TIPS: { { say: string, keys: Keys? } } = {
-	{ say = "A crack is not an end. Here it is mended in gold, and shown." },
-	{ say = "%s slips you out from under a heavy blow.", keys = { key = "Q", pad = "B", touch = "Dodge" } },
-	{ say = "The Great Kiln has burned for longer than anyone can count. It is going out." },
-	{ say = "%s draws the bow.", keys = { key = "R", pad = "L2", touch = "Bow" } },
-	{ say = "Water shines at the edge of the Paperwood. Rivers cut every land from the next." },
-	{ say = "%s opens your journal.", keys = { key = "J", pad = "D-pad left", touch = "Journal" } },
-}
-
 local function tween(object: Instance, info: TweenInfo, goal: { [string]: any })
 	TweenService:Create(object, info, goal):Play()
 end
 
-local function setHud(on: boolean)
+function Menu.hud(on: boolean)
 	for _, name in HUD do
 		local gui = (player :: any).PlayerGui:FindFirstChild(name)
 		if gui then
-			gui.Enabled = on
+			gui.Enabled = on and (YARD[name] or not Now.inYard())
 		end
+	end
+	local yard = (player :: any).PlayerGui:FindFirstChild("Yard")
+	if yard then
+		yard.Enabled = on and Now.inYard()
 	end
 	GuiService.TouchControlsEnabled = on
 	pcall(function()
@@ -58,82 +50,12 @@ local function setHud(on: boolean)
 	end)
 end
 
-local function cover(name: string, order: number): ScreenGui
-	return Kit.make("ScreenGui", {
-		Name = name,
-		ResetOnSpawn = false,
-		DisplayOrder = order,
-		ScreenInsets = Enum.ScreenInsets.None,
-		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
-		Parent = player:WaitForChild("PlayerGui"),
-	})
-end
-
--- A jagged gold line that mends from left to right. Returns its progress setter.
-local function seam(parent: Instance, order: number): (number) -> ()
-	local holder = Kit.make("Frame", {
-		LayoutOrder = order,
-		BackgroundTransparency = 1,
-		Size = UDim2.fromOffset(WIDTH, 30),
-		Parent = parent,
-	})
-	local dice = Random.new(11)
-	local links: { Frame } = {}
-	local function line(a: Vector2, b: Vector2, thick: number): Frame
-		local way = b - a
-		return Kit.make("Frame", {
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.fromOffset((a.X + b.X) / 2, (a.Y + b.Y) / 2),
-			Size = UDim2.fromOffset(way.Magnitude + thick * 0.6, thick),
-			Rotation = math.deg(math.atan2(way.Y, way.X)),
-			BackgroundColor3 = Kit.Gold,
-			BorderSizePixel = 0,
-			BackgroundTransparency = 0.82,
-			Parent = holder,
-		})
-	end
-	local from = Vector2.new(0, 15)
-	for i = 1, LINKS do
-		local to = Vector2.new(i / LINKS * WIDTH, 15 + dice:NextNumber(-7, 7))
-		local main = line(from, to, 3)
-		links[i] = main
-		if i % 6 == 3 then
-			local twig =
-				line(to, to + Vector2.new(dice:NextNumber(5, 12), dice:NextNumber(9, 13) * (-1) ^ i), 2)
-			main:GetPropertyChangedSignal("BackgroundTransparency"):Connect(function()
-				twig.BackgroundTransparency = main.BackgroundTransparency
-			end)
-		end
-		from = to
-	end
-	local shown = 0
-	return function(progress: number)
-		local upTo = math.floor(progress * LINKS + 0.01)
-		for i = shown + 1, upTo do
-			tween(links[i], QUICK, { BackgroundTransparency = 0 })
-		end
-		shown = math.max(shown, upTo)
-	end
-end
-
-local function tip(index: number): string
-	local entry = TIPS[(index - 1) % #TIPS + 1]
-	if not entry.keys then
-		return entry.say
-	end
-	local using = UserInputService.PreferredInput
-	local label = if using == Enum.PreferredInput.Touch
-		then entry.keys.touch
-		elseif using == Enum.PreferredInput.Gamepad then entry.keys.pad
-		else entry.keys.key
-	return string.format(entry.say, label)
-end
-
 -- What is being waited for, and how far along everything is.
 local function progress(): (number, string)
-	local world = workspace:GetAttribute("WorldReady") == true
+	local yard = workspace:GetAttribute("Place") == "lobby"
+	local world = workspace:GetAttribute(if yard then "LobbyReady" else "WorldReady") == true
 	local assets = ReplicatedStorage:FindFirstChild("Assets")
-	local models = assets ~= nil and assets:GetAttribute("Ready") == true
+	local models = assets ~= nil and assets:GetAttribute(if yard then "Basics" else "Ready") == true
 	local done = (if models then 0.2 else 0)
 		+ (if world then 0.2 else 0)
 		+ Surfaces.progress * 0.25
@@ -141,16 +63,67 @@ local function progress(): (number, string)
 		+ Stage.progress * 0.3
 	local doing = if not models
 		then "Throwing the clay"
-		elseif not world then "Raising the island"
+		elseif not world then (if yard then "Sweeping the yard" else "Raising the island")
 		elseif not Surfaces.ready then "Mixing the glazes"
 		else "Opening the kiln"
 	return done, doing
 end
 
+-- On an island's own server there is no menu: only the way in.
+local function arrive()
+	Kit.setModal("menu", true)
+	Menu.hud(false)
+	local party = {}
+	for _, other in Players:GetPlayers() do
+		table.insert(party, other.DisplayName)
+	end
+	local cover = Cover.travel("To the island", party)
+	while not (workspace:GetAttribute("WorldReady") and Surfaces.ready and Store.profile) do
+		local done, doing = progress()
+		cover.mend(done / 0.7 * 0.9)
+		cover.say(doing)
+		task.wait(0.1)
+	end
+	Net.fire("Enter")
+	Menu.land(cover)
+end
+
+-- Lifts the cover once the player stands on the island and can see it.
+function Menu.land(cover: Cover.Travel)
+	cover.say("Stepping ashore")
+	local character: Model?
+	repeat
+		task.wait(0.1)
+		character = player.Character
+	until character and character:GetAttribute("Dressed") and not Now.inYard()
+	local since = os.clock()
+	local params = RaycastParams.new()
+	params.FilterDescendantsInstances = { character :: any }
+	repeat
+		task.wait(0.2)
+		local under = workspace:Raycast((character :: Model):GetPivot().Position, Vector3.yAxis * -40, params)
+	until (under and os.clock() - since > 1.2) or os.clock() - since > 8
+	cover.mend(1)
+	Now.still = false
+	local camera = workspace.CurrentCamera
+	camera.CameraType = Enum.CameraType.Custom
+	camera.CameraSubject = (character :: Model):FindFirstChildOfClass("Humanoid") :: Humanoid
+	Menu.hud(true)
+	Kit.setModal("menu", false)
+	cover.close()
+end
+
 function Menu.start()
 	ReplicatedFirst:RemoveDefaultLoadingScreen()
+	while not workspace:GetAttribute("Place") do
+		task.wait()
+	end
+	if workspace:GetAttribute("Place") == "island" then
+		arrive()
+		return
+	end
 	Kit.setModal("menu", true)
-	local back = cover("Backdrop", 40)
+	local back = Cover.screen("Backdrop", 40)
 	local night = Kit.make("Frame", { -- behind the painting, until it is unpacked
 		Size = UDim2.fromScale(1, 1),
 		BackgroundColor3 = Color3.fromRGB(196, 214, 212),
@@ -174,7 +147,7 @@ function Menu.start()
 			}),
 		}),
 	})
-	local ink = cover("Ink", 90)
+	local ink = Cover.screen("Ink", 90)
 	local shade = Kit.make("Frame", {
 		Size = UDim2.fromScale(1, 1),
 		BackgroundColor3 = Kit.Ink,
@@ -187,7 +160,7 @@ function Menu.start()
 	local column = Kit.make("Frame", {
 		AnchorPoint = Vector2.new(1, 0.5),
 		Position = UDim2.new(1, -56, 0.5, 0),
-		Size = UDim2.fromOffset(WIDTH, 0),
+		Size = UDim2.fromOffset(Cover.Width, 0),
 		AutomaticSize = Enum.AutomaticSize.Y,
 		BackgroundTransparency = 1,
 		Parent = root,
@@ -198,13 +171,13 @@ function Menu.start()
 		FontFace = Kit.Title,
 		TextSize = 98,
 		TextWrapped = false,
-		Size = UDim2.fromOffset(WIDTH, 92),
+		Size = UDim2.fromOffset(Cover.Width, 92),
 		Parent = column,
 	})
-	local mend = seam(column, 2)
+	local mend = Cover.seam(column, 2)
 	local line = Kit.text({
 		LayoutOrder = 3,
-		Text = tip(1),
+		Text = Cover.tip(1),
 		TextSize = 17,
 		Size = UDim2.new(1, 0, 0, 56),
 		TextYAlignment = Enum.TextYAlignment.Top,
@@ -257,7 +230,7 @@ function Menu.start()
 			local camera = workspace.CurrentCamera
 			camera.CameraSubject = humanoid
 		end
-		setHud(true)
+		Menu.hud(true)
 		Kit.setModal("menu", false)
 		task.wait(0.3)
 		tween(shade, SLOW, { BackgroundTransparency = 1 })
@@ -271,7 +244,7 @@ function Menu.start()
 
 	local seen = false
 	task.spawn(function()
-		while not (workspace:GetAttribute("WorldReady") and Store.profile) do
+		while not (workspace:GetAttribute("LobbyReady") and Store.profile) do
 			task.wait(0.1)
 		end
 		if entered then
@@ -289,7 +262,7 @@ function Menu.start()
 		local done, doing = progress()
 		mend(done)
 		status.Text = doing
-		line.Text = tip(1 + math.floor((os.clock() - began) / TIP_TIME))
+		line.Text = Cover.tip(1 + math.floor((os.clock() - began) / Cover.TipTime))
 		if entered or (seen and Surfaces.ready) then
 			break
 		end
@@ -306,11 +279,11 @@ function Menu.start()
 	local look = profile.look
 	local arms = { profile.equipped.weapon, profile.equipped.bow }
 	mend(1)
-	setHud(false)
+	Menu.hud(false)
 	night:Destroy()
 	tween(painting, SLOW, { ImageTransparency = 1 })
 	status:Destroy()
-	line.Text = "An island of clay, a fire going out."
+	line.Text = "An island of clay, a fire going out. Go alone, or as many as four."
 	line.Size = UDim2.new(1, 0, 0, 44)
 
 	local function play()

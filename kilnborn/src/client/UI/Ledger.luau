@@ -8,7 +8,14 @@ local Sound = require(script.Parent.Parent.Sound)
 
 export type Entry = { id: string, name: string, note: string?, color: Color3?, dim: boolean? }
 export type Action = { label: string, primary: boolean?, enabled: boolean?, run: () -> () }
-export type Detail = { kicker: string?, title: string, body: string, facts: { string }?, actions: { Action }? }
+export type Detail = {
+	kicker: string?,
+	title: string,
+	body: string,
+	facts: { string }?,
+	actions: { Action }?,
+	picture: (() -> GuiObject?)?, -- drawn above everything else
+}
 export type Tab = {
 	id: string,
 	name: string,
@@ -66,6 +73,11 @@ local function drawDetail(tab: Tab, any: boolean)
 		props.AutomaticSize = Enum.AutomaticSize.Y
 		props.Parent = detailFrame
 		Kit.text(props)
+	end
+	local picture = detail.picture and detail.picture()
+	if picture then
+		picture.LayoutOrder = 0
+		picture.Parent = detailFrame
 	end
 	if detail.kicker then
 		line({ Text = detail.kicker, TextColor3 = Kit.Rust, TextSize = 14, FontFace = Kit.Strong })
@@ -211,6 +223,7 @@ function Ledger.close()
 	Kit.setModal("Ledger", false)
 	Kit.focus(nil)
 	ContextActionService:UnbindAction("CloseLedger")
+	ContextActionService:UnbindAction("TurnLedger")
 	if old.closed then
 		old.closed()
 	end
@@ -251,6 +264,18 @@ function Ledger.open(new: Book, tab: string?)
 		end
 		return Enum.ContextActionResult.Sink
 	end, false, 3000, Enum.KeyCode.X, Enum.KeyCode.ButtonB)
+	ContextActionService:BindActionAtPriority("TurnLedger", function(_, state, input)
+		local open = book
+		if state == Enum.UserInputState.Begin and open and #open.tabs > 1 then
+			local at = 1
+			for i, each in open.tabs do
+				at = if each.id == tabId then i else at
+			end
+			at += if input.KeyCode == Enum.KeyCode.ButtonR1 then 1 else -1
+			Ledger.show(open.tabs[(at - 1) % #open.tabs + 1].id)
+		end
+		return Enum.ContextActionResult.Sink
+	end, false, 3000, Enum.KeyCode.ButtonL1, Enum.KeyCode.ButtonR1)
 end
 
 function Ledger.start()

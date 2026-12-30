@@ -25,7 +25,9 @@ export type Profile = {
 	reputation: { [string]: number },
 	mounts: { [string]: number }, -- kind -> bond xp
 	bonding: { [string]: number }, -- treats given so far
-	bestiary: { [string]: number },
+	bestiary: { [string]: number }, -- how many were beaten
+	lore: { [string]: { [string]: boolean } }, -- what each animal was seen doing
+	records: { [string]: number }, -- best times on the courses
 	regions: { [string]: boolean },
 	settings: { music: number, sfx: number, shake: boolean },
 	dailyDay: number,

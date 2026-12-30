@@ -10,6 +10,7 @@ return table.freeze({
 	"Hit", -- (position, amount, crit, targetWasPlayer)
 	"Cinematic", -- (id)
 	"Cinder", -- (position, seconds until it lands)
+	"Travel", -- ({ names } | nil) off to the island, or not after all
 	"Picked", -- (node, seconds until it can be gathered again)
 	-- client -> server
 	"Ready", -- the client listens and has its menu up
@@ -28,6 +29,7 @@ return table.freeze({
 	"UseItem",
 	"Gather",
 	"SpendSkill",
+	"Watch", -- (root of the animal in view)
 	"CallMount",
 	"Dismount",
 	"SetSetting",

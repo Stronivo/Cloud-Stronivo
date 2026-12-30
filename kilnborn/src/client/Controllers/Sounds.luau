@@ -151,7 +151,7 @@ local function score(dt: number)
 	local now = os.clock()
 	local fighting = now - lastBlow < FIGHT
 	local want: string? = nil
-	if Now.still then
+	if Now.still or Now.inYard() then
 		want = "dusk"
 	elseif fighting then
 		want = "drums"
@@ -234,6 +234,9 @@ function Sounds.start()
 				else 0,
 			quake = Now.eruption * close * 1.5,
 		}
+		if Now.inYard() or (Now.still and workspace:GetAttribute("Place") == "lobby") then
+			goals = { rain = 0, wind = 0.45, birds = 0.4, insects = 0.15, surf = 0, lava = 0, quake = 0 }
+		end
 		for name, bed in beds do
 			level[name] += math.clamp(goals[name] - level[name], -dt / 2, dt / 2)
 			bed.set(level[name])

@@ -20,6 +20,29 @@ function Riding.perch(kind: string): (number, number)
 	return above, above + Models.Creatures[kind].ground
 end
 
+-- Trust grows with the distance covered together.
+local STEPS = { 0, 60, 180, 400, 800 }
+Riding.TopBond = #STEPS
+Riding.Gifts = {
+	"Answers your whistle.",
+	"Comes back sooner when you call again.",
+	"Keeps going a fifth longer.",
+	"Warns you when a stringless is near.",
+	"Will catch you if you fall.",
+}
+
+-- Bond level, and how far along it is to the next one (0 to 1).
+function Riding.bond(trust: number): (number, number)
+	local level = 1
+	while level < #STEPS and trust >= STEPS[level + 1] do
+		level += 1
+	end
+	if level == #STEPS then
+		return level, 1
+	end
+	return level, (trust - STEPS[level]) / (STEPS[level + 1] - STEPS[level])
+end
+
 function Riding.treatsNeeded(softVoice: number): number
 	return math.max(1, M.BondNeeded - softVoice)
 end

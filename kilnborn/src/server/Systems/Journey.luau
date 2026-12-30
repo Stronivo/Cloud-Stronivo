@@ -23,7 +23,11 @@ end
 function Journey.levels(player: Player, gained: number)
 	local profile = Profiles.get(player)
 	if profile and gained > 0 then
-		tell(player, `Level {profile.level}. You have a skill point to spend.`, "level")
+		tell(
+			player,
+			`Level {profile.level}. You have a skill point to spend. It waits in your satchel.`,
+			"level"
+		)
 	end
 end
 
@@ -79,7 +83,8 @@ function Journey.record(player: Player, kind: string, target: string, amount: nu
 	if not profile then
 		return
 	end
-	local moved = Rules.progress(profile, kind, target, amount)
+	-- gathered things are already in the pack, where `settle` counts them
+	local moved = if kind == "collect" then {} else Rules.progress(profile, kind, target, amount)
 	for _, id in Journal.settle(profile) do
 		if not table.find(moved, id) then
 			table.insert(moved, id)

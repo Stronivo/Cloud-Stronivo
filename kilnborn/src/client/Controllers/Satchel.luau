@@ -4,11 +4,18 @@ local ContextActionService = game:GetService("ContextActionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Beasts = require(Shared.Creatures)
 local Dialogue = require(Shared.Dialogue)
+local Fieldbook = require(Shared.Util.Fieldbook)
 local Items = require(Shared.Items)
+local Lore = require(Shared.Lore)
+local ModelBuilder = require(Shared.ModelBuilder)
 local Quests = require(Shared.Quests)
 local Recipes = require(Shared.Recipes)
+local Riding = require(Shared.Util.Riding)
 local Rules = require(Shared.Util.Rules)
+local Skills = require(Shared.Skills)
+local WorldDef = require(Shared.WorldDef)
 local Kit = require(script.Parent.Parent.UI.Kit)
 local Ledger = require(script.Parent.Parent.UI.Ledger)
 local Net = require(script.Parent.Parent.Net)
@@ -232,6 +239,210 @@ local trustTab: Ledger.Tab = {
 	end,
 }
 
+local BRANCHES = { "Exploration", "Combat", "Creatures", "Survival" }
+local BRANCH_COLOR = {
+	Exploration = Kit.Rarity[2],
+	Combat = Kit.Rust,
+	Creatures = Kit.Rarity[3],
+	Survival = Kit.Gold,
+}
+
+local skillsTab: Ledger.Tab = {
+	id = "skills",
+	name = "Skills",
+	empty = "",
+	entries = function()
+		local profile = Store.profile
+		local list = {}
+		if not profile then
+			return list
+		end
+		for id, skill in Skills do
+			local rank = profile.skills[id] or 0
+			table.insert(list, {
+				id = id,
+				name = skill.name,
+				note = `{rank} / {skill.max}`,
+				color = (BRANCH_COLOR :: any)[skill.branch],
+				dim = rank == 0 and not Rules.canLearn(profile, id),
+			})
+		end
+		-- by branch, and inside a branch each skill after the one it grows from
+		local function depth(id: string): number
+			local needs = Skills[id].requires
+			return if needs then 1 + depth(needs) else 0
+		end
+		table.sort(list, function(a, b)
+			local x, y = Skills[a.id], Skills[b.id]
+			if x.branch ~= y.branch then
+				return (table.find(BRANCHES, x.branch) or 9) < (table.find(BRANCHES, y.branch) or 9)
+			end
+			local da, db = depth(a.id), depth(b.id)
+			return if da ~= db then da < db else x.name < y.name
+		end)
+		return list
+	end,
+	detail = function(id)
+		local profile, skill = Store.profile, Skills[id]
+		if not profile or not skill then
+			return nil
+		end
+		local rank = profile.skills[id] or 0
+		local lines = { `Rank {rank} of {skill.max}` }
+		local needs = skill.requires
+		if needs and (profile.skills[needs] or 0) == 0 then
+			table.insert(lines, `Grows from <b>{Skills[needs].name}</b>`)
+		end
+		table.insert(
+			lines,
+			if profile.skillPoints == 1
+				then "You have 1 point to spend."
+				else `You have {profile.skillPoints} points to spend.`
+		)
+		return {
+			kicker = skill.branch,
+			title = skill.name,
+			body = skill.desc,
+			facts = lines,
+			actions = {
+				{
+					label = if rank >= skill.max
+						then "Mastered"
+						elseif rank > 0 then "Learn more"
+						else "Learn",
+					primary = true,
+					enabled = Rules.canLearn(profile, id),
+					run = function()
+						Net.fire("SpendSkill", id)
+					end,
+				},
+			},
+		}
+	end,
+}
+
+-- The animal itself, turned a little, on a paper ground.
+local function portrait(kind: string): GuiObject?
+	local pieces = ModelBuilder.meshes(kind)
+	if not pieces then
+		return nil
+	end
+	local view: ViewportFrame = Kit.make("ViewportFrame", {
+		Size = UDim2.new(1, -10, 0, 170),
+		BackgroundColor3 = Kit.Shade,
+		Ambient = Color3.fromRGB(190, 180, 168),
+		LightColor = Color3.fromRGB(255, 236, 206),
+		LightDirection = Vector3.new(-0.5, -0.8, 0.7),
+	}, { Kit.round(6) })
+	local model = Instance.new("Model")
+	for _, piece in pieces do
+		piece.part.CFrame = piece.offset
+		piece.part.Anchored = true
+		piece.part.Parent = model
+	end
+	model.Parent = view
+	local middle, size = model:GetBoundingBox()
+	local camera = Instance.new("Camera")
+	camera.FieldOfView = 26
+	local tall = math.max(size.Y, math.max(size.X, size.Z) * 0.46)
+	local away = tall / 2 / math.tan(math.rad(13)) * 1.02 + math.max(size.X, size.Z) * 0.25
+	camera.CFrame =
+		CFrame.lookAt(middle.Position + Vector3.new(0.62, 0.24, -0.75).Unit * away, middle.Position)
+	camera.Parent = view
+	view.CurrentCamera = camera
+	return view
+end
+
+local function regionName(id: string): string
+	for _, region in WorldDef.Regions do
+		if region.id == id then
+			return region.name
+		end
+	end
+	return id
+end
+
+local beastsTab: Ledger.Tab = {
+	id = "beasts",
+	name = "Beasts",
+	empty = "Look at something alive for a moment. Pell will want to hear about it.",
+	entries = function()
+		local profile = Store.profile
+		local list = {}
+		if not profile then
+			return list
+		end
+		for id, def in Beasts do
+			local rank = Fieldbook.rank(profile, id)
+			table.insert(list, {
+				id = id,
+				name = if rank > 0 then def.name else "Not met yet",
+				note = if rank > 0 then Fieldbook.Ranks[rank] else "",
+				color = if rank > 0 then Kit.Rarity[rank + 1] else Kit.Line,
+				dim = rank == 0,
+			})
+		end
+		table.sort(list, function(a, b)
+			local ra, rb = Beasts[a.id].region, Beasts[b.id].region
+			return if a.dim ~= b.dim
+				then not a.dim
+				elseif ra ~= rb then ra < rb
+				else Beasts[a.id].name < Beasts[b.id].name
+		end)
+		return list
+	end,
+	detail = function(id)
+		local profile, def = Store.profile, Beasts[id]
+		if not profile or not def then
+			return nil
+		end
+		local rank = Fieldbook.rank(profile, id)
+		if rank == 0 then
+			return {
+				kicker = regionName(def.region),
+				title = "Not met yet",
+				body = "Keep it in view for a moment and it will find its way into the book.",
+			}
+		end
+		local lines = {}
+		if rank >= 2 then
+			table.insert(lines, Lore[id].known)
+		end
+		if rank >= 3 then
+			table.insert(lines, `<i>{Lore[id].understood}</i>`)
+		else
+			table.insert(lines, "Watch it do something else to learn more.")
+		end
+		local seen = {}
+		for sight in profile.lore[id] do
+			table.insert(seen, (Fieldbook.Sights :: any)[sight])
+		end
+		table.sort(seen)
+		table.insert(lines, `<b>Seen {table.concat(seen, ", ")}</b>`)
+		local trust = profile.mounts[id]
+		if trust then
+			local level, share = Riding.bond(trust)
+			table.insert(
+				lines,
+				`<b>Bond {level} of {Riding.TopBond}</b>`
+					.. (if level < Riding.TopBond then `, {math.floor(share * 100)}% to the next` else "")
+			)
+			for i = 2, level do
+				table.insert(lines, Riding.Gifts[i])
+			end
+		end
+		return {
+			kicker = regionName(def.region),
+			title = def.name,
+			body = def.note,
+			facts = lines,
+			picture = function()
+				return portrait(id)
+			end,
+		}
+	end,
+}
+
 local function amounts(verb: string, price: number, most: number, run: (number) -> ()): { Ledger.Action }
 	local actions: { Ledger.Action } = {}
 	for _, count in { 1, 5, 20 } do
@@ -415,7 +626,7 @@ function Satchel.toggle(tab: string)
 			id = "satchel",
 			title = "Your satchel",
 			note = shards,
-			tabs = { packTab, journalTab, trustTab },
+			tabs = { packTab, journalTab, skillsTab, beastsTab, trustTab },
 		}, tab)
 	end
 end
@@ -438,6 +649,8 @@ function Satchel.start()
 	end
 	bind("OpenPack", "pack", Enum.KeyCode.B, Enum.KeyCode.DPadDown)
 	bind("OpenJournal", "journal", Enum.KeyCode.J, Enum.KeyCode.DPadLeft)
+	bind("OpenSkills", "skills", Enum.KeyCode.L)
+	bind("OpenBeasts", "beasts", Enum.KeyCode.N)
 end
 
 return Satchel

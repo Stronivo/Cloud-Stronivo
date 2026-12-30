@@ -34,12 +34,12 @@ local function ghost(name: string, at: Vector3): Part
 end
 
 -- Adds the islands to whatever terrain is already there.
-function Scenery.pourIsles(breathe: () -> ())
+function Scenery.pourIsles(breathe: () -> (), isles: { any }?)
 	local terrain: any = workspace.Terrain
 	local function snap(v: number): number
 		return math.floor(v / VOXEL) * VOXEL
 	end
-	for _, isle in WorldDef.Isles do
+	for _, isle in isles or WorldDef.Isles do
 		local reach = isle.r * 1.35
 		local low =
 			Vector3.new(snap(isle.x - reach), snap(isle.y - isle.depth * 1.5 - 10), snap(isle.z - reach))

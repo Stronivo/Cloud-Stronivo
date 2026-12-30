@@ -109,6 +109,12 @@ function Tracker.start()
 			Kit.button(entry.name, { order = i, size = UDim2.fromOffset(entry.wide, 36) }, entry.run)
 		button.Parent = row
 		local function hint()
+			-- on a small touch screen the page is drawn at 0.7, so 62 comes out at 44
+			local touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+			local tall = if touch then 62 else 36
+			row.Size = UDim2.new(1, 0, 0, tall)
+			button.Size = UDim2.fromOffset(entry.wide, tall)
+			button.TextSize = if touch then 18 else 15
 			local keys = UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
 			button.Text = if keys then `{entry.name} ({entry.key})` else entry.name
 		end

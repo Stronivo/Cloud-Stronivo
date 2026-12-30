@@ -32,6 +32,7 @@ export type Beast = {
 	nextAttack: number,
 	busyUntil: number,
 	hurtBy: { [Player]: number },
+	blows: { [Player]: number }, -- when each of them last struck
 	summoned: boolean,
 	minion: boolean,
 	move: number,
@@ -41,8 +42,12 @@ local Creatures = {}
 local TICK, AWAKE = 0.1, 340
 local CURIOUS = 46
 local RESPAWN, BOSS_RESPAWN, WINDUP = 45, 300, 0.45
+local YIELD = 240 -- how long a beaten boss sits where it stopped
+local SHARE = 130 -- how close friends must be to count
+local PATIENCE = 10 -- seconds without a blow before a patient one lets you be
 local MINION = { slagmatron = "clinkercrab", warden = "unfired" }
 local beasts: { [Beast]: boolean } = {}
+local byRoot: { [Instance]: Beast } = {}
 local folder: Folder
 local random = Random.new()
 local killed: { (Player, string) -> () } = {}
@@ -59,12 +64,12 @@ function Creatures.onKilled(listener: (Player, string) -> ())
 	table.insert(killed, listener)
 end
 
-function Creatures.all(): { [Beast]: boolean }
-	return beasts
+function Creatures.byRoot(root: Instance): Beast?
+	return byRoot[root]
 end
 
-local function flat(v: Vector3): Vector3
-	return Vector3.new(v.X, 0, v.Z)
+function Creatures.all(): { [Beast]: boolean }
+	return beasts
 end
 
 local function restHeight(def: Defs.Creature, kind: string, x: number, z: number): number
@@ -148,11 +153,12 @@ local function create(kind: string, home: Vector3, minion: boolean): Beast
 		nextAttack = 0,
 		busyUntil = 0,
 		hurtBy = {},
+		blows = {},
 		summoned = false,
 		minion = minion,
 		move = 0,
 	}
-	beasts[beast] = true
+	beasts[beast], byRoot[root] = true, beast
 	for _, listener in spawned do
 		listener(beast)
 	end
@@ -172,12 +178,34 @@ local function spawnWild(kind: string)
 	end
 end
 
+local function flat(v: Vector3): Vector3
+	return Vector3.new(v.X, 0, v.Z)
+end
+
 local function remove(beast: Beast, delay: number)
-	beasts[beast] = nil
-	setState(beast, "dead")
-	task.delay(delay, function()
+	beasts[beast], byRoot[beast.root] = nil, nil
+	setState(beast, if beast.def.yields then "yield" else "dead")
+	task.delay(if beast.def.yields then YIELD else delay, function()
 		beast.root:Destroy()
 	end)
+	if beast.kind == "warden" then
+		for player in beast.hurtBy do
+			Net.fire(
+				player,
+				"Notify",
+				"It sits down. The iron slides off its left hand, and there is a thumbprint in it.",
+				"level"
+			)
+		end
+	end
+	-- whatever it called for help loses heart
+	if beast.def.boss then
+		for other in table.clone(beasts) do
+			if other.minion and flat(other.pos - beast.pos).Magnitude < 160 then
+				remove(other, delay)
+			end
+		end
+	end
 	if not beast.minion then
 		task.delay(if beast.def.boss then BOSS_RESPAWN else RESPAWN, spawnWild, beast.kind)
 	end
@@ -186,17 +214,28 @@ end
 -- Takes a tamed creature out of the wild; another one moves in later.
 function Creatures.release(beast: Beast)
 	if beasts[beast] then
-		beasts[beast] = nil
+		beasts[beast], byRoot[beast.root] = nil, nil
 		beast.root:Destroy()
 		task.delay(RESPAWN, spawnWild, beast.kind)
 	end
 end
 
--- Everyone who did a fair share of the work is paid in full.
+local function rootOf(player: Player): BasePart?
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not character or not humanoid or humanoid.Health <= 0 or not character:GetAttribute("Dressed") then
+		return nil
+	end
+	return character:FindFirstChild("HumanoidRootPart") :: BasePart?
+end
+
+-- An island belongs to one group, so everyone who stood by is paid in full.
 local function reward(beast: Beast)
-	for player, share in beast.hurtBy do
-		local profile = Profiles.get(player)
-		if profile and share >= beast.def.hp * 0.1 then
+	for _, player in Players:GetPlayers() do
+		local profile, share = Profiles.get(player), beast.hurtBy[player] or 0
+		local root = rootOf(player)
+		local near = root ~= nil and (root.Position - beast.pos).Magnitude < SHARE
+		if profile and (near or share >= beast.def.hp * 0.1) then
 			local levels = Rules.addXp(profile, beast.def.xp)
 			profile.bestiary[beast.kind] = (profile.bestiary[beast.kind] or 0) + 1
 			local found, got = {}, {}
@@ -233,6 +272,7 @@ function Creatures.damage(beast: Beast, player: Player, amount: number, crit: bo
 	local dealt = math.min(beast.hp, amount)
 	beast.hp -= dealt
 	beast.hurtBy[player] = (beast.hurtBy[player] or 0) + dealt
+	beast.blows[player] = os.clock()
 	beast.root:SetAttribute("Hp", beast.hp)
 	Net.fireAll("Hit", beast.pos + Vector3.new(0, beast.def.radius, 0), amount, crit, false)
 	if beast.hp <= 0 then
@@ -259,15 +299,6 @@ function Creatures.damage(beast: Beast, player: Player, amount: number, crit: bo
 			end
 		end
 	end
-end
-
-local function rootOf(player: Player): BasePart?
-	local character = player.Character
-	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	if not character or not humanoid or humanoid.Health <= 0 or not character:GetAttribute("Dressed") then
-		return nil
-	end
-	return character:FindFirstChild("HumanoidRootPart") :: BasePart?
 end
 
 local function sheltered(position: Vector3): boolean
@@ -428,9 +459,11 @@ local function think(beast: Beast, dt: number, now: number, nearest: Player?, ne
 	local target = beast.target
 	local root = target and rootOf(target)
 	if target then
-		local leash = math.max(100, def.detect * 2.5)
+		local leash = def.leash or math.max(100, def.detect * 2.5)
+		local calm = def.patient and now - (beast.blows[target] or 0) > PATIENCE
 		if
 			not root
+			or calm
 			or not reachable(beast, root.Position)
 			or flat(beast.pos - beast.home).Magnitude > leash
 		then
@@ -484,7 +517,7 @@ local function think(beast: Beast, dt: number, now: number, nearest: Player?, ne
 		setState(beast, "idle")
 	end
 	if nearest and seen and beast.state ~= "return" and reachable(beast, seen.Position) then
-		if def.temper == "hostile" and nearestDistance < def.detect then
+		if def.temper == "hostile" and not def.patient and nearestDistance < def.detect then
 			for other in beasts do
 				if
 					other == beast

@@ -15,6 +15,7 @@ local WorldDef = require(Shared.WorldDef)
 local Creatures = require(script.Parent.Creatures)
 local Journey = require(script.Parent.Journey)
 local Net = require(script.Parent.Net)
+local Place = require(script.Parent.Place)
 local Profiles = require(script.Parent.Profiles)
 local Vitals = require(script.Parent.Vitals)
 
@@ -37,6 +38,11 @@ local rides: { [Player]: Ride } = {}
 local called: { [Player]: number } = {}
 local paces: { [Player]: Pace } = {}
 local tameable: { [string]: boolean } = {}
+local bonded: { (Player, string) -> () } = {}
+
+function Mounts.onBond(listener: (Player, string) -> ())
+	table.insert(bonded, listener)
+end
 
 local function body(player: Player): (Model?, Humanoid?, BasePart?)
 	local character = player.Character
@@ -139,6 +145,9 @@ local function offer(player: Player, beast: Creatures.Beast)
 		)
 		Creatures.release(beast)
 		mount(player, kind)
+		for _, listener in bonded do
+			task.spawn(listener, player, kind)
+		end
 	end
 	Profiles.changed(player)
 end
@@ -221,7 +230,7 @@ end
 local function watchPace(player: Player, now: number)
 	local pace = paces[player]
 	local _, _, root = body(player)
-	if not pace or not root then
+	if not pace or not root or not Place.onIsland(player) then
 		return
 	end
 	local flat = root.Position * Vector3.new(1, 0, 1)
@@ -273,7 +282,13 @@ function Mounts.init()
 		local profile = Profiles.get(player)
 		local _, _, root = body(player)
 		local now = os.clock()
-		if not profile or not root or not profile.mounts[kind] or rides[player] then
+		if
+			not profile
+			or not root
+			or not profile.mounts[kind]
+			or rides[player]
+			or not Place.onIsland(player)
+		then
 			return
 		end
 		local name = Defs[kind].name

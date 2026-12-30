@@ -2,6 +2,7 @@
 -- The one LocalScript. Controllers draw state and ask the server for things.
 local ORDER = {
 	"Menu",
+	"Yard",
 	"Surfaces",
 	"Heavens",
 	"Weather",
@@ -15,6 +16,7 @@ local ORDER = {
 	"Mounts",
 	"Satchel",
 	"Talk",
+	"Watching",
 	"Gather",
 	"Chart",
 	"Tracker",

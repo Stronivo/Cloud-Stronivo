@@ -226,7 +226,12 @@ local Quests: { [string]: Types.Quest } = {
 		desc = "The Kiln is not dying. It is full. Something has held its door shut for eleven years, and you came out through the gap.",
 		steps = {
 			{ kind = "visit", target = "firingfloor", amount = 1, text = "Climb to the Firing Floor" },
-			{ kind = "kill", target = "warden", amount = 1, text = "Face the Warden" },
+			{
+				kind = "kill",
+				target = "warden",
+				amount = 1,
+				text = "Face the Warden. It will not strike first",
+			},
 			{ kind = "talk", target = "door", amount = 1, text = "Decide what happens to the fire" },
 		},
 	},

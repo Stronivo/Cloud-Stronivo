@@ -9,7 +9,9 @@ local Config = require(Shared.Config)
 local Rules = require(Shared.Util.Rules)
 local WorldDef = require(Shared.WorldDef)
 local Avatar = require(script.Parent.Avatar)
+local LobbyDef = require(Shared.LobbyDef)
 local Net = require(script.Parent.Net)
+local Place = require(script.Parent.Place)
 local Profiles = require(script.Parent.Profiles)
 
 type State = {
@@ -161,6 +163,13 @@ local function step(player: Player, state: State, dt: number)
 		humanoid.WalkSpeed = speed
 	end
 
+	if not Place.onIsland(player) then
+		if position.Y < LobbyDef.Floor - 45 then
+			root.AssemblyLinearVelocity = Vector3.zero
+			character:PivotTo(CFrame.new(Avatar.yard()))
+		end
+		return
+	end
 	local floor = WorldDef.heightAt(position.X, position.Z)
 
 	-- air

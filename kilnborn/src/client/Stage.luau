@@ -11,14 +11,20 @@ local Stats = game:GetService("Stats")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Figure = require(Shared.Figure)
+local LobbyDef = require(Shared.LobbyDef)
 local ModelBuilder = require(Shared.ModelBuilder)
 local Models = require(Shared.Models)
 local WorldDef = require(Shared.WorldDef)
 
 local Stage = { progress = 0 } -- how much of the view has come in
 local STILL = 4 -- the view is in when this many seconds bring nothing new to draw
-local EYE = Vector3.new(WorldDef.Vista[1], WorldDef.Vista[2], WorldDef.Vista[3])
-local VIEW = CFrame.lookAt(EYE, Vector3.new(300, 170, -500))
+-- The menu looks at the Waiting Yard, or at the island where there is no yard.
+local YARD = workspace:GetAttribute("Place") == "lobby"
+local HEART = Vector3.new(LobbyDef.Centre[1], LobbyDef.Centre[2], LobbyDef.Centre[3])
+local EYE = if YARD
+	then HEART + Vector3.new(-46, 27, 124)
+	else Vector3.new(WorldDef.Vista[1], WorldDef.Vista[2], WorldDef.Vista[3])
+local VIEW = CFrame.lookAt(EYE, if YARD then HEART + Vector3.new(34, 6, 0) else Vector3.new(300, 170, -500))
 local FLAT = CFrame.lookAlong(EYE, VIEW.LookVector * Vector3.new(1, 0, 1))
 local STAND = (FLAT * CFrame.new(-2.6, -4.6, -11.5)).Position -- under the feet
 local IDLE = "rbxassetid://507766388"
@@ -130,19 +136,24 @@ local function person(parent: Instance): Model
 end
 
 -- The land that can be seen from the ledge: the volcano, the isles, the towns.
-local SIGHTS = {
-	EYE,
-	Vector3.new(330, 200, -470),
-	Vector3.new(420, 200, -640),
-	Vector3.new(120, 120, -260),
-	Vector3.new(-180, 220, -420),
-	Vector3.new(-420, 220, -300),
-	Vector3.new(-60, 220, -760),
-	Vector3.new(200, 80, 20),
-}
+local SIGHTS = if YARD
+	then { EYE, HEART }
+	else {
+		EYE,
+		Vector3.new(330, 200, -470),
+		Vector3.new(420, 200, -640),
+		Vector3.new(120, 120, -260),
+		Vector3.new(-180, 220, -420),
+		Vector3.new(-420, 220, -300),
+		Vector3.new(-60, 220, -760),
+		Vector3.new(200, 80, 20),
+	}
 
 -- Whether the ground on the slopes of the volcano has arrived.
 local function slopes(): boolean
+	if YARD then
+		return workspace:FindFirstChild("Lobby") ~= nil
+	end
 	for _, spot in { { 250, -470 }, { 330, -350 }, { 450, -500 }, { 550, -600 } } do
 		local y = WorldDef.heightAt(spot[1], spot[2]) - 8
 		local corner = Vector3.new(spot[1], y, spot[2])

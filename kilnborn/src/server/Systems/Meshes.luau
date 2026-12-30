@@ -18,7 +18,9 @@ local EncodingService = game:GetService("EncodingService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
 
-local Meshes = { ready = false }
+local Place = require(script.Parent.Place)
+
+local Meshes = { ready = false, basics = false }
 
 local SLICE = 0.012
 local sliceStart = 0
@@ -196,6 +198,28 @@ local function load(assets: Instance, name: string)
 	folder.Parent = assets
 end
 
+-- What the Waiting Yard is made of. These come first, and a server that is only
+-- a yard loads nothing else.
+local BASICS = {
+	figure = true,
+	arms = true,
+	kilnarch = true,
+	firepit = true,
+	lanternbush = true,
+	meadow = true,
+	mossoak = true,
+	papertree = true,
+	fern = true,
+	lampbud = true,
+	fallrock = true,
+}
+
+function Meshes.waitForBasics()
+	while not Meshes.basics do
+		task.wait(0.05)
+	end
+end
+
 function Meshes.waitUntilReady()
 	while not Meshes.ready do
 		task.wait(0.05)
@@ -207,32 +231,49 @@ function Meshes.start()
 	sliceStart = began
 	local assets = ReplicatedStorage:WaitForChild("Assets")
 	local count, waiting, variants = 0, 0, {}
-	-- publishing a mesh yields, so the models are worked on side by side
-	for _, module in (ServerStorage :: any).Meshes:GetChildren() do
-		if string.find(module.Name, ".", 1, true) then
-			continue
-		end
-		waiting += 1
-		task.spawn(function()
-			local ok, problem = pcall(load, assets, module.Name)
-			waiting -= 1
-			if ok then
-				count += 1
-				local base = string.match(module.Name, "^(.+)_%d+$")
-				if base then
-					variants[base] = (variants[base] or 0) + 1
-				end
-			else
-				-- the plain shapes stand in for a model that did not load
-				warn("[Meshes] " .. module.Name .. ": " .. tostring(problem))
+	local function batch(wanted: (boolean) -> boolean)
+		-- publishing a mesh yields, so the models are worked on side by side
+		for _, module in (ServerStorage :: any).Meshes:GetChildren() do
+			if string.find(module.Name, ".", 1, true) then
+				continue
 			end
+			if not wanted(BASICS[string.match(module.Name, "^[^_]+") :: string] == true) then
+				continue
+			end
+			waiting += 1
+			task.spawn(function()
+				local ok, problem = pcall(load, assets, module.Name)
+				waiting -= 1
+				if ok then
+					count += 1
+					local base = string.match(module.Name, "^(.+)_%d+$")
+					if base then
+						variants[base] = (variants[base] or 0) + 1
+					end
+				else
+					-- the plain shapes stand in for a model that did not load
+					warn("[Meshes] " .. module.Name .. ": " .. tostring(problem))
+				end
+			end)
+		end
+		while waiting > 0 do
+			task.wait()
+		end
+		for base, amount in variants do
+			assets:SetAttribute(base, amount)
+		end
+	end
+	if Place.hasLobby then
+		batch(function(basic)
+			return basic
 		end)
+		Meshes.basics = true
+		assets:SetAttribute("Basics", true)
 	end
-	while waiting > 0 do
-		task.wait()
-	end
-	for base, amount in variants do
-		assets:SetAttribute(base, amount)
+	if Place.hasIsland then
+		batch(function(basic)
+			return not (basic and Place.hasLobby)
+		end)
 	end
 	assets:SetAttribute("Ready", true)
 	Meshes.ready = true

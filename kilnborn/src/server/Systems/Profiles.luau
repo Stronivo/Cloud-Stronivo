@@ -176,7 +176,8 @@ local function open(player: Player)
 		)
 		return
 	end
-	sessions[player] = { profile = profile, closing = false, pushing = false, saving = false }
+	local session: Session = { profile = profile, closing = false, pushing = false, saving = false }
+	sessions[player] = session
 	if player.Parent ~= Players then
 		close(player)
 		return
@@ -188,8 +189,19 @@ local function open(player: Player)
 	Profiles.changed(player)
 
 	-- Joining at different moments keeps the autosaves apart.
-	while task.wait(Config.Data.AutosaveSeconds) and sessions[player] do
+	while task.wait(Config.Data.AutosaveSeconds) and sessions[player] == session do
 		Profiles.save(player)
+	end
+end
+
+-- Saves and lets go, so that another server can open the profile at once.
+function Profiles.release(player: Player)
+	close(player)
+end
+
+function Profiles.reopen(player: Player)
+	if player.Parent == Players and not sessions[player] then
+		task.spawn(open, player)
 	end
 end
 

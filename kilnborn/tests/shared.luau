@@ -319,6 +319,21 @@ check(
 	"finds appear when they should"
 )
 
+-- loot from the last kill counts once, although the kill itself moves the quest on
+local hunter = Data.new()
+for _, id in { "c1_wake", "c1_burrs", "c1_letter", "c2_march" } do
+	hunter.done[id] = true
+end
+Journal.start(hunter, "c2_geese")
+Rules.progress(hunter, "kill", "flintgoose", 5)
+Rules.give(hunter, "clinker", 7)
+Journal.settle(hunter)
+Journal.settle(hunter)
+check(hunter.quests.c2_geese.step == 2 and hunter.quests.c2_geese.count == 7, "seven clinkers are seven")
+Rules.give(hunter, "clinker", 1)
+Journal.settle(hunter)
+check(hunter.quests.c2_geese.step == 3 and Journal.handOver(hunter, "c2_geese"), "the eighth finishes it")
+
 -- riding
 local Riding, Beasts = require("../src/shared/Util/Riding"), require("../src/shared/Creatures")
 for kind, def in Beasts do
@@ -337,6 +352,108 @@ check(Riding.speed("kilnram", "ground", true, 0) == 40, "kilnram gallops at 40")
 check(Riding.treatsNeeded(0) == 3 and Riding.treatsNeeded(1) == 2 and Riding.treatsNeeded(9) == 1, "treats")
 check(Riding.effort("air", false, false, 0) < 0 and Riding.effort("ground", true, false, 0) > 0, "effort")
 check(Riding.effort("air", true, true, 0.5) == Riding.effort("air", true, true, 0) / 2, "deep lungs")
+
+-- bonds grow, never shrink, and stop at the top
+local lastBond = 0
+for trust = 0, 1200 do
+	local level, share = Riding.bond(trust)
+	check(level >= lastBond and level <= Riding.TopBond and share >= 0 and share <= 1, `bond at {trust}`)
+	lastBond = level
+end
+check(lastBond == Riding.TopBond and #Riding.Gifts == Riding.TopBond, "every bond level has its gift")
+check(Riding.bond(1) == 1, "a new friend starts at the first level")
+
+-- skills: only in order, only with points, never past the top
+local Skills = require("../src/shared/Skills")
+local pupil = Data.new()
+check(not Rules.learn(pupil, "long_stride"), "no point, no skill")
+pupil.skillPoints = 100
+check(not Rules.learn(pupil, "light_foot"), "a skill needs the one it grows from")
+for _ = 1, 40 do
+	for id in Skills do
+		Rules.learn(pupil, id)
+	end
+end
+local spent = 0
+for id, skill in Skills do
+	check(pupil.skills[id] == skill.max, id .. " can be mastered")
+	check(skill.requires == nil or Skills[skill.requires], id .. " grows from a real skill")
+	spent += skill.max
+end
+check(pupil.skillPoints == 100 - spent, "every rank costs one point")
+
+-- the field book: knowing an animal takes different sights, not repeated ones
+local Fieldbook, Lore = require("../src/shared/Util/Fieldbook"), require("../src/shared/Lore")
+for kind in Creatures do
+	check(Lore[kind] and #Lore[kind].known > 10 and #Lore[kind].understood > 10, kind .. " has its page")
+end
+local reader = Data.new()
+check(Fieldbook.rank(reader, "burrhog") == 0, "unknown at first")
+check(Fieldbook.note(reader, "burrhog", "rest") and not Fieldbook.note(reader, "burrhog", "rest"), "once")
+check(Fieldbook.rank(reader, "burrhog") == 1, "seen")
+Fieldbook.note(reader, "burrhog", "hunt")
+Fieldbook.note(reader, "burrhog", "fall")
+check(Fieldbook.rank(reader, "burrhog") == 3, "understood")
+check(
+	not Fieldbook.note(reader, "dragon", "rest") and not Fieldbook.note(reader, "burrhog", "sing"),
+	"made up"
+)
+Fieldbook.note(reader, "vellwing", "bond")
+check(Fieldbook.rank(reader, "vellwing") == 3, "a friend is understood")
+check(Fieldbook.sight("dead", false) == nil and Fieldbook.sight("idle", true) == "night", "sights")
+
+-- the waiting squares: up to four leave together, after thirty seconds or when full
+local Waiting, Lobby = require("../src/shared/Util/Waiting"), require("../src/shared/LobbyDef")
+local L = require("../src/shared/Config").Lobby
+local square = Waiting.new()
+check(Waiting.step(square, {}, 0) == nil and square.ends == nil, "an empty square waits for nobody")
+check(
+	Waiting.step(square, { "a" }, 10) == nil and square.ends == 10 + L.Wait,
+	"the first one starts the clock"
+)
+check(Waiting.step(square, { "a", "b" }, 25) == nil and square.ends == 40, "a second one does not move it")
+check(Waiting.step(square, { "b" }, 30) == nil and #square.members == 1, "whoever steps out is out")
+local gone = Waiting.step(square, { "b" }, 40)
+check(gone and #gone == 1 and gone[1] == "b", "one alone may leave when the time is up")
+check(#square.members == 0 and square.ends == nil, "and the square is free again")
+Waiting.step(square, { "a", "b", "c" }, 100)
+check(
+	Waiting.step(square, { "a", "b", "c", "d", "e" }, 101) == nil and #square.members == 4,
+	"a fifth has no seat"
+)
+check(square.full and square.ends == 101 + L.FullWait, "a full square hurries")
+check(
+	Waiting.step(square, { "a", "b", "c" }, 102) == nil and square.ends == 102 + L.Wait,
+	"or waits for a new fourth"
+)
+Waiting.step(square, { "a", "b", "c", "d" }, 103)
+gone = Waiting.step(square, { "a", "b", "c", "d", "e" }, 103 + L.FullWait)
+check(gone and #gone == 4 and not table.find(gone, "e"), "four leave together")
+Waiting.step(square, { "a" }, 200)
+Waiting.step(square, {}, 205)
+check(square.ends == nil, "an abandoned square stops its clock")
+Waiting.step(square, { "a", "b" }, 300)
+Waiting.step(square, { "a", "b", "c", "d" }, 329)
+check(square.ends == 330, "filling up never makes anyone wait longer")
+check(#Lobby.Squares == 4 and L.Seats == 4 and L.Wait == 30, "four squares, four seats, thirty seconds")
+for i, spot in Lobby.Squares do
+	check(Lobby.inside(spot, spot.x, spot.z), `square {i} holds its middle`)
+	local reach = math.sqrt((spot.x - Lobby.Centre[1]) ^ 2 + (spot.z - Lobby.Centre[3]) ^ 2)
+	check(reach + L.Side * 0.72 < Lobby.Paving, `square {i} lies on the paving`)
+	for k = i + 1, #Lobby.Squares do
+		local other = Lobby.Squares[k]
+		local gap = math.sqrt((spot.x - other.x) ^ 2 + (spot.z - other.z) ^ 2)
+		check(gap > L.Side * 1.42, `squares {i} and {k} do not touch`)
+	end
+	for n = 1, 40 do
+		local x, _, z = Lobby.arrival(n)
+		check(not Lobby.inside(spot, x, z), `nobody arrives inside square {i}`)
+	end
+end
+do
+	local top = World.isleAt(Lobby.Isles[1], Lobby.Centre[1] + 40, Lobby.Centre[3])
+	check(top and math.abs(top - Lobby.Isles[1].y) < 0.01 and top < Lobby.Floor - 2, "the yard is level")
+end
 
 -- meshes: every packed model opens, and creatures keep all the pieces the game moves
 local fs, serde = require("@lune/fs"), require("@lune/serde")

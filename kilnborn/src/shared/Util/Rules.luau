@@ -106,6 +106,15 @@ function Rules.canLearn(profile: Types.Profile, id: string): boolean
 	return def.requires == nil or (profile.skills[def.requires] or 0) > 0
 end
 
+function Rules.learn(profile: Types.Profile, id: string): boolean
+	if not Rules.canLearn(profile, id) then
+		return false
+	end
+	profile.skillPoints -= 1
+	profile.skills[id] = (profile.skills[id] or 0) + 1
+	return true
+end
+
 function Rules.sellPrice(id: string): number
 	local item = Items[id]
 	return if item

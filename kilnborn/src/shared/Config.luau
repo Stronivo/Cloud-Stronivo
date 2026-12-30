@@ -8,6 +8,13 @@ return table.freeze({
 		Voxel = 4,
 		Seed = 7319,
 	},
+	Lobby = {
+		Squares = 4,
+		Seats = 4,
+		Wait = 30, -- seconds from the first person in
+		FullWait = 3, -- once every seat is taken
+		Side = 14,
+	},
 	Vitals = {
 		MaxHealth = 100,
 		MaxStamina = 100,

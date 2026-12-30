@@ -255,7 +255,7 @@ end
 
 -- Surface of a floating island, or nil beyond its rim: top and underside.
 function WorldDef.isleAt(
-	isle: { x: number, z: number, y: number, r: number, depth: number },
+	isle: { x: number, z: number, y: number, r: number, depth: number, flat: number? },
 	x: number,
 	z: number
 ): (number?, number?)
@@ -263,7 +263,8 @@ function WorldDef.isleAt(
 	if d >= 1 then
 		return nil, nil
 	end
-	local top = isle.y + fbm(x, z, 60, 33) * 7 - smooth(0.7, 1, d) * 6
+	local rough = if isle.flat then smooth(isle.flat, isle.flat + 16, dist(x, z, isle.x, isle.z)) else 1
+	local top = isle.y + (fbm(x, z, 60, 33) * 7 - smooth(0.7, 1, d) * 6) * rough
 	local spikes = 0.62 + math.abs(noise(x, z, 15, 34)) * 1.2
 	return top, isle.y - 6 - isle.depth * (1 - d) ^ 0.8 * spikes
 end

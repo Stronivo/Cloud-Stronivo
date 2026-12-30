@@ -5,10 +5,12 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
 local Figure = require(Shared.Figure)
+local LobbyDef = require(Shared.LobbyDef)
 local ModelBuilder = require(Shared.ModelBuilder)
 local ProfileData = require(Shared.Util.ProfileData)
 local WorldDef = require(Shared.WorldDef)
 local Net = require(script.Parent.Net)
+local Place = require(script.Parent.Place)
 local Profiles = require(script.Parent.Profiles)
 local World = require(script.Parent.World)
 
@@ -18,6 +20,7 @@ local HAVENS = { "coolingbed", "hearthloom", "clinkerrest", "highline", "hullhav
 local entered: { [Player]: boolean } = {}
 local vista: Part -- the land streams around it for players in the menu
 local spawning: { [Player]: boolean } = {}
+local arrivals = 0
 
 -- Nearest haven in a land the player has already reached.
 function Avatar.haven(player: Player, from: Vector3?): Vector3
@@ -37,6 +40,12 @@ function Avatar.haven(player: Player, from: Vector3?): Vector3
 	return Vector3.new(x, WorldDef.heightAt(x, z) + 4, z)
 end
 
+-- Somewhere free in the Waiting Yard, facing the squares.
+function Avatar.yard(): Vector3
+	arrivals += 1
+	return Vector3.new(LobbyDef.arrival(arrivals))
+end
+
 function Avatar.dress(player: Player)
 	local profile, character = Profiles.get(player), player.Character
 	if profile and character then
@@ -52,8 +61,16 @@ function Avatar.spawn(player: Player, from: Vector3?)
 		return
 	end
 	spawning[player] = true
-	World.waitUntilReady()
-	local spot = Avatar.haven(player, from)
+	local spot: Vector3
+	if Place.onIsland(player) then
+		World.waitUntilReady()
+		spot = Avatar.haven(player, from)
+	else
+		while not workspace:GetAttribute("LobbyReady") do
+			task.wait(0.1)
+		end
+		spot = Avatar.yard()
+	end
 	pcall(function()
 		player:RequestStreamAroundAsync(spot, 8)
 	end)
@@ -92,7 +109,7 @@ function Avatar.spawn(player: Player, from: Vector3?)
 end
 
 function Avatar.init()
-	local at = WorldDef.Vista
+	local at = if Place.hasLobby then LobbyDef.Centre else WorldDef.Vista
 	vista = Instance.new("Part")
 	vista.Name = "Vista"
 	vista.Anchored, vista.CanCollide, vista.CanQuery, vista.CanTouch = true, false, false, false

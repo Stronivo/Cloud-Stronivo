@@ -19,6 +19,9 @@ export type Creature = {
 	spread: number,
 	at: { { number } }?,
 	boss: boolean?,
+	patient: boolean?, -- only fights whoever struck it lately
+	leash: number?, -- how far it goes from home
+	yields: boolean?, -- sits down at the end instead of falling apart
 	nocturnal: boolean?,
 	note: string,
 	treat: string?,
@@ -295,6 +298,9 @@ return {
 		spread = 2,
 		at = { { 420, -660 } },
 		boss = true,
+		patient = true,
+		leash = 60,
+		yields = true,
 		note = "It has held one door shut for eleven years. It is very tired.",
 	},
 } :: { [string]: Creature }

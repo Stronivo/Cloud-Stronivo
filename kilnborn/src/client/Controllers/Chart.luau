@@ -248,7 +248,7 @@ function Chart.toggle()
 	if open then
 		Chart.close()
 		return
-	elseif Kit.isModal() then
+	elseif Kit.isModal() or Now.inYard() then
 		return
 	end
 	open = true

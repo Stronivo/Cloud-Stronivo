@@ -8,6 +8,7 @@ local Config = require(Shared.Config)
 local Sky = require(Shared.Util.Sky)
 local WorldDef = require(Shared.WorldDef)
 local Net = require(script.Parent.Net)
+local Place = require(script.Parent.Place)
 local Vitals = require(script.Parent.Vitals)
 
 local Skies = {}
@@ -74,6 +75,9 @@ function Skies.init()
 end
 
 function Skies.start()
+	if not Place.hasIsland then
+		return
+	end
 	local crater = WorldDef.site("firingfloor")
 	local warned, wait = -1, 0
 	while true do
@@ -84,7 +88,11 @@ function Skies.start()
 		end
 		if warned ~= number then
 			warned = number
-			Net.fireAll("Notify", "The Great Kiln stirs. Cinders will fall around it.", "info")
+			for _, player in Players:GetPlayers() do
+				if Place.onIsland(player) then
+					Net.fire(player, "Notify", "The Great Kiln stirs. Cinders will fall around it.", "info")
+				end
+			end
 		end
 		wait -= dt
 		if since > C.Tremor and power > 0.3 and wait <= 0 then
