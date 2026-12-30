@@ -29,6 +29,9 @@ local TICK = 0.1
 local HEAT_EVERY, HEAT_DAMAGE = 0.5, 9
 local WORLD_EDGE = Config.World.Size / 2 - 24
 local states: { [Player]: State } = {}
+-- what a player may set for themselves, and to what
+local SETTINGS: { [string]: Net.Check } =
+	{ music = Net.number(0, 1), sfx = Net.number(0, 1), shake = Net.boolean }
 
 -- Combat fills these in: how a hit from `from` is met, and who moves slowly.
 Vitals.guard = nil :: ((Player, Vector3, number) -> string?)?
@@ -219,6 +222,13 @@ function Vitals.init()
 		local state = states[player]
 		if state then
 			state.wantsSprint = wants
+		end
+	end)
+	Net.on("SetSetting", 6, 10, { Net.keyOf(SETTINGS), Net.any }, function(player, name, value)
+		local profile = Profiles.get(player)
+		if profile and SETTINGS[name](value) then
+			(profile.settings :: any)[name] = value
+			Profiles.changed(player)
 		end
 	end)
 	Profiles.onLoaded(function(player)

@@ -47,13 +47,23 @@ return table.freeze({
 		CraftXp = 6,
 		BenchReach = 18,
 	},
-	World_Events = {
-		DayLengthSeconds = 960,
-		WeatherMin = 90,
-		WeatherMax = 210,
-		EruptionMin = 240,
-		EruptionMax = 480,
-		EruptionDuration = 35,
+	Sky = {
+		DayLength = 960, -- seconds from one dawn to the next
+		NightShare = 0.3,
+		Dawn = 5.5,
+		Dusk = 19,
+		FirstHour = 8.3, -- a new server starts in the morning
+		WeatherLength = 150,
+		WeatherBlend = 30,
+		EruptionEvery = 420,
+		EruptionFirst = 150, -- no eruption sooner than this into each stretch
+		EruptionLength = 45,
+		Tremor = 5, -- rumbling before the blast
+		CinderReach = 620, -- studs from the crater
+		CinderEvery = 1.1, -- seconds between cinders for each player in reach
+		CinderFall = 1.7,
+		CinderRadius = 7,
+		CinderDamage = 16,
 	},
 	Data = {
 		StoreName = "Kilnborn_Profiles_v1",

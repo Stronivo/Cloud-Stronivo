@@ -521,7 +521,24 @@ def vista():
     return c, None
 
 
-PLAIN = {"foam": foam, "vista": vista}
+def chart():
+    """The island map: blender/chart.py's render, its sea running out into bare paper."""
+    from PIL import Image
+
+    art = Image.open(os.path.join(HERE, "map.jpg")).convert("RGB")
+    c = np.asarray(art.resize((2000, 1800), Image.LANCZOS)) / 255
+    h, w = c.shape[:2]
+    y, x = np.mgrid[0:h, 0:w]
+    edge = np.minimum(np.minimum(x, w - 1 - x), np.minimum(y, h - 1 - y)).astype(float)
+    ragged = sum(np.asarray(Image.fromarray(rng.random((k * 9 // 10 + 1, k + 1)).astype("f4")).resize((w, h), Image.BICUBIC)) / 2**i
+                 for i, k in enumerate((14, 34, 90, 260))) / 1.875
+    wash = step(6, 78, edge + (ragged - 0.5) * 120)
+    line = np.exp(-(((wash - 0.42) / 0.16) ** 2)) * 0.22  # pigment gathers where a wash dries
+    paper = rgb(244, 236, 218)
+    return mix(paper * np.ones(3), c * (1 - line[..., None]), wash), None
+
+
+PLAIN = {"foam": foam, "vista": vista, "chart": chart}
 TILES = {fn.__name__: fn for fn in (bark, rock, skin, fur, clay, glaze, gold, cloth, weave, wood, brick)}
 
 

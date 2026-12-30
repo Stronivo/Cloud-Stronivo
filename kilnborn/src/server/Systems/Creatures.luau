@@ -1,7 +1,6 @@
 --!strict
 -- Every wild creature lives here. The server moves one invisible root part per
 -- creature and decides all hits; clients draw the body from the attributes.
-local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -14,6 +13,7 @@ local WorldDef = require(Shared.WorldDef)
 local Journey = require(script.Parent.Journey)
 local Net = require(script.Parent.Net)
 local Profiles = require(script.Parent.Profiles)
+local Skies = require(script.Parent.Skies)
 local Vitals = require(script.Parent.Vitals)
 local World = require(script.Parent.World)
 
@@ -159,13 +159,9 @@ local function create(kind: string, home: Vector3, minion: boolean): Beast
 	return beast
 end
 
-local function isNight(): boolean
-	return Lighting.ClockTime >= 19 or Lighting.ClockTime < 5.5
-end
-
 local function spawnWild(kind: string)
 	local def = Defs[kind]
-	while def.nocturnal and not isNight() do
+	while def.nocturnal and not Skies.isNight() do
 		task.wait(10)
 	end
 	local home = findHome(def)

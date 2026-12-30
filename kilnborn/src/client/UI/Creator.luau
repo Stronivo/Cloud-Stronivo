@@ -15,7 +15,7 @@ type Slot = { key: string, title: string, pose: string, swatch: boolean, order: 
 local SLOTS: { Slot } = {
 	{
 		key = "glaze",
-		title = "Glaze",
+		title = "Painting",
 		pose = "body",
 		swatch = true,
 		order = {

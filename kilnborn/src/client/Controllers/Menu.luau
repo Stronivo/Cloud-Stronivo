@@ -12,6 +12,8 @@ local UserInputService = game:GetService("UserInputService")
 local Creator = require(script.Parent.Parent.UI.Creator)
 local Kit = require(script.Parent.Parent.UI.Kit)
 local Net = require(script.Parent.Parent.Net)
+local Options = require(script.Parent.Parent.UI.Options)
+local Now = require(script.Parent.Parent.Now)
 local Stage = require(script.Parent.Parent.Stage)
 local Store = require(script.Parent.Parent.Store)
 local Surfaces = require(script.Parent.Surfaces)
@@ -249,6 +251,7 @@ function Menu.start()
 		gui:Destroy()
 		back:Destroy()
 		Stage.close()
+		Now.still = false
 		local humanoid = character:FindFirstChildOfClass("Humanoid")
 		if humanoid then
 			local camera = workspace.CurrentCamera
@@ -373,6 +376,13 @@ function Menu.start()
 			shape.Name = "Shape"
 			shape.Parent = buttons
 		end
+		local options = Kit.button("Settings", { order = 3, size = wide }, function()
+			if not pressed then
+				Options.open()
+			end
+		end)
+		options.Name = "Settings"
+		options.Parent = buttons
 		menuUp = buttons
 		Kit.focus(start)
 	end

@@ -12,6 +12,8 @@ local Items = require(Shared.Items)
 local Kit = require(script.Parent.Parent.UI.Kit)
 local Net = require(script.Parent.Parent.Net)
 local Pads = require(script.Parent.Parent.UI.Pads)
+local Shake = require(script.Parent.Parent.Shake)
+local Sound = require(script.Parent.Parent.Sound)
 
 local Combat = {}
 local player = Players.LocalPlayer
@@ -69,6 +71,7 @@ local function swing()
 	faceCamera()
 	play("slash", 0.55 / (item.cooldown or 0.55))
 	Net.fire("Attack")
+	Sound.play("swing", { volume = 0.7 })
 end
 
 local function shoot()
@@ -101,6 +104,7 @@ local function dodge()
 		else -root.CFrame.LookVector
 	root.AssemblyLinearVelocity = way * 62 + Vector3.new(0, 14, 0)
 	Net.fire("Dodge")
+	Sound.play("lunge", { volume = 0.6 })
 end
 
 local function effectPart(size: Vector3, color: Color3): Part
@@ -145,6 +149,8 @@ local function arrow(from: Vector3, to: Vector3)
 	shaft.CFrame = CFrame.lookAt(from, to)
 	shaft.Parent = workspace
 	local flight = distance / 300
+	Sound.play("loose", { at = from, reach = 140 })
+	task.delay(flight, Sound.play, "stick", { at = to, reach = 120, volume = 0.8 })
 	TweenService:Create(
 		shaft,
 		TweenInfo.new(flight, Enum.EasingStyle.Linear),
@@ -207,7 +213,13 @@ function Combat.start()
 	end)
 	Net.on("Telegraph", telegraph)
 	Net.on("Shot", arrow)
-	Net.on("Hit", number)
+	Net.on("Hit", function(at: Vector3, amount: number, crit: boolean, onPlayer: boolean)
+		number(at, amount, crit, onPlayer)
+		Sound.play(if crit then "shatter" else "hit", { at = at, reach = 130, volume = 1.1 })
+		if onPlayer then
+			Shake.add(math.clamp(amount / 60, 0.2, 0.6))
+		end
+	end)
 	bind("Attack", "Strike", swing, nil, Enum.UserInputType.MouseButton1, Enum.KeyCode.ButtonR2)
 	bind("Shoot", "Bow", shoot, nil, Enum.KeyCode.R, Enum.KeyCode.ButtonL2)
 	bind("Dodge", "Dodge", dodge, nil, Enum.KeyCode.Q, Enum.KeyCode.ButtonB)

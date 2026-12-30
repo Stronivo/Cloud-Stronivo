@@ -40,6 +40,11 @@ function Net.boolean(value: any): boolean
 	return type(value) == "boolean"
 end
 
+-- For an argument whose check depends on another: the handler must check it.
+function Net.any(value: any): boolean
+	return value ~= nil
+end
+
 function Net.number(min: number, max: number): Check
 	return function(value)
 		return type(value) == "number" and value == value and value >= min and value <= max

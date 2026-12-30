@@ -1,7 +1,6 @@
 --!strict
 -- Conversations. The server decides what is said and which answers exist; the
 -- client only sends back the id of an answer it was shown.
-local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -15,6 +14,7 @@ local WorldDef = require(Shared.WorldDef)
 local Journey = require(script.Parent.Journey)
 local Net = require(script.Parent.Net)
 local Profiles = require(script.Parent.Profiles)
+local Skies = require(script.Parent.Skies)
 local World = require(script.Parent.World)
 
 type Option = { id: string, label: string, hint: string?, locked: boolean?, run: (() -> ())? }
@@ -188,7 +188,7 @@ function home(player: Player, npc: string, spoken: { string }?)
 		return
 	end
 	if #lines == 0 then
-		local night = Lighting.ClockTime >= 19 or Lighting.ClockTime < 5.5
+		local night = Skies.isNight()
 		lines = {
 			if night and person.night then person.night else person.idle[random:NextInteger(1, #person.idle)],
 		}

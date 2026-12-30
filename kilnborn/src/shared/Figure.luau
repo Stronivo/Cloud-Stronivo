@@ -27,20 +27,16 @@ local Figure = {}
 Figure.Rig =
 	{ WidthScale = 0.8, DepthScale = 0.8, HeightScale = 1.04, BodyTypeScale = 1, ProportionScale = 0 }
 
--- Where each piece of the tail hangs, from the middle of the root part: TAIL in
--- blender/figure.py. The client bends it (Controllers/Tails).
-Figure.Hips = { 0, -0.768, 0 }
-Figure.Tail = {
-	{ 0, -0.86, 0.22 },
-	{ 0, -1.0, 0.56 },
-	{ 0, -1.28, 0.86 },
-	{ 0, -1.66, 1.06 },
-	{ 0, -2.08, 1.2 },
-	{ 0, -2.5, 1.34 },
-	{ 0, -2.88, 1.56 },
-	{ 0, -3.14, 1.9 },
-	{ 0, -3.18, 2.3 },
-}
+-- Everyone is fired from the same pale porcelain, barely warmed by the colour
+-- they are painted in.
+local PORCELAIN: Rgb = { 238, 234, 224 }
+local function body(paint: Rgb): Rgb
+	local out = {}
+	for i = 1, 3 do
+		out[i] = math.round(PORCELAIN[i] + (paint[i] - PORCELAIN[i]) * 0.08)
+	end
+	return out
+end
 
 function Figure.description(): HumanoidDescription
 	local description = Instance.new("HumanoidDescription")
@@ -59,11 +55,11 @@ function Figure.mesh(name: string, s: Style): (string?, Rgb?)
 		return nil, nil
 	end
 	if kind == "glaze" then
+		return limb, body(s.glaze)
+	elseif kind == "slip" then
 		return limb, s.glaze
 	elseif kind == "seam" then
 		return limb, s.seam
-	elseif kind == "ember" then
-		return limb, { 255, 132, 52 }
 	elseif kind == "cloth" then
 		return limb, s.shawl
 	end
@@ -91,7 +87,7 @@ function Figure.pieces(s: Style): { Piece }
 		kind: string,
 		rot: { number }?
 	)
-		local color, material, shine = s.glaze, "SmoothPlastic", 0.07
+		local color, material, shine = body(s.glaze), "SmoothPlastic", 0.07
 		if kind == "seam" then
 			color, material, shine = s.seam, "Foil", 0.15
 		elseif kind == "cloth" then

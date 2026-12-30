@@ -9,6 +9,7 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Items = require(Shared.Items)
 local Settlements = require(Shared.Settlements)
 local Net = require(script.Parent.Parent.Net)
+local Sound = require(script.Parent.Parent.Sound)
 local Store = require(script.Parent.Parent.Store)
 
 local Gather = {}
@@ -86,6 +87,7 @@ function Gather.start()
 	end)
 	Net.on("Picked", function(index: number, seconds: number)
 		resting[index] = os.clock() + seconds
+		Sound.play("grass", { volume = 1.1 })
 		for model in nodes do
 			if model:GetAttribute("Node") == index then
 				redraw(model)

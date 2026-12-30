@@ -404,6 +404,7 @@ function Scenery.fire(parent: Instance, at: Vector3, size: number)
 		NumberSequenceKeypoint.new(0.25, 0.82),
 		NumberSequenceKeypoint.new(1, 1),
 	})
+	hearth:AddTag("Hearth")
 	hearth.Parent = parent
 end
 

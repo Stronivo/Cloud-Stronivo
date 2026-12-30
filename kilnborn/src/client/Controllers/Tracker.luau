@@ -1,6 +1,7 @@
 --!strict
 -- What to do next: a small card, a marker in the world, and signs over people
 -- who have work or are waiting for news.
+local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
@@ -9,7 +10,9 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Dialogue = require(Shared.Dialogue)
 local Journal = require(Shared.Util.Journal)
 local WorldDef = require(Shared.WorldDef)
+local Chart = require(script.Parent.Chart)
 local Kit = require(script.Parent.Parent.UI.Kit)
+local Options = require(script.Parent.Parent.UI.Options)
 local Satchel = require(script.Parent.Satchel)
 local Store = require(script.Parent.Parent.Store)
 
@@ -66,14 +69,48 @@ function Tracker.start()
 			Padding = UDim.new(0, 8),
 		}),
 	})
-	for i, entry in { { "Pack", "pack", "B" }, { "Journal", "journal", "J" } } do
-		local button = Kit.button(entry[1], { order = i, size = UDim2.fromOffset(124, 36) }, function()
-			Satchel.toggle(entry[2])
-		end)
+	local entries: { { name: string, key: string, wide: number, run: () -> () } } = {
+		{
+			name = "Pack",
+			key = "B",
+			wide = 92,
+			run = function()
+				Satchel.toggle("pack")
+			end,
+		},
+		{
+			name = "Journal",
+			key = "J",
+			wide = 112,
+			run = function()
+				Satchel.toggle("journal")
+			end,
+		},
+		{ name = "Map", key = "M", wide = 92, run = Chart.toggle },
+		{
+			name = "Settings",
+			key = "K",
+			wide = 122,
+			run = function()
+				if not Kit.isModal() then
+					Options.open()
+				end
+			end,
+		},
+	}
+	ContextActionService:BindAction("OpenOptions", function(_, state)
+		if state == Enum.UserInputState.Begin then
+			entries[4].run()
+		end
+		return Enum.ContextActionResult.Pass
+	end, false, Enum.KeyCode.K)
+	for i, entry in entries do
+		local button =
+			Kit.button(entry.name, { order = i, size = UDim2.fromOffset(entry.wide, 36) }, entry.run)
 		button.Parent = row
 		local function hint()
 			local keys = UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
-			button.Text = if keys then `{entry[1]} ({entry[3]})` else entry[1]
+			button.Text = if keys then `{entry.name} ({entry.key})` else entry.name
 		end
 		UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(hint)
 		hint()

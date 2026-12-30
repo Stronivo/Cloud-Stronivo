@@ -169,9 +169,11 @@ function Surfaces.start()
 		end
 		Surfaces.progress = i / #ORDER
 	end
-	local flowing, foam = pcall(Surfaces.paint, "foam")
-	if not flowing then
-		warn("[Surfaces] foam: " .. tostring(foam))
+	for _, name in { "foam", "chart" } do
+		local painted, problem = pcall(Surfaces.paint, name)
+		if not painted then
+			warn(`[Surfaces] {name}: {problem}`)
+		end
 	end
 	CollectionService:GetInstanceAddedSignal("Skin"):Connect(wear)
 	for i, part in CollectionService:GetTagged("Skin") do

@@ -9,7 +9,7 @@ return table.freeze({
 	"Telegraph", -- (position, radius, seconds)
 	"Hit", -- (position, amount, crit, targetWasPlayer)
 	"Cinematic", -- (id)
-	"Weather", -- (regionId, weather)
+	"Cinder", -- (position, seconds until it lands)
 	"Picked", -- (node, seconds until it can be gathered again)
 	-- client -> server
 	"Ready", -- the client listens and has its menu up

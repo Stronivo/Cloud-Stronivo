@@ -416,6 +416,50 @@ for kind in Models.Creatures do
 	check(fs.isFile(`src/meshes/{kind}.luau`), "no mesh for " .. kind)
 end
 
+-- the sky: every hour comes round, weather blends, eruptions stay apart
+local Sky, SkyConfig = require("../src/shared/Util/Sky"), require("../src/shared/Config").Sky
+check(math.abs(Sky.hour(0) - SkyConfig.FirstHour) < 0.01, "a server starts in the morning")
+check(not Sky.isNight(0), "a server starts by day")
+for _, seed in { 1, 7319, 99991 } do
+	local seen, dark, wetSlots, blasts, before = {}, 0, 0, {}, Sky.weather(0, seed)
+	local last = Sky.hour(0)
+	for t = 0, 40 * SkyConfig.DayLength, 5 do
+		local hour = Sky.hour(t)
+		check(hour >= 0 and hour < 24, "hour out of range")
+		check((hour - last) % 24 < 0.5, `the clock jumps at {t}`)
+		last = hour
+		dark += if Sky.isNight(t) then 5 else 0
+		local weather, kind = Sky.weather(t, seed)
+		seen[kind] = true
+		for key, value in weather do
+			check(math.abs(value - before[key]) < 0.3, `{key} jumps at {t}`)
+		end
+		before = weather
+		local power, number, since = Sky.eruption(t, seed)
+		check(power >= 0 and power <= 1, "eruption power")
+		if power > 0 then
+			blasts[number] = true
+			check(since <= SkyConfig.EruptionLength, "an eruption that does not end")
+		end
+	end
+	for kind in Sky.Kinds do
+		check(seen[kind], `seed {seed} never has {kind}`)
+	end
+	for slot = 1, 400 do
+		if Sky.Kinds[Sky.kindAt(slot, seed)].rain > 0 then
+			wetSlots += 1
+			check(Sky.Kinds[Sky.kindAt(slot + 1, seed)].rain == 0, `rain twice running at {slot}`)
+		end
+	end
+	check(wetSlots > 40 and wetSlots < 180, `{wetSlots} wet stretches of 400`)
+	check(math.abs(dark / (40 * SkyConfig.DayLength) - SkyConfig.NightShare) < 0.02, "length of the night")
+	local count = 0
+	for _ in blasts do
+		count += 1
+	end
+	check(count >= 85 and count <= 92, `{count} eruptions`)
+end
+
 print(`{checks - fails}/{checks} passed; campaign-only level {p.level}`)
 if fails > 0 then
 	error("tests failed")

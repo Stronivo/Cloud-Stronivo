@@ -16,7 +16,7 @@ LIMBS = {
     "RightUpperArm": (1.278, 0.810, 0), "RightLowerArm": (1.278, -0.018, 0), "RightHand": (1.278, -0.869, 0),
     "RightUpperLeg": (0.413, -1.699, 0), "RightLowerLeg": (0.413, -2.921, 0), "RightFoot": (0.413, -3.912, 0),
 }
-SKINS = {"glaze": ("clay", 1.3), "seam": ("gold", 0.8), "cloth": ("cloth", 1.1), "hair": ("fur", 0.5), "hide": ("skin", 0.7), "bead": ("glaze", 0.6), "eye": ("", 1), "slip": ("glaze", 0.8), "ember": ("", 1)}
+SKINS = {"glaze": ("glaze", 1.3), "seam": ("gold", 0.8), "cloth": ("cloth", 1.1), "hair": ("fur", 0.5), "hide": ("skin", 0.7), "bead": ("glaze", 0.6), "eye": ("", 1), "slip": ("glaze", 0.8), "ember": ("", 1)}
 
 
 def rest(sdf, p, lift=0.0, turns=9):
@@ -66,6 +66,14 @@ def vine(sdf, points, leaves=7, wide=0.02, long=0.11):
     tip, _ = rest(sdf, [p[-1] + unit(p[-1] - p[-3]) * wide * 2.4], -wide * 0.2)
     parts.append(blob(tip[0], wide * 1.3, 1, 0))
     return join(parts)
+
+
+def ring(sdf, centre, wide, reach=0.5, lean=None):
+    """A painted band around a limb."""
+    a = np.linspace(0, 2 * math.pi, 41)
+    p = np.stack([np.cos(a) * reach, a * 0, np.sin(a) * reach], 1)
+    p, _ = rest(sdf, (p if lean is None else p @ lean.T) + np.asarray(centre, float), -wide * 0.2, 14)
+    return tube(p, np.full(41, wide), 6, None, False)
 
 
 def loop(centre, rx, rz, thick, k=30, tilt=None, wave=None, sides=8):
@@ -167,11 +175,6 @@ def fringe(m_at, count, long, tone=None):
     return join(parts)
 
 
-# where each piece of the tail hangs, hip to tip; the same list is Figure.Tail
-TAIL = [(0, -0.86, 0.22), (0, -1.0, 0.56), (0, -1.28, 0.86), (0, -1.66, 1.06), (0, -2.08, 1.2), (0, -2.5, 1.34), (0, -2.88, 1.56), (0, -3.14, 1.9), (0, -3.18, 2.3), (0, -2.98, 2.64)]
-LIMBS |= {f"Tail{i + 1}": p for i, p in enumerate(TAIL[:-1])}
-
-
 def figure(mask="", crest="", only=""):
     """Everything, or just what one look needs."""
     kit.seed(900)
@@ -201,10 +204,25 @@ def figure(mask="", crest="", only=""):
     hips = blend(0.16, ell((0, -0.72, 0.02), (0.47, 0.34, 0.33)), ell((0.24, -0.92, 0.03), (0.27, 0.27, 0.3)), ell((-0.24, -0.92, 0.03), (0.27, 0.27, 0.3)), cone((0, -0.3, 0), (0, -0.6, 0), 0.3, 0.34))
     put("LowerTorso", "glaze", carved(hips, 700, 40))
 
-    milk = lambda p, n: np.tile(rgb((232, 228, 214)), (len(p), 1))
+    milk = lambda p, n: np.ones((len(p), 3))  # the game paints it in the look's colour
     for way in ([(-0.12, 1.5, -0.2), (-0.32, 1.3, -0.3), (-0.55, 1.2, -0.2), (-0.66, 1.36, -0.12)], [(0.1, 0.72, -0.3), (0.28, 0.55, -0.24), (0.36, 0.28, -0.14), (0.28, 0.02, -0.2)],
                 [(-0.1, 0.35, 0.3), (-0.32, 0.62, 0.26), (-0.4, 0.95, 0.3), (-0.2, 1.2, 0.36)]):
         put("UpperTorso", "slip", vine(trunk, way, 8).paint(milk))
+
+    # the lip of a vase around the neck, and a lid on each shoulder
+    q = np.linspace(0, 2 * math.pi, 49)
+    lip = [(0.27, 1.56), (0.235, 1.66), (0.235, 1.78), (0.29, 1.9), (0.335, 1.94), (0.33, 1.965), (0.275, 1.93), (0.205, 1.8), (0.2, 1.62)]
+    v = np.concatenate([np.stack([np.cos(q) * r, y + 0.05 * np.sin(q) * (y > 1.7), np.sin(q) * r + 0.05], 1) for r, y in lip])
+    f = [t for i in range(len(lip) - 1) for k in range(48) for t in ([i * 49 + k, (i + 1) * 49 + k + 1, (i + 1) * 49 + k], [i * 49 + k, i * 49 + k + 1, (i + 1) * 49 + k + 1])]
+    put("UpperTorso", "glaze", Mesh(v, f).smooth())
+    put("UpperTorso", "seam", tube(np.stack([np.cos(q) * 0.336, 1.95 + 0.05 * np.sin(q), np.sin(q) * 0.336 + 0.05], 1), np.full(49, 0.02), 7, None, False))
+    for y, r, thick in ((1.7, 0.24, 0.016), (1.755, 0.242, 0.009)):
+        put("UpperTorso", "slip", loop((0, y, 0.05), r, r, thick, 48).paint(milk))
+    cap = carve(0.02, ell((0.93, 1.2, 0.0), (0.3, 0.34, 0.31), rot(0, 0, 16)), ell((0.9, 1.02, 0.0), (0.33, 0.24, 0.36), rot(0, 0, 16)))
+    put("RightUpperArm", "glaze", carved(cap, 520, 44))
+    put("RightUpperArm", "seam", loop((0.92, 1.17, 0.0), 0.3, 0.305, 0.022, 36, rot(0, 0, 16)))
+    put("RightUpperArm", "seam", blob((0.86, 1.545, 0.0), (0.06, 0.07, 0.06), 2, 0))
+    put("RightUpperArm", "slip", vine(ell((0.93, 1.2, 0.0), (0.3, 0.34, 0.31), rot(0, 0, 16)), [(1.16, 1.24, 0.2), (1.2, 1.34, 0.0), (1.12, 1.4, -0.2), (0.95, 1.42, -0.28)], 7, 0.022, 0.12).paint(milk))
 
     # a short cape over one shoulder, held by a hide strap
     def cowl(u, a):
@@ -264,6 +282,10 @@ def figure(mask="", crest="", only=""):
     lower = blend(0.08, cone((1.0, 0.28, 0.02), (1.06, -0.62, -0.03), 0.125, 0.085), ell((1.015, 0.05, 0.01), (0.145, 0.32, 0.145)))
     put("RightLowerArm", "glaze", carved(lower, 460, 40))
     put("RightUpperArm", "slip", vine(upper, [(1.12, 0.84, 0.05), (1.14, 1.0, -0.02), (1.1, 1.2, -0.06), (0.98, 1.38, -0.08)], 6, 0.018, 0.1).paint(milk))
+    for y, w in ((0.5, 0.018), (0.44, 0.009)):
+        put("RightUpperArm", "slip", ring(upper, (0.99, y, 0.02), w).paint(milk))
+    for y, w in ((0.24, 0.018), (0.17, 0.009)):
+        put("RightLowerArm", "slip", ring(lower, (1.01, y, 0.02), w).paint(milk))
     put("RightUpperArm", "seam", crack(upper, [(1.12, 1.25, -0.1), (1.1, 1.0, -0.15), (1.12, 0.7, -0.1)], 0.022, 0.03, 1))
     put("RightUpperArm", "hide", wraps((0.96, 0.78, 0.0), (0.968, 0.66, 0.0), 0.168, 0.162, 2, 0.05).paint(hide))
     a = np.linspace(0, 2 * math.pi, 30)
@@ -285,11 +307,15 @@ def figure(mask="", crest="", only=""):
     thigh = blend(0.12, cone((0.33, -1.02, 0.02), (0.4, -2.12, -0.01), 0.265, 0.15), ell((0.42, -1.5, -0.08), (0.2, 0.5, 0.2)), ell((0.28, -1.75, -0.09), (0.12, 0.28, 0.13)), ell((0.36, -1.5, 0.12), (0.19, 0.5, 0.17)))
     put("RightUpperLeg", "glaze", carved(thigh, 620, 44))
     put("RightUpperLeg", "slip", vine(thigh, [(0.52, -2.0, -0.12), (0.6, -1.7, -0.05), (0.62, -1.4, -0.08), (0.52, -1.15, -0.14)], 8, 0.02, 0.13).paint(milk))
+    for y, w in ((-2.02, 0.022), (-1.95, 0.01)):
+        put("RightUpperLeg", "slip", ring(thigh, (0.39, y, 0.0), w).paint(milk))
     put("RightUpperLeg", "seam", crack(thigh, [(0.55, -1.35, -0.2), (0.5, -1.65, -0.2), (0.56, -1.95, -0.1)], 0.024, 0.04, 1))
     shin = blend(0.1, cone((0.4, -2.34, 0.0), (0.42, -3.62, 0.03), 0.15, 0.092), ell((0.47, -2.68, 0.09), (0.12, 0.4, 0.14)), ell((0.36, -2.72, 0.09), (0.11, 0.42, 0.13)), ell((0.4, -2.28, -0.07), (0.115, 0.13, 0.1)))
     put("RightLowerLeg", "glaze", carved(shin, 640, 46))
     put("RightLowerLeg", "glaze", blob((0.4, -2.2, 0.0), 0.153, 2, 0))
     put("RightLowerLeg", "slip", vine(shin, [(0.55, -3.2, 0.0), (0.58, -2.95, 0.02), (0.58, -2.65, 0.02), (0.5, -2.42, -0.06)], 7, 0.016, 0.1).paint(milk))
+    for y, w in ((-2.42, 0.02), (-2.48, 0.009), (-3.26, 0.016)):
+        put("RightLowerLeg", "slip", ring(shin, (0.41, y, 0.02), w).paint(milk))
     put("RightLowerLeg", "seam", crack(shin, [(0.36, -2.5, -0.18), (0.44, -2.8, -0.15), (0.38, -3.05, -0.12)], 0.02, 0.03, 1))
     put("RightLowerLeg", "hide", wraps((0.42, -3.34, 0.04), (0.42, -3.62, 0.03), 0.122, 0.106, 3, 0.05).paint(hide))
     put("RightLowerLeg", "bead", beads(np.stack([0.42 + np.cos(a) * 0.14, a * 0 - 3.3, 0.04 + np.sin(a) * 0.145], 1), 0.018))
@@ -441,35 +467,6 @@ def figure(mask="", crest="", only=""):
         put("Head", "seam", loop((q * 0.35, 2.19, 0.03), 0.034, 0.034, 0.008, 18, rot(90, 0, 0), sides=6))
         put("Head", "bead", beads([(q * 0.35, 2.15, 0.03), (q * 0.352, 2.03, 0.03)], 0.016))
 
-    # tail: fired beads strung on a cord, gold hoops, a bud with an ember in it
-    line = curve(TAIL, 91)
-    for i in range(9):
-        part = line[i * 10 : i * 10 + 11]
-        thick = lambda t: 0.135 * (1 - 0.58 * t)
-        at = (i + np.linspace(0, 1, 11)) / 9
-        for k in range(2):  # two beads to a piece, each round-shouldered
-            fine = np.linspace(k / 2 - 0.02, k / 2 + 0.52, 9)
-            way = np.stack([np.interp(fine, np.linspace(0, 1, 11), part[:, q]) for q in range(3)], 1)
-            swell = 0.74 + 0.3 * np.sin(np.linspace(0.16, math.pi - 0.16, 9)) ** 0.6
-            put(f"Tail{i + 1}", "glaze", tube(way, thick((i + fine) / 9) * swell, 14))
-        ahead = unit(part[1] - part[0])
-        side = unit(np.cross(ahead, V(1, 0, 0)))
-        ring = np.linspace(0, 2 * math.pi, 23)
-        size = thick(i / 9) * 0.92
-        put(f"Tail{i + 1}", "seam", tube(part[0] + np.cos(ring)[:, None] * V(1, 0, 0) * size + np.sin(ring)[:, None] * side * size, np.full(23, 0.02), 6, None, False))
-        for q in np.linspace(0, 2 * math.pi, 6)[:-1]:  # dabs of slip around the first bead
-            mid, on = part[3], unit(part[4] - part[2])
-            out_ = math.cos(q) * V(1, 0, 0) + math.sin(q) * unit(np.cross(on, V(1, 0, 0)))
-            size_ = thick((i + 0.27) / 9) * 1.02
-            put(f"Tail{i + 1}", "slip", tube([mid + out_ * size_ - on * 0.05, mid + out_ * size_ * 1.02, mid + out_ * size_ + on * 0.05], [0.003, 0.016, 0.003], 6).paint(milk))
-    tip, ahead = line[-1], unit(line[-1] - line[-4])
-    side = unit(np.cross(ahead, V(1, 0, 0)))
-    put("Tail9", "ember", tube([tip - ahead * 0.05, tip + ahead * 0.12, tip + ahead * 0.32], [0.04, 0.085, 0.01], 10))
-    for q in np.linspace(0, 2 * math.pi, 6)[:-1]:
-        out_ = math.cos(q) * V(1, 0, 0) + math.sin(q) * side
-        put("Tail9", "glaze", tube([tip - ahead * 0.04 + out_ * 0.03, tip + ahead * 0.1 + out_ * 0.13, tip + ahead * 0.28 + out_ * 0.14, tip + ahead * 0.42 + out_ * 0.2], [0.03, 0.052, 0.045, 0.006], 8))
-    put("Tail9", "seam", loop((0, 0, 0), 0.075, 0.075, 0.022, 20).move(tip - ahead * 0.02))
-
     # shade the whole body at once, then hand every piece to its limb
     bodies = {key: join(parts) for key, parts in out.items()}
     for (limb, kind, option), m in bodies.items():
@@ -491,7 +488,7 @@ def figure(mask="", crest="", only=""):
 
 def assembled(mask="round", crest="spout", only=""):
     """The parts back in one place, for pictures."""
-    tones = {"glaze": (58, 112, 150), "seam": (246, 196, 86), "cloth": (170, 74, 44)}
+    tones = {"glaze": (232, 228, 218), "slip": (34, 72, 150), "seam": (246, 196, 86), "cloth": (170, 74, 44)}
     back = {}
     for name, piece in figure(mask, crest, only).items():
         limb, kind, option = (name.split(".") + [""])[:3]

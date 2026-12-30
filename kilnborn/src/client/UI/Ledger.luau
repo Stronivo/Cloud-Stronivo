@@ -4,6 +4,7 @@
 local ContextActionService = game:GetService("ContextActionService")
 local TweenService = game:GetService("TweenService")
 local Kit = require(script.Parent.Kit)
+local Sound = require(script.Parent.Parent.Sound)
 
 export type Entry = { id: string, name: string, note: string?, color: Color3?, dim: boolean? }
 export type Action = { label: string, primary: boolean?, enabled: boolean?, run: () -> () }
@@ -243,6 +244,7 @@ function Ledger.open(new: Book, tab: string?)
 	Kit.setModal("Ledger", true)
 	Ledger.show(tab or new.tabs[1].id)
 	settle()
+	Sound.play("page", { volume = 0.7, ui = true })
 	ContextActionService:BindActionAtPriority("CloseLedger", function(_, state)
 		if state == Enum.UserInputState.Begin then
 			Ledger.close()

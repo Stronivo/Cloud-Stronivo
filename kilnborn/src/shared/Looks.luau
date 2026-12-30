@@ -1,12 +1,12 @@
 --!strict
 return {
 	glaze = {
-		cobalt = { 48, 96, 130 },
+		cobalt = { 30, 66, 146 },
 		skyglaze = { 98, 158, 188 },
 		midnight = { 36, 66, 104 },
 		celadon = { 143, 186, 164 },
 		terracotta = { 184, 104, 72 },
-		ivory = { 238, 228, 206 },
+		ivory = { 206, 178, 128 },
 		inkwash = { 62, 60, 72 },
 		oxblood = { 132, 40, 38 },
 		umber = { 112, 74, 56 },
@@ -34,5 +34,5 @@ return {
 		tide = { 62, 122, 128 },
 		soot = { 54, 50, 54 },
 	},
-	default = { glaze = "cobalt", seam = "gold", mask = "round", crest = "none", shawl = "rust" },
+	default = { glaze = "cobalt", seam = "gold", mask = "round", crest = "spout", shawl = "rust" },
 }

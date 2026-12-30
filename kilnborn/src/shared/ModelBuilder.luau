@@ -4,8 +4,6 @@
 -- the rest are put together from the shape specs in Models and Figure.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local CollectionService = game:GetService("CollectionService")
-
 local Arms = require(script.Parent.Arms)
 local Figure = require(script.Parent.Figure)
 
@@ -185,16 +183,7 @@ function ModelBuilder.dress(rig: Model, style: Figure.Style, weapons: { string }
 				part.Color = Color3.fromRGB(color[1], color[2], color[3])
 				part.Anchored, part.Massless = false, true
 				local middle = source:GetAttribute("Center") :: Vector3
-				local link = tonumber(string.match(limb, "^Tail(%d)$"))
-				if link then
-					-- hung straight for now; the client bends it link by link
-					local hips, at = Figure.Hips, Figure.Tail[link]
-					local joint = Vector3.new(at[1] - hips[1], at[2] - hips[2], at[3] - hips[3])
-					put("LowerTorso", part, CFrame.new(joint + middle))
-					part:SetAttribute("Link", link)
-				else
-					put(limb, part, CFrame.new(middle))
-				end
+				put(limb, part, CFrame.new(middle))
 			end
 		end
 	else
@@ -235,7 +224,6 @@ function ModelBuilder.dress(rig: Model, style: Figure.Style, weapons: { string }
 		end
 	end
 	body.Parent = rig
-	CollectionService:AddTag(body, "Tailed")
 end
 
 return ModelBuilder

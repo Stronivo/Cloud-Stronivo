@@ -10,6 +10,7 @@ local ORDER = {
 	"World",
 	"Avatar",
 	"Vitals",
+	"Skies",
 	"Journey",
 	"Creatures",
 	"Combat",

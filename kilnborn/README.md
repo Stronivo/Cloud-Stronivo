@@ -70,8 +70,6 @@ Map rework, run in a Studio playtest:
   all 15 isles are solid ground. Nobody has flown a mount to an isle yet.
 - 35,000 instances, built in about 6 s, 60 fps on the development PC. Phones and
   weaker machines have not been measured.
-- The clock stands still at mid-morning. Night was only looked at by setting the
-  clock by hand; the haze is too bright then and needs the stage 6 lighting.
 - `lune run tools/topmap out.csv` samples the layout for a preview without Studio.
 
 Blender models, run in a Studio playtest:
@@ -96,8 +94,9 @@ Blender models, run in a Studio playtest:
 Look and front door, run in a Studio playtest:
 - `blender/textures.py` paints every surface; clients unpack them on arrival
   (`Surfaces`), again without uploads. `blender/buildings.py` makes the towns,
-  `blender/arms.py` the weapons, and people are full figures with a beaded tail
-  (`Tails` moves it). 62 models in all.
+  `blender/arms.py` the weapons. People are white porcelain painted in one colour,
+  with a vase lip at the neck, lidded shoulders and gold where they were mended.
+  62 models in all.
 - `Falls` runs the waterfalls down the cliffs. Fires are particles (`Scenery.fire`).
 - `Menu`: painted loading screen, then a live view of the island. It opens once
   the view has stopped changing, about 27 s after pressing Play in Studio, 25 s
@@ -112,8 +111,29 @@ Look and front door, run in a Studio playtest:
 - 59 to 60 fps in five places on the development PC, 1.5 to 1.75 million triangles
   in view.
 
-Not written yet: map, skills, bestiary, settings, full HUD, day and night,
-weather and audio.
+Sky, sound, map and settings, run in a Studio playtest:
+- `Util/Sky` is a pure clock: hour, weather and eruptions follow from the server's
+  start time, so every client agrees without traffic. A day lasts 16 minutes.
+- `Skies` (server) drops cinders near players within 620 studs of the crater
+  during an eruption, never inside a settlement. `Heavens`, `Weather` and
+  `Volcano` (client) draw it: light by the hour, rain, mist, lightning, fireflies,
+  lava bombs, ash.
+- `Sound` and `Sounds`: ambient beds, fires and falls, footsteps, fights, music by
+  hour. The clips are public Creator Store audio, listed with ids in `Sound.luau`.
+  In a playtest the world and music buses both carried a signal; the balance has
+  not been judged by ear.
+- `Chart` (M): the map is rendered in Blender from the game's own height field
+  (`tools/chart.luau`, `blender/chart.py`), so markers sit where things are.
+  Regions are named once visited. Drag, wheel or "Closer" to look nearer.
+- `Options` (K, main menu, map): music, sounds, camera shake. The server checks
+  and keeps them; out-of-range and wrongly typed values were refused in play.
+- 57 to 60 fps in four of five places during a storm, 59 next to an erupting
+  volcano. Hearthloom measured 48 right after joining, while things still loaded.
+- In the iPhone 13 simulator the new buttons fit and the map opened by tapping.
+  Settings were not tried there, and no gamepad has been.
+
+Not written yet: skills, bestiary, full HUD. The plan for the whole game is in
+`docs/GAME-DESIGN.md`.
 
 ## Architecture
 

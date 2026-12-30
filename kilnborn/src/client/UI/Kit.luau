@@ -7,6 +7,8 @@ local ProximityPromptService = game:GetService("ProximityPromptService")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 
+local Sound = require(script.Parent.Parent.Sound)
+
 local Kit = {
 	Paper = Color3.fromRGB(244, 236, 218),
 	Shade = Color3.fromRGB(232, 221, 198),
@@ -169,6 +171,7 @@ function Kit.button(label: string, options: ButtonOptions, press: () -> ()): Tex
 		end)
 		button.MouseButton1Down:Connect(function()
 			TweenService:Create(scale, FAST, { Scale = 0.96 }):Play()
+			Sound.play("click", { volume = 0.5, ui = true })
 		end)
 		button.MouseButton1Up:Connect(function()
 			TweenService:Create(scale, FAST, { Scale = 1 }):Play()

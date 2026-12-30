@@ -4,6 +4,7 @@ local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local Kit = require(script.Parent.Parent.UI.Kit)
 local Net = require(script.Parent.Parent.Net)
+local Sound = require(script.Parent.Parent.Sound)
 
 local Toasts = {}
 local MAX, STAY = 4, 3.6
@@ -79,6 +80,9 @@ function Toasts.start()
 	end
 	Net.on("Notify", function(text: string, kind: string?)
 		Toasts.show(text, kind)
+		if kind == "loot" or kind == "level" then
+			Sound.play(kind, { volume = 0.6, ui = true })
+		end
 	end)
 end
 
