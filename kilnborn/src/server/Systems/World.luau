@@ -98,7 +98,8 @@ local function pourChunk(terrain: any, grid: { { number } }, cx: number, cz: num
 			local top = (Enum.Material :: any)[WorldDef.materialAt(x, z, h, slope)]
 			for j = 1, ny do
 				local base = y0 + (j - 1) * VOXEL
-				local fill = math.clamp((h - base) / VOXEL, 0, 1)
+				-- the engine draws the surface half a voxel above the filled part
+				local fill = math.clamp((h - base) / VOXEL - 0.5, 0, 1)
 				if fill > 0.004 then
 					mx[j][k], sx[j][k] = top, fill
 				end
@@ -151,6 +152,9 @@ local function register(model: Model, node: Node)
 	model:AddTag("Gather")
 end
 
+-- Props that burn: how high the flames start and how large they are.
+local FIRES = { firepit = { up = 0.8, size = 1 }, watchkiln = { up = 41.6, size = 2.1 } }
+
 local function place(parent: Instance, name: string, at: CFrame, scale: number?)
 	local spec = assert(Models.Props[name], "unknown prop " .. name)
 	local model = ModelBuilder.prop(name, spec, at, scale)
@@ -161,6 +165,10 @@ local function place(parent: Instance, name: string, at: CFrame, scale: number?)
 		register(model, { item = item :: string, amount = yields.amount, reach = reach, at = at.Position })
 	elseif name == "workbench" then
 		table.insert(World.benches, at.Position)
+	end
+	local fire = FIRES[name]
+	if fire then
+		Scenery.fire(model, at * (Vector3.yAxis * fire.up * (scale or 1)), fire.size * (scale or 1))
 	end
 	model.Parent = parent
 	breathe()

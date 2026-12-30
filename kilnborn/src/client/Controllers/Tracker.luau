@@ -3,6 +3,7 @@
 -- who have work or are waiting for news.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
 
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Dialogue = require(Shared.Dialogue)
@@ -65,11 +66,17 @@ function Tracker.start()
 			Padding = UDim.new(0, 8),
 		}),
 	})
-	for i, entry in { { "Pack (B)", "pack" }, { "Journal (J)", "journal" } } do
-		Kit.button(entry[1], { order = i, size = UDim2.fromOffset(124, 36) }, function()
+	for i, entry in { { "Pack", "pack", "B" }, { "Journal", "journal", "J" } } do
+		local button = Kit.button(entry[1], { order = i, size = UDim2.fromOffset(124, 36) }, function()
 			Satchel.toggle(entry[2])
-		end).Parent =
-			row
+		end)
+		button.Parent = row
+		local function hint()
+			local keys = UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
+			button.Text = if keys then `{entry[1]} ({entry[3]})` else entry[1]
+		end
+		UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(hint)
+		hint()
 	end
 	local card = Kit.make("Frame", {
 		LayoutOrder = 2,

@@ -13,6 +13,7 @@ local Defs = require(Shared.Creatures)
 local Riding = require(Shared.Util.Riding)
 local WorldDef = require(Shared.WorldDef)
 local Net = require(script.Parent.Parent.Net)
+local Pads = require(script.Parent.Parent.UI.Pads)
 local Toasts = require(script.Parent.Toasts)
 
 type Rig = {
@@ -275,8 +276,8 @@ local function bind(name: string, title: string, handler: (boolean) -> (), ...: 
 			handler(false)
 		end
 		return Enum.ContextActionResult.Pass
-	end, true, ...)
-	ContextActionService:SetTitle(name, title)
+	end, false, ...)
+	Pads.add(name, title, handler)
 end
 
 function Mounts.start()
@@ -291,10 +292,15 @@ function Mounts.start()
 		if choice ~= riding and not table.find(owned, choice) then
 			choice = owned[1] or ""
 		end
+		Pads.show("Whistle", #owned > 0)
+		Pads.show("NextMount", #owned > 1)
 	end)
 	local function follow(character: Model)
 		local function change()
 			local kind = character:GetAttribute("Mount")
+			-- nobody dodges in the saddle, so the two share a place
+			Pads.show("Descend", kind ~= nil)
+			Pads.show("Dodge", kind == nil)
 			if type(kind) == "string" then
 				choice = kind
 				seat(character, kind)
@@ -325,6 +331,9 @@ function Mounts.start()
 	bind("Descend", "Down", function(down)
 		sinking = down
 	end, Enum.KeyCode.C, Enum.KeyCode.ButtonX)
+	Pads.show("Whistle", #owned > 0)
+	Pads.show("NextMount", #owned > 1)
+	Pads.show("Descend", rig ~= nil)
 	RunService.PreSimulation:Connect(step)
 end
 

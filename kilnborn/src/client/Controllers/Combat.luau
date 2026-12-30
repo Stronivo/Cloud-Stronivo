@@ -11,6 +11,7 @@ local Config = require(Shared.Config)
 local Items = require(Shared.Items)
 local Kit = require(script.Parent.Parent.UI.Kit)
 local Net = require(script.Parent.Parent.Net)
+local Pads = require(script.Parent.Parent.UI.Pads)
 
 local Combat = {}
 local player = Players.LocalPlayer
@@ -190,8 +191,14 @@ local function bind(name: string, title: string, press: () -> (), release: (() -
 			release()
 		end
 		return Enum.ContextActionResult.Pass
-	end, true, ...)
-	ContextActionService:SetTitle(name, title)
+	end, false, ...)
+	Pads.add(name, title, function(down)
+		if down then
+			press()
+		elseif release then
+			release()
+		end
+	end)
 end
 
 function Combat.start()

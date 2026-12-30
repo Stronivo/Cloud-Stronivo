@@ -73,7 +73,7 @@ local function build(): Model
 	model.Name = "Vista"
 	local rock = ModelBuilder.prop(
 		"fallrock",
-		Models.fallrock,
+		Models.Props.fallrock,
 		CFrame.new(STAND) * FLAT.Rotation * CFrame.Angles(0, 0.6, 0),
 		1.9
 	)
@@ -98,7 +98,7 @@ local function build(): Model
 			local turn = CFrame.Angles(0, math.rad(item[4] :: number), 0)
 			local prop = ModelBuilder.prop(
 				name,
-				(Models :: any)[name],
+				Models.Props[name],
 				CFrame.new(at - Vector3.yAxis * 0.15) * turn,
 				item[5] :: number
 			)

@@ -19,7 +19,7 @@ local Types = require(ReplicatedStorage:WaitForChild("Shared").Types)
 
 local Menu = {}
 local player = Players.LocalPlayer
-local HUD = { "Vitals", "Tracker", "Toasts" }
+local HUD = { "Vitals", "Tracker", "Toasts", "Pads" }
 local SLOW = TweenInfo.new(0.9, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
 local QUICK = TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 local WIDTH, LINKS = 430, 30 -- the seam under the title
@@ -51,6 +51,8 @@ local function setHud(on: boolean)
 		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.All, on)
 		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Health, false)
 		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)
+		-- it opens over the Pack and Journal buttons and swallows the first tap
+		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false)
 	end)
 end
 

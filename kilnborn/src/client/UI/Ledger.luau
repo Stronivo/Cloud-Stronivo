@@ -215,6 +215,24 @@ function Ledger.close()
 	end
 end
 
+-- The page never grows past a small screen.
+local function fit(): number
+	local room = (page.Parent :: Frame).Size
+	return math.min(1, (room.X.Offset - 16) / page.Size.X.Offset, (room.Y.Offset - 16) / page.Size.Y.Offset)
+end
+
+local opening: Tween? = nil
+local function settle()
+	if opening then
+		opening:Cancel()
+	end
+	local whole = fit()
+	pop.Scale = whole * 0.94
+	local tween = TweenService:Create(pop, Kit.Open, { Scale = whole })
+	opening = tween
+	tween:Play()
+end
+
 function Ledger.open(new: Book, tab: string?)
 	if book then
 		Ledger.close()
@@ -224,8 +242,7 @@ function Ledger.open(new: Book, tab: string?)
 	gui.Enabled = true
 	Kit.setModal("Ledger", true)
 	Ledger.show(tab or new.tabs[1].id)
-	pop.Scale = 0.94
-	TweenService:Create(pop, Kit.Open, { Scale = 1 }):Play()
+	settle()
 	ContextActionService:BindActionAtPriority("CloseLedger", function(_, state)
 		if state == Enum.UserInputState.Begin then
 			Ledger.close()
@@ -247,6 +264,11 @@ function Ledger.start()
 		Active = true,
 		Parent = root,
 	}, { Kit.round(8), pop, Kit.make("UIStroke", { Color = Kit.Line, Thickness = 1 }) })
+	root:GetPropertyChangedSignal("Size"):Connect(function()
+		if book then
+			settle() -- a hidden screen only learns its real size once it is shown
+		end
+	end)
 	titleLabel = Kit.text({
 		Parent = page,
 		FontFace = Kit.Title,

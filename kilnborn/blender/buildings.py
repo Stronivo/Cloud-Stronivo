@@ -314,7 +314,7 @@ def hull(long, wide, deep, sheer=0.18, upside=False):
         m = Mesh(np.stack([x, y, z], 2).reshape(-1, 3), f).smooth()
         if (m.n[(rows // 2) * cols + cols // 2][1] < 0) == bool(inner):
             m.f, m.n = m.f[:, ::-1], -m.n
-        m.t = np.stack([a.ravel() / math.pi * 3, z.ravel() / 3], 1)
+        m.t = np.stack([a.ravel() / math.pi * round((wide + 2 * deep) / 4), z.ravel() / 4], 1)
         out.append(m)
     m = join(out)
     return m.move(r=rot(0, 0, 180)) if upside else m
@@ -460,9 +460,6 @@ def watchkiln(out):
     for y in np.arange(1.2, 36, 1.3):
         out.add("trim", beam((-1, y, -8.6 + y * 0.0604), (1, y, -8.6 + y * 0.0604), 0.12, 6))
     out.add("trim", *[beam(V(math.cos(q) * 1.6, 41, math.sin(q) * 1.6), V(-math.cos(q) * 0.6, 43.4, -math.sin(q) * 0.6), 0.36, 7) for q in np.linspace(0, 6.28, 8)[:-1]])
-    for i, q in enumerate(np.linspace(0, 6.28, 8)[:-1]):
-        c, s = math.cos(q), math.sin(q)
-        out.add("glow", tube([(c * 1.5, 41, s * 1.5), (c * 1.8, 42.6, s * 1.6), (c * 0.6, 44.4 + i % 3, s * 0.7)], [0.7, 0.8, 0.05], 8).paint(lambda p, n: mix(rgb((255, 150, 52)), rgb((232, 62, 16)), step(41.5, 45, p[:, 1]))))
     out.lamps.append((ball((0, 41.4, 0), (2.8, 1.4, 2.8), (255, 130, 44)), ((0, 44, 0), FIRE, 55)))
     out.add("cloth", *[banner((math.cos(q) * 9.2, 35, math.sin(q) * 9.2), q, 2.4, 8, c) for q, c in ((-2.2, RUST), (-0.9, OCHRE), (1.6, RUST))])
 
@@ -527,7 +524,6 @@ def firepit(out):
     for i, q in enumerate(np.linspace(0, 2 * math.pi, 7)[:-1]):
         c, s = math.cos(q), math.sin(q)
         out.add("trim", beam((c * 2.3, 0.45, s * 2.3), (-c * 0.35, 2.5, -s * 0.35), 0.26, 7).paint(lambda p, n: mix(SOOT * 0.6, WOOD, step(0.8, 2.6, np.hypot(p[:, 0], p[:, 2]) * 1.2))))
-        out.add("glow", tube([(c * 0.8, 0.5, s * 0.8), (c * 0.95 + 0.15 * s, 1.6, s * 0.9), (c * 0.25, 3.0 + 0.5 * (i % 3), s * 0.25)], [0.34, 0.42, 0.03], 7).paint(lambda p, n: mix(rgb((255, 150, 52)), rgb((232, 62, 16)), step(0.8, 3.2, p[:, 1]))))
     out.add("glow", heap((0, 0.5, 0), 1.7, 26, [(255, 120, 40), (255, 74, 24), (255, 158, 60)], 0.2))
     out.lamps.append((ball((0, 0.55, 0), (0.7, 0.3, 0.7), (255, 160, 70)), ((0, 2.6, 0), FIRE, 30)))
     for q in (0.7, 2.5, 4.4):  # seats

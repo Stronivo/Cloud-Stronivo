@@ -4,10 +4,12 @@ local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local StarterGui = game:GetService("StarterGui")
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage:WaitForChild("Shared").Config)
 local Net = require(script.Parent.Parent.Net)
+local Pads = require(script.Parent.Parent.UI.Pads)
 
 local Vitals = {}
 local player = Players.LocalPlayer
@@ -42,8 +44,6 @@ function Vitals.start()
 	gui.Name = "Vitals"
 	gui.ResetOnSpawn = false
 	local column = Instance.new("Frame")
-	column.AnchorPoint = Vector2.new(0, 1)
-	column.Position = UDim2.new(0, 28, 1, -28)
 	column.Size = UDim2.fromOffset(280, 50)
 	column.BackgroundTransparency = 1
 	column.Parent = gui
@@ -52,6 +52,21 @@ function Vitals.start()
 	list.SortOrder = Enum.SortOrder.LayoutOrder
 	list.VerticalAlignment = Enum.VerticalAlignment.Bottom
 	list.Parent = column
+	local small = Instance.new("UIScale")
+	small.Parent = column
+	-- on a touch screen the corners belong to the thumbs
+	local function settle()
+		local touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+		column.AnchorPoint = Vector2.new(if touch then 0.5 else 0, 1)
+		column.Position = if touch then UDim2.new(0.5, 0, 1, -10) else UDim2.new(0, 28, 1, -28)
+		list.HorizontalAlignment = if touch
+			then Enum.HorizontalAlignment.Center
+			else Enum.HorizontalAlignment.Left
+		small.Scale = if touch and gui.AbsoluteSize.Y <= 500 then 0.72 else 1
+	end
+	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(settle)
+	gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(settle)
+	settle()
 	local _, setHealth = gauge(column, 1, 280, Color3.fromRGB(206, 84, 58))
 	local _, setStamina = gauge(column, 2, 220, Color3.fromRGB(240, 190, 82))
 	local airTrack, setAir = gauge(column, 3, 160, Color3.fromRGB(110, 196, 196))
@@ -101,8 +116,10 @@ function Vitals.start()
 			Net.fire("Sprint", false)
 		end
 		return Enum.ContextActionResult.Pass
-	end, true, Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonL3)
-	ContextActionService:SetTitle("Sprint", "Sprint")
+	end, false, Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonL3)
+	Pads.add("Sprint", "Sprint", function(on)
+		Net.fire("Sprint", on)
+	end, true)
 end
 
 return Vitals

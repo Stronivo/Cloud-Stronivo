@@ -352,6 +352,61 @@ function Scenery.mist(parent: Instance)
 end
 
 -- Smoke that can be seen from every land.
+-- An open fire: tongues of flame, sparks and a thread of smoke.
+function Scenery.fire(parent: Instance, at: Vector3, size: number)
+	local hearth = ghost("Hearth", at)
+	hearth.Size = Vector3.new(1.9, 0.3, 1.9) * size
+	local function emitter(name: string, texture: string): ParticleEmitter
+		local made = Instance.new("ParticleEmitter")
+		made.Name = name
+		made.Texture = "rbxasset://textures/particles/" .. texture
+		made.EmissionDirection = Enum.NormalId.Top
+		made.Parent = hearth
+		return made
+	end
+	local flame = emitter("Flame", "fire_main.dds")
+	flame.Rate, flame.Lifetime = 34, NumberRange.new(0.45, 0.95)
+	flame.Speed, flame.SpreadAngle = NumberRange.new(3 * size, 5.5 * size), Vector2.new(9, 9)
+	flame.Acceleration = Vector3.new(0.4, 2.5, 0)
+	flame.Rotation, flame.RotSpeed = NumberRange.new(-25, 25), NumberRange.new(-50, 50)
+	flame.Size = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1.5 * size),
+		NumberSequenceKeypoint.new(0.3, 2.1 * size),
+		NumberSequenceKeypoint.new(1, 0.3 * size),
+	})
+	flame.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 214, 130)),
+		ColorSequenceKeypoint.new(0.35, Color3.fromRGB(255, 142, 48)),
+		ColorSequenceKeypoint.new(1, Color3.fromRGB(196, 48, 18)),
+	})
+	flame.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 0.7),
+		NumberSequenceKeypoint.new(0.2, 0.15),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	flame.LightEmission, flame.LightInfluence, flame.Brightness = 0.85, 0, 2.2
+	local sparks = emitter("Sparks", "sparkles_main.dds")
+	sparks.Rate, sparks.Lifetime = 5, NumberRange.new(1.2, 2.6)
+	sparks.Speed, sparks.SpreadAngle = NumberRange.new(4 * size, 8 * size), Vector2.new(24, 24)
+	sparks.Acceleration, sparks.Drag = Vector3.new(0.6, 1, 0), 0.8
+	sparks.Size = NumberSequence.new(0.17 * size, 0.03)
+	sparks.Color = ColorSequence.new(Color3.fromRGB(255, 160, 70))
+	sparks.LightEmission, sparks.LightInfluence, sparks.Brightness = 1, 0, 3
+	local smoke = emitter("Smoke", "smoke_main.dds")
+	smoke.Rate, smoke.Lifetime = 3, NumberRange.new(3, 5)
+	smoke.Speed, smoke.SpreadAngle = NumberRange.new(4 * size, 6 * size), Vector2.new(8, 8)
+	smoke.Acceleration = Vector3.new(0.7, 0, 0.3)
+	smoke.Rotation, smoke.RotSpeed = NumberRange.new(0, 360), NumberRange.new(-15, 15)
+	smoke.Size = NumberSequence.new(1.2 * size, 5 * size)
+	smoke.Color = ColorSequence.new(Color3.fromRGB(112, 104, 104))
+	smoke.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.25, 0.82),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	hearth.Parent = parent
+end
+
 function Scenery.plume(parent: Instance)
 	local floor = WorldDef.site("firingfloor")
 	local model = Instance.new("Model")

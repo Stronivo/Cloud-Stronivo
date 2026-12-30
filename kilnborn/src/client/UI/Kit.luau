@@ -30,11 +30,19 @@ local Kit = {
 local FAST = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 Kit.Open = TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 local modals: { [string]: boolean } = {}
+local listeners: { () -> () } = {}
 
 -- While a panel is open, clicks belong to it and prompts stay away.
 function Kit.setModal(name: string, on: boolean)
 	modals[name] = if on then true else nil
 	ProximityPromptService.Enabled = next(modals) == nil
+	for _, listener in listeners do
+		listener()
+	end
+end
+
+function Kit.onModal(listener: () -> ())
+	table.insert(listeners, listener)
 end
 
 function Kit.isModal(): boolean
