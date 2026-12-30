@@ -78,11 +78,13 @@ def fbm(p, scale=1.0, shift=0.0):
 
 # Meshes ----------------------------------------------------------------------
 class Mesh:
-    def __init__(self, v=None, f=None, n=None, c=None):
+    def __init__(self, v=None, f=None, n=None, c=None, t=None):
         self.v = np.zeros((0, 3)) if v is None else np.asarray(v, float)
         self.f = np.zeros((0, 3), int) if f is None else np.asarray(f, int)
         self.n = np.zeros_like(self.v) if n is None else np.asarray(n, float)
         self.c = np.ones_like(self.v) if c is None else np.asarray(c, float)
+        # place in the texture; where it is missing the game projects one
+        self.t = np.full((len(self.v), 2), np.nan) if t is None else np.asarray(t, float)
 
     def __add__(self, other):
         return join([self, other])
@@ -93,11 +95,11 @@ class Mesh:
 
     def move(self, at=(0, 0, 0), r=None, s=1.0):
         r = np.eye(3) if r is None else r
-        return Mesh(self.v * s @ r.T + np.asarray(at, float), self.f, self.n @ r.T, self.c)
+        return Mesh(self.v * s @ r.T + np.asarray(at, float), self.f, self.n @ r.T, self.c, self.t)
 
     def mirror(self):
         k = np.array([-1, 1, 1.0])
-        return Mesh(self.v * k, self.f[:, ::-1], self.n * k, self.c)
+        return Mesh(self.v * k, self.f[:, ::-1], self.n * k, self.c, self.t)
 
     def flat(self):
         """Hard facets: every triangle gets its own corners."""
@@ -105,7 +107,7 @@ class Mesh:
         t = v.reshape(-1, 3, 3)
         n = unit(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]))
         c = self.c[self.f].reshape(-1, 3)
-        return Mesh(v, np.arange(len(v)).reshape(-1, 3), np.repeat(n, 3, 0), c)
+        return Mesh(v, np.arange(len(v)).reshape(-1, 3), np.repeat(n, 3, 0), c, self.t[self.f].reshape(-1, 2))
 
     def smooth(self):
         t = self.v[self.f]
@@ -118,11 +120,11 @@ class Mesh:
 
 
 def join(parts):
-    v, f, n, c, base = [], [], [], [], 0
+    v, f, n, c, t, base = [], [], [], [], [], 0
     for m in parts:
-        v.append(m.v), n.append(m.n), c.append(m.c), f.append(m.f + base)
+        v.append(m.v), n.append(m.n), c.append(m.c), t.append(m.t), f.append(m.f + base)
         base += len(m.v)
-    return Mesh(np.concatenate(v), np.concatenate(f), np.concatenate(n), np.concatenate(c)) if v else Mesh()
+    return Mesh(*map(np.concatenate, (v, f, n, c, t))) if v else Mesh()
 
 
 def to_blender(m, name="m"):
@@ -284,7 +286,14 @@ def carved(sdf, tris, res=52):
     n = np.ceil((hi - lo) / h).astype(int) + 1
     axes = [lo[i] + np.arange(n[i]) * h for i in range(3)]
     g = np.stack(np.meshgrid(*axes, indexing="ij"), -1)
-    val = sdf(g.reshape(-1, 3)).reshape(n)
+    if res < 60:
+        val = sdf(g.reshape(-1, 3)).reshape(n)
+    else:  # a rough look first, then only the points near the surface
+        near = [np.minimum(np.round(np.arange(k) / 4).astype(int), (k - 1) // 4) for k in n]
+        few = g[::4, ::4, ::4]
+        val = sdf(few.reshape(-1, 3)).reshape(few.shape[:3])[np.ix_(*near)]
+        close = np.abs(val) < 7 * h
+        val[close] = sdf(g[close])
     val = np.where(np.abs(val) < 1e-7, 1e-7, val)
     total, count = np.zeros((*(n - 1), 3)), np.zeros(n - 1)
     corner = lambda o: val[o[0] : n[0] - 1 + o[0], o[1] : n[1] - 1 + o[1], o[2] : n[2] - 1 + o[2]]
@@ -337,8 +346,9 @@ def carved(sdf, tris, res=52):
 
 
 # Growing things --------------------------------------------------------------
-def tube(points, radii, sides=9, bumps=None, cap=True):
-    """A skin around a line; bumps(angle, t, p) scales the radius."""
+def tube(points, radii, sides=9, bumps=None, cap=True, grain=None):
+    """A skin around a line; bumps(angle, t, p) scales the radius. With `grain`
+    (studs per repeat) it also carries a place in a tiling texture."""
     p = np.asarray(points, float)
     r = np.asarray(radii, float)
     k = len(p)
@@ -348,20 +358,30 @@ def tube(points, radii, sides=9, bumps=None, cap=True):
     for i in range(k):
         side = unit(side - d[i] * (side @ d[i]))
         up = np.cross(d[i], side)
-        a = np.arange(sides) / sides * 2 * math.pi
+        a = np.arange(sides + 1) / sides * 2 * math.pi  # the last corner closes the seam
         ring = np.cos(a)[:, None] * side + np.sin(a)[:, None] * up
-        rr = r[i] * (bumps(a, i / (k - 1), p[i]) if bumps else np.ones(sides))
+        rr = r[i] * (bumps(a, i / (k - 1), p[i]) if bumps else np.ones(sides + 1))
         v.append(p[i] + ring * rr[:, None])
     v = np.concatenate(v)
     f = []
     for i in range(k - 1):
         for j in range(sides):
-            a, b = i * sides + j, i * sides + (j + 1) % sides
-            f += [[a, b, b + sides], [a, b + sides, a + sides]]
+            a, b = i * (sides + 1) + j, i * (sides + 1) + j + 1
+            f += [[a, b, b + sides + 1], [a, b + sides + 1, a + sides + 1]]
     if cap:
         v = np.concatenate([v, [p[-1] + d[-1] * r[-1] * 0.6]])
-        f += [[(k - 1) * sides + j, (k - 1) * sides + (j + 1) % sides, len(v) - 1] for j in range(sides)]
-    return Mesh(v, f).smooth()
+        f += [[(k - 1) * (sides + 1) + j, (k - 1) * (sides + 1) + j + 1, len(v) - 1] for j in range(sides)]
+    m = Mesh(v, f).smooth()
+    first = np.arange(k) * (sides + 1)
+    m.n[first] = m.n[first + sides] = unit(m.n[first] + m.n[first + sides])
+    if grain:
+        around = max(1, round(2 * math.pi * float(np.mean(r)) / grain))
+        far = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))])
+        u, w = np.meshgrid(np.arange(sides + 1) / sides * around, -far / grain)
+        m.t = np.stack([u.ravel(), w.ravel()], 1)
+        if cap:
+            m.t = np.concatenate([m.t, [[around / 2, -(far[-1] + r[-1]) / grain]]])
+    return m
 
 
 def blades(at, along, up, length, width, normal, base, tip, fold=0.25, bend=0.0):
@@ -383,7 +403,7 @@ def blades(at, along, up, length, width, normal, base, tip, fold=0.25, bend=0.0)
     return Mesh(v, f, n, c)
 
 
-def frond(root, turn, lean, length, width, droop, steps=6, wave=0.0, rib=0.06, shape=None, colors=None, notch=0.0):
+def frond(root, turn, lean, length, width, droop, steps=6, wave=0.0, rib=0.06, shape=None, colors=None, notch=0.0, cell=None):
     """One large leaf: a ribbed blade arching out of `root`."""
     t = np.linspace(0, 1, steps + 1)
     a = math.radians(turn)
@@ -409,6 +429,9 @@ def frond(root, turn, lean, length, width, droop, steps=6, wave=0.0, rib=0.06, s
     c = np.concatenate([e, mix(vein, tip, t * 0.6), e])
     m = Mesh(v, f, np.concatenate([up * 0.8 - side * 0.35, up, up * 0.8 + side * 0.35]), c)
     m.n = unit(m.n)
+    if cell:
+        x0, y0, x1, y1 = cell
+        m.t = np.stack([np.repeat([x0, (x0 + x1) / 2, x1], k), np.tile(y1 + (y0 - y1) * t, 3)], 1)
     if rib:
         m = m + tube(spine - up * rib * width * 0.3, rib * width * (1.1 - t) + 0.02, 4).paint(lambda p, n: np.tile(vein, (len(p), 1)))
     return m
@@ -424,6 +447,70 @@ def blob(c, r, detail=2, bump=0.2, scale=None):
     r = np.broadcast_to(np.asarray(r, float), 3)
     w = v * (1 + bump * fbm(v * r + c, scale or r.max() * 0.7)[:, None])
     return Mesh(w * r + np.asarray(c, float), f).smooth()
+
+
+def cards(at, along, face, size, cells, normal, bend=0.18):
+    """Painted twigs: bent sheets that start at `at` and grow `along`, looking
+    toward `face`. `cells` are (x0, y0, x1, y1) places in the leaf sheet."""
+    along = unit(along)
+    side = unit(np.cross(along, face))
+    lift = np.cross(side, along)
+    size = np.asarray(size, float)[:, None]
+    k = len(at)
+    rows = []
+    for t, up in ((0.0, 0.0), (0.55, bend), (1.0, 0.0)):
+        spine = at + along * size * t + lift * size * up
+        rows += [spine - side * size / 2, spine + side * size / 2]
+    v = np.stack(rows, 1).reshape(-1, 3)
+    i = np.arange(k)[:, None] * 6
+    f = np.concatenate([i + [0, 1, 3], i + [0, 3, 2], i + [2, 3, 5], i + [2, 5, 4]])
+    c = np.asarray(cells, float)
+    flip = rng.random(k) < 0.5
+    x0, x1 = np.where(flip, c[:, 2], c[:, 0]), np.where(flip, c[:, 0], c[:, 2])
+    y0, y1 = c[:, 1], c[:, 3]
+    mid = y1 + (y0 - y1) * 0.55
+    uv = np.stack([x0, y1, x1, y1, x0, mid, x1, mid, x0, y0, x1, y0], 1).reshape(-1, 2)
+    # the corners lean outward a little, so a sheet shades like a tuft
+    n = np.repeat(unit(normal), 6, 0) + unit(v - np.repeat(at, 6, 0) + 1e-6) * 0.35
+    return Mesh(v, f, unit(n), None, uv)
+
+
+def cell(col, row, wide=0.25, tall=0.25, inset=0.004):
+    return (col * 0.25 + inset, row * 0.25 + inset, col * 0.25 + wide - inset, row * 0.25 + tall - inset)
+
+
+# canopy sheet: light, middle, shaded twigs and the dark inside of a crown
+TWIGS = {
+    "moss": ((0, 0), (1, 0), (2, 0), (3, 2)),
+    "deep": ((0, 1), (1, 1), (2, 1), (3, 2)),
+    "red": ((0, 2), (1, 2), (2, 2), (3, 3)),
+    "gold": ((0, 3), (1, 3), (2, 3), (2, 3)),
+    "cream": ((3, 0), (3, 0), (3, 1), (3, 1)),
+}
+
+
+def crown(c, r, twig, palette, thick=2.6, droop=0.25):
+    """A mass of leaves: an outer coat of twigs around darker ones."""
+    c, r = np.asarray(c, float), np.broadcast_to(np.asarray(r, float), 3)
+    p = 1.6
+    area = 4 * math.pi * (((r[0] * r[1]) ** p + (r[0] * r[2]) ** p + (r[1] * r[2]) ** p) / 3) ** (1 / p)
+    out = []
+    for reach, share, inside in ((0.86, 1.0, False), (0.5, 0.3, True)):
+        count = max(6, int(area * thick / twig**2 * share))
+        k = np.arange(count) + 0.5
+        y = 1 - 2 * k / count
+        phi = k * 2.399963 + rng.uniform(0, 6)
+        s = np.sqrt(1 - y * y)
+        d = unit(np.stack([s * np.cos(phi), y, s * np.sin(phi)], 1) + rng.normal(0, 0.16, (count, 3)))
+        lump = 1 + 0.24 * fbm(d * r + c, r.max() * 0.7)
+        size = twig * rng.uniform(0.75, 1.25, count) * (1.25 if inside else 1)
+        along = unit(d * V(1, 0.7, 1) * 0.75 + unit(np.cross(d, rng.normal(0, 1, (count, 3)))) * 0.85 + V(0, -droop, 0))
+        at = c + d * r * (lump * reach * rng.uniform(0.85, 1.05, count))[:, None] - along * size[:, None] * 0.45
+        tone = d[:, 1] * 0.6 + rng.normal(0, 0.4, count)
+        pick = np.full(count, 3) if inside else np.where(tone > 0.2, 0, np.where(tone > -0.35, 1, 2))
+        places = np.array([cell(*TWIGS[palette][q]) for q in pick])
+        out.append(cards(at, along, d + V(0, 0.4, 0), size, places, d + V(0, 0.45, 0)))
+    return join(out)
 
 
 def clump(c, r, count, leaf, palette, droop=0.35, core=True, detail=2, fold=0.25, spread=0.55):

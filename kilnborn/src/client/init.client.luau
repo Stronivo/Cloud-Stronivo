@@ -1,6 +1,18 @@
 --!strict
 -- The one LocalScript. Controllers draw state and ask the server for things.
-local ORDER = { "Toasts", "Vitals", "Creatures", "Combat", "Mounts", "Satchel", "Talk", "Gather", "Tracker" }
+local ORDER = {
+	"Surfaces",
+	"Toasts",
+	"Vitals",
+	"Creatures",
+	"Tails",
+	"Combat",
+	"Mounts",
+	"Satchel",
+	"Talk",
+	"Gather",
+	"Tracker",
+}
 local Net = require((script :: any).Net)
 for _, name in ORDER do
 	-- some controllers keep a loop running after they have set themselves up

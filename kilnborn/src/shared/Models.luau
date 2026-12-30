@@ -825,6 +825,7 @@ local function leaves(
 	return parts
 end
 P.fern = { ground = 0, parts = leaves(7, 4.6, 1.9, 26, { C.mossB, C.mossC }) }
+P.meadow = { ground = 0, parts = leaves(9, 2.6, 0.4, 12, { C.mossB, C.mossC }) }
 P.broadleaf = { ground = 0, parts = leaves(6, 15, 5, 26, { C.mossA, C.jade, C.mossB }, C.rose) }
 P.spirebloom = {
 	ground = 0,

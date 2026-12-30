@@ -21,7 +21,7 @@ return {
 		title = "Keeper of the Cooling Bed",
 		site = "coolingbed",
 		offset = { 8, -6 },
-		glaze = { 236, 228, 210 },
+		glaze = { 98, 142, 190 },
 		shawl = { 120, 132, 96 },
 		idle = {
 			"Eleven years I have dusted this bed. You were very late.",
@@ -52,7 +52,7 @@ return {
 		faction = "loom",
 		site = "hearthloom",
 		offset = { 0, 22 },
-		glaze = { 150, 188, 160 },
+		glaze = { 70, 116, 178 },
 		shawl = { 214, 150, 62 },
 		idle = {
 			"A basket is mostly gaps. That is what makes it strong.",
@@ -93,7 +93,7 @@ return {
 		faction = "loom",
 		site = "highline",
 		offset = { 6, 10 },
-		glaze = { 196, 160, 120 },
+		glaze = { 122, 160, 200 },
 		shawl = { 104, 58, 82 },
 		idle = {
 			"Look up. No, further up. That one was my favourite.",
@@ -116,7 +116,7 @@ return {
 		faction = "choir",
 		site = "clinkerrest",
 		offset = { 0, 26 },
-		glaze = { 150, 52, 44 },
+		glaze = { 48, 70, 128 },
 		shawl = { 47, 40, 45 },
 		idle = {
 			"We sing so the fire knows someone is home.",
@@ -155,7 +155,7 @@ return {
 		faction = "choir",
 		site = "clinkerrest",
 		offset = { -46, -12 },
-		glaze = { 92, 74, 70 },
+		glaze = { 58, 92, 150 },
 		shawl = { 170, 74, 44 },
 		idle = {
 			"A ram knows if you are lying. So do I, but the ram does something about it.",
@@ -185,7 +185,7 @@ return {
 		faction = "tide",
 		site = "hullhaven",
 		offset = { 0, 20 },
-		glaze = { 84, 140, 150 },
+		glaze = { 84, 140, 176 },
 		shawl = { 232, 220, 200 },
 		idle = {
 			"Everything here used to float. Now it lives indoors.",
@@ -214,7 +214,7 @@ return {
 		title = "It is warm. Something is breathing behind it",
 		site = "firingfloor",
 		offset = { 0, -58 },
-		glaze = { 52, 48, 50 },
+		glaze = { 42, 58, 104 },
 		shawl = { 240, 190, 82 },
 		idle = { "The iron is warm under your palm." },
 		offers = {},

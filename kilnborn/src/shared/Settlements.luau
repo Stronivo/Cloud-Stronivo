@@ -145,6 +145,24 @@ end
 
 Settlements.Scatter = {
 	{
+		prop = "meadow",
+		region = "paperwood",
+		count = 900,
+		scale = { 0.8, 1.7 },
+		slope = 0.9,
+		height = { 3, 130 },
+		gap = 6,
+	},
+	{
+		prop = "meadow",
+		region = "stacks",
+		count = 520,
+		scale = { 0.8, 1.7 },
+		slope = 0.9,
+		height = { 8, 250 },
+		gap = 6,
+	},
+	{
 		prop = "greatmoss",
 		region = "paperwood",
 		count = 26,

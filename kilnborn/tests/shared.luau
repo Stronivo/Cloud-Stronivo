@@ -124,7 +124,7 @@ odd.inventory.no_such_item, odd.inventory.reed, odd.equipped.weapon, odd.look.gl
 odd.skills = nil
 local fixed = Data.repair(odd)
 check(fixed.inventory.no_such_item == nil and fixed.inventory.reed == 7, "unknown items drop, known stay")
-check(fixed.equipped.weapon == "rib_knife" and fixed.look.glaze == "celadon", "bad equipment and look reset")
+check(fixed.equipped.weapon == "rib_knife" and fixed.look.glaze == "cobalt", "bad equipment and look reset")
 check(type(fixed.skills) == "table" and odd.skills == nil, "repair fills gaps on a copy")
 check(not Data.validLook({ glaze = "celadon" }) and not Data.validLook(5), "partial looks are refused")
 
@@ -371,12 +371,16 @@ local function piecesOf(name)
 		return buffer.readstring(b, at - length, length)
 	end
 	for _ = 1, buffer.readu8(b, 0) do
-		local piece, _, rides = text(), text(), text()
+		local piece, _, rides, skin = text(), text(), text(), text()
+		check(skin == "" or fs.isFile(`src/textures/{skin}.luau`), `{name}.{piece} wears {skin}`)
+		local places = bit32.btest(buffer.readu8(b, at), 8)
 		at += 3 + (if bit32.btest(buffer.readu8(b, at), 4) then 19 else 0) + 24
 		local vertices, faces = buffer.readu16(b, at), buffer.readu16(b, at + 2)
 		local colors, normals = buffer.readu16(b, at + 4), buffer.readu16(b, at + 6)
 		check(faces > 0 and faces <= 20000, `{name}.{piece} has {faces} triangles`)
-		at += 8 + vertices * 10 + (colors + normals) * 3 + faces * 6
+		at += 8 + vertices * 10 + (colors + normals) * 3 + faces * 6 + (if places
+			then 16 + vertices * 4
+			else 0)
 		pieces[piece] = rides
 	end
 	check(at == buffer.len(b), name .. " mesh data has the right length")
@@ -389,7 +393,10 @@ for _, file in fs.readDir("src/meshes") do
 	if name then
 		local pieces = piecesOf(name)
 		local creature = Models.Creatures[name]
-		check(creature or Models.Props[string.gsub(name, "_%d+$", "")], "mesh without a model: " .. name)
+		check(
+			creature or name == "figure" or Models.Props[string.gsub(name, "_%d+$", "")],
+			"mesh without a model: " .. name
+		)
 		if creature then
 			local specs = {}
 			for _, spec in creature.parts do

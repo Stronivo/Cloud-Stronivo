@@ -4,6 +4,10 @@
 -- the rest are put together from the shape specs in Models and Figure.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local CollectionService = game:GetService("CollectionService")
+
+local Figure = require(script.Parent.Figure)
+
 local ModelBuilder = {}
 
 -- Ellipsoids are drawn by a sphere mesh on a smaller box, so they collide
@@ -150,18 +154,18 @@ function ModelBuilder.prop(name: string, spec: any, at: CFrame, scale: number?):
 	return model
 end
 
--- Dresses a rig in the ceramic body, replacing any earlier one.
-function ModelBuilder.dress(rig: Model, pieces: { any })
+-- Dresses a rig in the ceramic body, replacing any earlier one. `extra` are
+-- shape pieces to add, such as weapons.
+function ModelBuilder.dress(rig: Model, style: Figure.Style, extra: { any }?)
 	local old = rig:FindFirstChild("Body")
 	if old then
 		old:Destroy()
 	end
 	local body = Instance.new("Model")
 	body.Name = "Body"
-	for _, piece in pieces do
-		local limb = rig:FindFirstChild(piece.limb)
+	local function put(limbName: string, part: BasePart, offset: CFrame)
+		local limb = rig:FindFirstChild(limbName)
 		if limb and limb:IsA("BasePart") then
-			local part, offset = ModelBuilder.part(piece)
 			part.CFrame = limb.CFrame * offset
 			local weld = Instance.new("Weld")
 			weld.Part0 = limb
@@ -170,6 +174,37 @@ function ModelBuilder.dress(rig: Model, pieces: { any })
 			weld.Parent = part
 			part.Parent = body
 		end
+	end
+	local parts = meshes("figure")
+	if parts then
+		for _, source in parts:GetChildren() do
+			local limb, color = Figure.mesh(source.Name, style)
+			if limb and color then
+				local part = source:Clone() :: BasePart
+				part.Color = Color3.fromRGB(color[1], color[2], color[3])
+				part.Anchored, part.Massless = false, true
+				local middle = source:GetAttribute("Center") :: Vector3
+				local link = tonumber(string.match(limb, "^Tail(%d)$"))
+				if link then
+					-- hung straight for now; the client bends it link by link
+					local hips, at = Figure.Hips, Figure.Tail[link]
+					local joint = Vector3.new(at[1] - hips[1], at[2] - hips[2], at[3] - hips[3])
+					put("LowerTorso", part, CFrame.new(joint + middle))
+					part:SetAttribute("Link", link)
+				else
+					put(limb, part, CFrame.new(middle))
+				end
+			end
+		end
+	else
+		for _, piece in Figure.pieces(style) do
+			local part, offset = ModelBuilder.part(piece)
+			put(piece.limb, part, offset)
+		end
+	end
+	for _, piece in extra or {} do
+		local part, offset = ModelBuilder.part(piece)
+		put(piece.limb, part, offset)
 	end
 	for _, child in rig:GetChildren() do
 		if child:IsA("BasePart") then
@@ -185,6 +220,7 @@ function ModelBuilder.dress(rig: Model, pieces: { any })
 		end
 	end
 	body.Parent = rig
+	CollectionService:AddTag(body, "Tailed")
 end
 
 return ModelBuilder

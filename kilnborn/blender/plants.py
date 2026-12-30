@@ -8,10 +8,11 @@ PROPS = {}
 
 
 class Piece:
-    def __init__(self, mesh, material="Plaster", solid=False, glow=False, light=None, shine=0, clear=0, rides=""):
+    def __init__(self, mesh, material="Plaster", solid=False, glow=False, light=None, shine=0, clear=0, rides="", skin="", grain=4.0):
         self.mesh, self.material, self.solid, self.glow = mesh, material, solid, glow
         self.light, self.shine, self.clear = light, shine, clear  # light = (position, colour, range)
         self.rides = rides  # moves along with this other piece
+        self.skin, self.grain = skin, grain  # texture, and studs per repeat where it is projected
 
 
 def prop(name, variants=1, **args):
@@ -23,13 +24,19 @@ def prop(name, variants=1, **args):
     return keep
 
 
-MOSS = ((30, 62, 40), (66, 118, 52), (150, 178, 74), (196, 188, 92))
-DEEP = ((22, 58, 48), (44, 104, 66), (108, 158, 82), (170, 190, 104))
-RED = ((92, 30, 34), (196, 66, 44), (240, 138, 74), (252, 206, 120))
-GOLD = ((140, 74, 32), (228, 152, 54), (250, 210, 116), (255, 238, 188))
 BARK, BARK2 = rgb((104, 76, 58)), rgb((58, 42, 38))
 PALE, PALE2 = rgb((222, 204, 176)), rgb((142, 114, 98))
-LICHEN = rgb((92, 128, 62))
+LICHEN = rgb((74, 98, 40))
+GRAIN = 5.5  # studs of bark per repeat
+
+
+def sheet(x, y, w, h):
+    """A place in the undergrowth sheet, in pixels."""
+    return ((x + 3) / 1024, (y + 3) / 1024, (x + w - 3) / 1024, (y + h - 3) / 1024)
+
+
+FERN, BROAD, GRASS, BLOOM = sheet(0, 0, 256, 512), sheet(256, 0, 256, 512), sheet(512, 0, 512, 512), sheet(0, 512, 512, 512)
+BUSH, IVY = (sheet(512, 512, 256, 256), sheet(768, 512, 256, 256)), (sheet(512, 768, 256, 256), sheet(768, 768, 256, 256))
 
 
 def bark(light, dark, moss=0.0, scale=1.0):
@@ -59,32 +66,37 @@ def trunk(points, radii, rings=14, sides=12, **shape):
     fine = curve(points, 101)
     line = np.stack([np.interp(at, np.linspace(0, 1, 101), fine[:, i]) for i in range(3)], 1)
     r = np.interp(at, np.linspace(0, 1, len(radii)), radii)
-    return tube(line, r, sides, ridges(**shape)), curve(points, rings)
+    return tube(line, r, sides, ridges(**shape), grain=GRAIN), curve(points, rings)
 
 
 def branch(a, b, ra, rb, sag=0.12, sides=6):
     a, b = np.asarray(a, float), np.asarray(b, float)
     mid = (a + b) / 2 - V(0, np.linalg.norm(b - a) * sag, 0) + kit.rng.normal(0, 0.05, 3) * np.linalg.norm(b - a)
-    return tube(curve([a, mid, b], 6), np.linspace(ra, rb, 6), sides)
+    return tube(curve([a, mid, b], 6), np.linspace(ra, rb, 6), sides, grain=GRAIN)
 
 
-def vines(anchors, colors, leaf=0.7, gap=0.9):
-    parts, at, along = [], [], []
+def curtains(anchors, wide=3.4):
+    """Ivy hanging in crossed strips."""
+    parts = []
     for top, long in anchors:
-        k = max(4, int(long / 2.6))
-        t = np.linspace(0, 1, k)
-        sway = kit.rng.uniform(0, 6)
-        line = np.asarray(top, float) + np.stack([np.sin(t * 5 + sway) * 0.5, -t * long, np.cos(t * 4 + sway) * 0.5], 1)
-        parts.append(tube(line, np.linspace(0.16, 0.07, k), 3))
-        for s in np.arange(gap, long, gap):
-            p = np.array([np.interp(s / long, t, line[:, i]) for i in range(3)])
-            a = kit.rng.uniform(0, 6.28)
-            at.append(p), along.append([math.cos(a), -0.9, math.sin(a)])
-    stems = join(parts).paint(lambda p, n: np.tile(rgb(colors[0]), (len(p), 1)))
-    at, along = np.array(at), np.array(along)
-    size = leaf * kit.rng.uniform(0.7, 1.4, len(at))
-    tone = mix(rgb(colors[1]), rgb(colors[2]), kit.rng.random(len(at)))
-    return stems + blades(at, along, np.tile(V(0, 1, 0.1), (len(at), 1)), size * 1.6, size, along * V(1, 0, 1) + V(0, 0.8, 0), tone * 0.7, tone)
+        top = np.asarray(top, float)
+        turn = kit.rng.uniform(0, 3.14)
+        for a in (turn, turn + 1.57):
+            side = V(math.cos(a), 0, math.sin(a))
+            face = V(-side[2], 0.25, side[0])
+            k = max(2, round(long / wide))
+            v, uv, f = [], [], []
+            for i in range(k):
+                x0, y0, x1, y1 = IVY[(i + int(turn * 7)) % 2]
+                sway = [side * 0.25 * math.sin(q * 1.3 + turn) for q in (i, i + 1)]
+                w = [wide / 2 * (1 - 0.35 * q / k) for q in (i, i + 1)]
+                y = [-q * long / k for q in (i, i + 1)]
+                for q in (0, 1):
+                    v += [top + V(0, y[q], 0) + sway[q] - side * w[q], top + V(0, y[q], 0) + sway[q] + side * w[q]]
+                    uv += [(x0, (y0, y1)[q]), (x1, (y0, y1)[q])]
+                f += [[i * 4, i * 4 + 2, i * 4 + 3], [i * 4, i * 4 + 3, i * 4 + 1]]
+            parts.append(Mesh(v, f, np.tile(unit(face), (len(v), 1)), None, uv))
+    return join(parts)
 
 
 @prop("mossoak", 3)
@@ -100,13 +112,12 @@ def mossoak(variant):
         spots.append(((math.cos(a) * d + lean[0], y, math.sin(a) * d + lean[1]), kit.rng.uniform(4.6, 6.2), kit.rng.uniform(2.9, 3.8)))
     wood, leaves = [body], []
     for c, r, h in spots:
-        leaves.append(clump(c, (r, h, r), int(r * r * 9.5), 1.85, MOSS, detail=1))
+        leaves.append(crown(c, (r, h, r), 4.4, "moss"))
         wood.append(branch(line[8 if c[1] < 22 else 11], np.array(c) - V(0, h * 0.35, 0), 0.62, 0.22))
     wood = join(wood).paint(bark(BARK, BARK2, 0.75))
     leaves = join(leaves)
-    shade([leaves], 5, 0.36, 10, [wood])
     shade([wood], 5, 0.6, 14, [leaves])
-    return {"Trunk": Piece(wood, solid=True), "Leaves": Piece(leaves)}
+    return {"Trunk": Piece(wood, solid=True, skin="bark"), "Leaves": Piece(leaves, skin="canopy")}
 
 
 @prop("greatmoss", 2)
@@ -130,7 +141,7 @@ def greatmoss(variant):
         spots.append(((math.cos(a) * d, y + kit.rng.uniform(-3, 3), math.sin(a) * d), kit.rng.uniform(12, 15.5), kit.rng.uniform(5, 6.6)))
     hang = []
     for c, r, h in spots:
-        leaves.append(clump(c, (r, h, r), int(r * r * 3.4), 3.7, DEEP, droop=0.5))
+        leaves.append(crown(c, (r, h, r), 8.5, "deep", 2.5, 0.4))
         wood.append(branch(line[17 if c[1] < 68 else 20], np.array(c) - V(0, h * 0.4, 0), 1.9, 0.6, 0.1, 7))
         for _ in range(3):
             a, d = kit.rng.uniform(0, 6.28), r * kit.rng.uniform(0.4, 0.85)
@@ -144,13 +155,12 @@ def greatmoss(variant):
         m = blob(V(core[0], y, core[1]) + out * 4.6, (w, 0.55, w), 2, 0.1)
         shelves.append(m.paint(lambda p, n, o=out, q=core: mix(rgb((206, 112, 62)), rgb((250, 220, 164)), step(4, 7.5, (p[:, [0, 2]] - q) @ o[[0, 2]]))))
     wood = join(wood).paint(bark(BARK, BARK2, 0.95, 2.4))
-    leaves, vine, shelf = join(leaves), vines(hang, ((56, 66, 40), (38, 92, 66), (126, 168, 84)), 1.1, 1.5), join(shelves)
-    shade([leaves], 14, 0.38, 8, [wood])
+    leaves, vine, shelf = join(leaves), curtains(hang), join(shelves)
     shade([wood], 9, 0.65, 14, [leaves, shelf])
-    return {"Trunk": Piece(wood, solid=True), "Leaves": Piece(leaves), "Vines": Piece(vine), "Shelves": Piece(shelf)}
+    return {"Trunk": Piece(wood, solid=True, skin="bark"), "Leaves": Piece(leaves, skin="canopy"), "Vines": Piece(vine, skin="under"), "Shelves": Piece(shelf, skin="fur", grain=5)}
 
 
-def paper(variant, main, second, size=1.0, tall=22, counts=10.0, leaf=1.65, wide=9):
+def paper(variant, main, second, size=1.0, tall=22, wide=9):
     """Trees that grow sheets instead of leaves: layered, folded, papery."""
     body, line = trunk([(0, -1.2 * size, 0), (1.1 * size, tall * 0.3, 0.6), (-0.9 * size, tall * 0.65, -0.4), (0.3, tall * 1.08, 0)],
                        [1.55 * size, 1.1 * size, 0.95 * size, 0.5 * size], 14 if size < 2 else 22, 12 if size < 2 else 20,
@@ -162,78 +172,76 @@ def paper(variant, main, second, size=1.0, tall=22, counts=10.0, leaf=1.65, wide
             a = i * 2 * math.pi / count + k * 0.7 + variant
             r = wide * (0.52 - 0.05 * k) * kit.rng.uniform(0.9, 1.1)
             c = V(math.cos(a) * d * wide * 0.78, y * tall + kit.rng.uniform(-0.7, 0.7) * size, math.sin(a) * d * wide * 0.78)
-            leaves.append(clump(c, (r, r * 0.36, r), int((r / size) ** 2 * counts), leaf, tone, droop=0.05, fold=0.42, spread=0.9, detail=1 if size < 2 else 2))
+            leaves.append(crown(c, (r, r * 0.36, r), 3.7 * size**0.72, tone, 2.5, 0.05))
             wood.append(branch(line[int(len(line) * (0.62 + 0.09 * k))], c - V(0, r * 0.12, 0), 0.45 * size, 0.14 * size, 0.06))
     wood = join(wood).paint(bark(PALE, PALE2, 0.15, size))
     rings = lambda p, n: wood.c * (1 - 0.22 * step(0.55, 0.85, np.sin(p[:, 1] * 2.4 / size + 2 * noise(p, 3 * size)))[:, None])
     wood.c = rings(wood.v, wood.n)
     leaves = join(leaves)
-    shade([leaves], 4 * size, 0.34, 10, [wood])
     shade([wood], 4 * size, 0.6, 14, [leaves])
-    return {"Trunk": Piece(wood, solid=True), "Leaves": Piece(leaves)}
+    return {"Trunk": Piece(wood, solid=True, skin="bark"), "Leaves": Piece(leaves, skin="canopy")}
 
 
 @prop("papertree", 2)
 def papertree(variant):
     kit.seed(80 + variant)
-    return paper(variant, RED, GOLD)
+    return paper(variant, "red", "gold")
 
 
 @prop("papertree2", 2)
 def papertree2(variant):
     kit.seed(90 + variant)
-    return paper(variant, GOLD, ((176, 150, 116), (238, 224, 194), (255, 248, 230), (240, 170, 90)), tall=20)
+    return paper(variant, "gold", "cream", tall=20)
 
 
 @prop("elderpaper")
 def elderpaper(variant):
     kit.seed(99)
-    return paper(0, RED, GOLD, 5.6, 68, 24.0, 4.4, 40)
+    return paper(0, "red", "gold", 5.6, 68, 40)
 
 
 @prop("fern", 2)
 def fern(variant):
     kit.seed(110 + variant)
+    flat = lambda t: np.ones_like(t)
     parts = []
-    for i in range(9):
-        green = rgb((66, 118, 54)) * kit.rng.uniform(0.8, 1.15)
-        length = kit.rng.uniform(4.2, 6)
-        turn, lean = i * 40 + kit.rng.uniform(-9, 9), kit.rng.uniform(16, 34)
-        stem = frond((0, -0.2, 0), turn, lean, length, 0.12, 62, 7, colors=(green * 0.6, green * 0.6, green * 0.8), rib=0)
-        spine = stem.v[8:16]
-        d = unit(np.gradient(spine, axis=0))
-        a = math.radians(turn)
-        side = V(math.cos(a), 0, -math.sin(a))
-        at, along, size = [], [], []
-        for t in np.linspace(0.12, 0.97, 15):
-            p = np.array([np.interp(t, np.linspace(0, 1, 8), spine[:, k]) for k in range(3)])
-            q = d[min(7, int(t * 7.99))]
-            for s in (-1, 1):
-                at.append(p), along.append(side * s + q * 0.55), size.append(1.55 * math.sin(math.pi * (t * 0.86 + 0.12)) ** 0.8 + 0.12)
-        size = np.array(size)
-        up = np.tile(np.cross(side, unit(spine[-1] - spine[0])) * -1, (len(at), 1))
-        up = np.where((up @ V(0, 1, 0) < 0)[:, None], -up, up)
-        tone = mix(green * 0.72, np.minimum(green * 1.45, 1), np.tile(np.linspace(0, 1, 15).repeat(2), 1))
-        parts += [stem, blades(at, along, up, size, size * 0.34 + 0.05, up + V(0, 0.5, 0), tone * 0.85, tone * 1.1, 0.12, 0.1)]
-    return {"Leaves": Piece(join(parts))}
+    for i in range(13):
+        inner = i >= 9
+        parts.append(frond((0, -0.2, 0), i * 40 + inner * 25 + kit.rng.uniform(-11, 11), kit.rng.uniform(8, 20) if inner else kit.rng.uniform(20, 42),
+                           kit.rng.uniform(4.6, 6.8) * (0.8 if inner else 1), 2.1, 66, 6, 0.02, 0, flat, (V(1, 1, 1),) * 3, cell=FERN))
+    m = join(parts)
+    m.n = unit(m.n + V(0, 0.6, 0))
+    return {"Leaves": Piece(m, skin="under")}
 
 
 @prop("broadleaf", 2)
 def broadleaf(variant):
     kit.seed(120 + variant)
     parts = []
-    for i in range(8):
-        tone = kit.rng.uniform(0.85, 1.15)
-        colors = (rgb((30, 88, 66)) * tone, rgb((206, 96, 118)), rgb((120, 172, 92)) * tone)
-        parts.append(frond((0, -0.4, 0), i * 137.5, 12 + i * 5.5, 15 - i * 0.7, 4.6 - i * 0.2, 46 + i * 3, 10, 0.05, 0.03,
-                           lambda t: np.sin(np.pi * np.clip(t * 0.9 + 0.1, 0, 1)) ** 0.62 * np.clip(t * 7, 0.09, 1), colors, 0.13))
-    for i in range(2):  # young leaves still rolled up
-        a = i * 3 + 1
-        line = curve([(0, 0, 0), (math.cos(a) * 0.6, 5, math.sin(a) * 0.6), (math.cos(a) * 1.8, 9.5, math.sin(a) * 1.8)], 7)
-        parts.append(tube(line, [0.25, 0.42, 0.5, 0.45, 0.33, 0.2, 0.05], 6).paint(lambda p, n: mix(rgb((90, 140, 80)), rgb((226, 120, 134)), p[:, 1] / 9.5)))
+    for i in range(11):
+        parts.append(frond((0, -0.4, 0), i * 137.5, 14 + i * 5, kit.rng.uniform(9, 13.5) * (1 - i * 0.025), 5 - i * 0.12, 48 + i * 3, 8, 0.05, 0,
+                           lambda t: np.clip(0.35 + t * 5, 0, 1), (V(1, 1, 1),) * 3, cell=BROAD))
     m = join(parts)
-    shade([m], 4, 0.55, 14)
-    return {"Leaves": Piece(m)}
+    m.n = unit(m.n + V(0, 0.4, 0))
+    return {"Leaves": Piece(m, skin="under")}
+
+
+@prop("meadow", 3)
+def meadow(variant):
+    """Tall grass, two of the three with flowers."""
+    kit.seed(125 + variant)
+    parts = []
+    for i in range(7):
+        a, d = i * 2.399, 0 if i == 0 else kit.rng.uniform(0.9, 2.5)
+        at = V(math.cos(a) * d, -0.25, math.sin(a) * d)
+        bloom = variant > 0 and i % 3 == variant - 1
+        for k in range(2):
+            t = a + k * 1.57
+            size = kit.rng.uniform(2.5, 3.4) * (1.15 if bloom else 1)
+            parts.append(cards(at[None], V(math.cos(t) * 0.12, 1, math.sin(t) * 0.12)[None], V(math.cos(t), 0, math.sin(t))[None], [size], [BLOOM if bloom else GRASS], V(0, 1, 0)[None], 0.06))
+    m = join(parts)
+    m.n = unit(m.n * 0.25 + V(0, 1, 0))
+    return {"Leaves": Piece(m, skin="under")}
 
 
 @prop("spirebloom")
@@ -250,7 +258,7 @@ def spirebloom(variant):
     petals = join(parts)
     shade([petals], 1.6, 0.5, 14)
     pearls = join([blob((math.cos(a) * 0.35, 10.6 + 0.35 * i, math.sin(a) * 0.35), 0.26 - 0.03 * i, 1, 0) for i, a in enumerate(np.arange(5) * 2.4)])
-    return {"Flower": Piece(petals), "Pearls": Piece(pearls.paint(lambda p, n: np.tile(rgb((120, 236, 222)), (len(p), 1))), glow=True, light=((0, 11, 0), (90, 226, 214), 10))}
+    return {"Flower": Piece(petals, skin="fur", grain=2.5), "Pearls": Piece(pearls.paint(lambda p, n: np.tile(rgb((120, 236, 222)), (len(p), 1))), glow=True, light=((0, 11, 0), (90, 226, 214), 10))}
 
 
 @prop("lampcap", 2)
@@ -307,7 +315,7 @@ def lampcap(variant):
     glow = join(gills + [m.paint(lambda p, n: np.tile(rgb((128, 240, 226)), (len(p), 1))) for m in strings + beads])
     caps = join([top, small])
     shade([stalk], 9, 0.45, 12, [caps])
-    return {"Trunk": Piece(join([stalk, neck]), solid=True), "Cap": Piece(caps), "Glow": Piece(glow, glow=True, light=((0, 33, 0), (90, 226, 214), 50))}
+    return {"Trunk": Piece(join([stalk, neck]), solid=True, skin="bark"), "Cap": Piece(caps, skin="skin", grain=9), "Glow": Piece(glow, glow=True, light=((0, 33, 0), (90, 226, 214), 50))}
 
 
 @prop("lampbud", 2)
@@ -328,13 +336,19 @@ def lampbud(variant):
         caps.append(m)
         glow.append(blob(top - V(0, 0.08, 0), (r * 0.82, 0.2, r * 0.82), 1, 0).paint(lambda p, n: np.tile(rgb((120, 238, 224)), (len(p), 1))))
     stems = join(stems).paint(lambda p, n: mix(rgb((86, 56, 96)), rgb((190, 170, 200)), p[:, 1] / 4))
-    return {"Caps": Piece(join([stems] + caps)), "Glow": Piece(join(glow), glow=True, light=((0, 3, 0), (90, 226, 214), 14))}
+    return {"Caps": Piece(join([stems] + caps), skin="skin", grain=3), "Glow": Piece(join(glow), glow=True, light=((0, 3, 0), (90, 226, 214), 14))}
 
 
 @prop("lanternbush", 2)
 def lanternbush(variant):
     kit.seed(160 + variant)
-    leaves = join([clump((math.cos(a) * 1.3, 1.3 + 0.5 * (i % 2), math.sin(a) * 1.3), (1.6, 1.25, 1.6), 46, 1.15, ((52, 62, 34), (112, 122, 56), (186, 176, 86), (226, 150, 70)), detail=1) for i, a in enumerate(np.arange(4) * 1.57 + variant)])
+    k = 34
+    y = np.linspace(0.05, 1, k)
+    a = np.arange(k) * 2.399 + variant
+    d = np.stack([np.cos(a) * np.sqrt(1.05 - y * y), y, np.sin(a) * np.sqrt(1.05 - y * y)], 1)
+    size = kit.rng.uniform(1.7, 2.5, k)
+    along = unit(d + kit.rng.normal(0, 0.35, (k, 3)) + V(0, 0.25, 0))
+    leaves = cards(d * V(1.9, 1.5, 1.9) - along * 0.8 + V(0, 0.4, 0), along, d + V(0, 0.5, 0), size, [BUSH[i % 2] for i in range(k)], d + V(0, 0.4, 0))
     fruit, husk = [], []
     for i in range(7):
         a = i * 2.399 + variant
@@ -342,8 +356,7 @@ def lanternbush(variant):
         fruit.append(blob(c, (0.36, 0.5, 0.36), 1, 0).paint(lambda p, n, y=c[1]: mix(rgb((255, 104, 40)), rgb((255, 196, 92)), p[:, 1] - y + 0.5)))
         for k in range(4):
             husk.append(frond(c + V(0, 0.6, 0), k * 90 + i * 20, 118, 0.8, 0.42, 34, 3, 0, 0, None, (rgb((150, 66, 44)), rgb((90, 44, 36)), rgb((214, 128, 66)))))
-    shade([leaves], 2, 0.5, 12)
-    return {"Leaves": Piece(join([leaves] + husk)), "Fruit": Piece(join(fruit), glow=True, light=((0, 2.4, 0), (255, 138, 52), 9))}
+    return {"Leaves": Piece(leaves, skin="under"), "Husks": Piece(join(husk)), "Fruit": Piece(join(fruit), glow=True, light=((0, 2.4, 0), (255, 138, 52), 9))}
 
 
 @prop("reedclump", 2)
@@ -361,7 +374,7 @@ def reedclump(variant):
             top = root + o * tall * 1.12 + V(0, tall * 1.12, 0)
             parts.append(tube([root, (root + top) / 2 - o * 0.2, top], [0.09, 0.08, 0.06], 4).paint(lambda p, n: np.tile(rgb((150, 140, 84)), (len(p), 1))))
             parts.append(blob(top + V(0, 0.4, 0), (0.24, 0.85, 0.24), 2, 0.3, 0.3).paint(lambda p, n: mix(rgb((112, 48, 34)), rgb((206, 116, 70)), n[:, 1] * 0.5 + 0.5)))
-    return {"Reeds": Piece(join(parts))}
+    return {"Reeds": Piece(join(parts), skin="fur", grain=1.6)}
 
 
 # Stone -----------------------------------------------------------------------
@@ -402,7 +415,7 @@ def fallrock(variant):
     m = join([boulder((0, 1.2, 0), (4.6, 3.9, 5), 900, layers=0.05), boulder((2.8, 0.5, 4.4), (2.8, 2.3, 3), 420, shift=4), boulder((-3.4, 0.1, 3), (1.7, 1.4, 1.9), 200, shift=9)])
     m.paint(stone(rgb((150, 146, 138)), rgb((78, 78, 82)), rgb((86, 124, 58))))
     shade([m], 3, 0.6, 18)
-    return {"Rock": Piece(m, "Slate", solid=True)}
+    return {"Rock": Piece(m, solid=True, skin="rock", grain=7)}
 
 
 @prop("slagrock", 2)
@@ -418,7 +431,7 @@ def slagrock(variant):
     face = m.f[(hot[m.f] > 0.45).all(1)]
     ids, back = np.unique(face, return_inverse=True)
     lava = Mesh(m.v[ids] + m.n[ids] * 0.05, back.reshape(-1, 3), m.n[ids], np.tile(rgb((255, 116, 36)), (len(ids), 1)))
-    out = {"Rock": Piece(m, solid=True)}
+    out = {"Rock": Piece(m, solid=True, skin="rock", grain=7)}
     if len(lava.f) > 4:
         out["Vein"] = Piece(lava, glow=True)
     return out
@@ -471,4 +484,4 @@ def saltfan(variant):
         parts.append((web + ribs).move((x, 0, z), rot(0, turn, 0), size))
     m = join(parts)
     shade([m], 2, 0.45, 14)
-    return {"Fan": Piece(m)}
+    return {"Fan": Piece(m, skin="skin", grain=3)}

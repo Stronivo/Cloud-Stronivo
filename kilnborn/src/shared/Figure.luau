@@ -1,6 +1,8 @@
 --!strict
 -- The ceramic body. Every piece is welded to a limb of a hidden R15 rig, so the
 -- same list dresses players, townspeople and the character creator preview.
+-- The body itself is the model "figure" (blender/figure.py); `pieces` gives
+-- plain shapes that stand in for it when it could not be loaded.
 export type Rgb = { number }
 export type Style = { glaze: Rgb, seam: Rgb, shawl: Rgb, mask: string, crest: string }
 export type Piece = {
@@ -20,6 +22,53 @@ local INK: Rgb = { 38, 33, 38 }
 local BONE: Rgb = { 240, 232, 216 }
 
 local Figure = {}
+
+-- The rig the body was modelled for: tall and slim.
+Figure.Rig =
+	{ WidthScale = 0.8, DepthScale = 0.8, HeightScale = 1.04, BodyTypeScale = 1, ProportionScale = 0 }
+
+-- Where each piece of the tail hangs, from the middle of the root part: TAIL in
+-- blender/figure.py. The client bends it (Controllers/Tails).
+Figure.Hips = { 0, -0.768, 0 }
+Figure.Tail = {
+	{ 0, -0.86, 0.22 },
+	{ 0, -1.0, 0.56 },
+	{ 0, -1.28, 0.86 },
+	{ 0, -1.66, 1.06 },
+	{ 0, -2.08, 1.2 },
+	{ 0, -2.5, 1.34 },
+	{ 0, -2.88, 1.56 },
+	{ 0, -3.14, 1.9 },
+	{ 0, -3.18, 2.3 },
+}
+
+function Figure.description(): HumanoidDescription
+	local description = Instance.new("HumanoidDescription")
+	for key, value in Figure.Rig do
+		(description :: any)[key] = value
+	end
+	return description
+end
+
+-- Which limb a mesh called <limb>.<kind>[.<option>] belongs to and its colour;
+-- nil if this look does not wear it.
+function Figure.mesh(name: string, s: Style): (string?, Rgb?)
+	local parts = string.split(name, ".")
+	local limb, kind, option = parts[1], parts[2], parts[3]
+	if option and option ~= s.mask and option ~= s.crest then
+		return nil, nil
+	end
+	if kind == "glaze" then
+		return limb, s.glaze
+	elseif kind == "seam" then
+		return limb, s.seam
+	elseif kind == "ember" then
+		return limb, { 255, 132, 52 }
+	elseif kind == "cloth" then
+		return limb, s.shawl
+	end
+	return limb, { 255, 255, 255 } -- painted in the model
+end
 
 function Figure.style(look: any): Style
 	return {

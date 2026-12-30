@@ -38,12 +38,12 @@ local function breathe()
 end
 
 local PALETTE = {
-	Grass = { 112, 136, 70 },
-	LeafyGrass = { 84, 116, 54 },
+	Grass = { 78, 92, 50 },
+	LeafyGrass = { 64, 86, 44 },
 	Ground = { 150, 112, 80 },
 	Slate = { 92, 76, 74 },
-	Sand = { 226, 196, 164 },
-	Salt = { 240, 226, 218 },
+	Sand = { 196, 170, 138 },
+	Salt = { 206, 190, 178 },
 	CrackedLava = { 255, 128, 40 },
 	Limestone = { 176, 166, 140 },
 	Sandstone = { 140, 120, 98 },
@@ -123,10 +123,10 @@ local function pourTerrain()
 	for name, c in PALETTE do
 		terrain:SetMaterialColor((Enum.Material :: any)[name], Color3.fromRGB(c[1], c[2], c[3]))
 	end
-	terrain.WaterColor = Color3.fromRGB(70, 160, 158)
-	terrain.WaterTransparency = 0.55
-	terrain.WaterReflectance = 0.6
-	terrain.WaterWaveSize = 0.12
+	terrain.WaterColor = Color3.fromRGB(22, 58, 58)
+	terrain.WaterTransparency = 0.5
+	terrain.WaterReflectance = 0.9
+	terrain.WaterWaveSize = 0.18
 	terrain.WaterWaveSpeed = 8
 	local grid = heightGrid()
 	for cx = 1, CELLS, CHUNK do
@@ -303,7 +303,7 @@ local function settleTownspeople(parent: Instance)
 			local spot = ground(site.x + npc.offset[1], site.z + npc.offset[2])
 			local ok, rig = pcall(function()
 				return Players:CreateHumanoidModelFromDescriptionAsync(
-					Instance.new("HumanoidDescription"),
+					Figure.description(),
 					Enum.HumanoidRigType.R15
 				)
 			end)
@@ -312,16 +312,13 @@ local function settleTownspeople(parent: Instance)
 				continue
 			end
 			rig.Name = id
-			ModelBuilder.dress(
-				rig,
-				Figure.pieces({
-					glaze = npc.glaze,
-					shawl = npc.shawl,
-					seam = { 246, 196, 86 },
-					mask = style.mask,
-					crest = style.crest,
-				})
-			)
+			ModelBuilder.dress(rig, {
+				glaze = npc.glaze,
+				shawl = npc.shawl,
+				seam = { 246, 196, 86 },
+				mask = style.mask,
+				crest = style.crest,
+			})
 			local humanoid = rig:FindFirstChildOfClass("Humanoid") :: Humanoid
 			humanoid.DisplayName = npc.name
 			humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff

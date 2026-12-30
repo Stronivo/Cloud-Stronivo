@@ -40,13 +40,13 @@ end
 function Avatar.dress(player: Player)
 	local profile, character = Profiles.get(player), player.Character
 	if profile and character then
-		local pieces = Figure.pieces(Figure.style(profile.look))
+		local pieces = {}
 		for _, slot in { profile.equipped.weapon, profile.equipped.bow } do
 			for _, piece in Arms[slot] or {} do
 				table.insert(pieces, piece)
 			end
 		end
-		ModelBuilder.dress(character, pieces)
+		ModelBuilder.dress(character, Figure.style(profile.look), pieces)
 	end
 end
 
@@ -60,10 +60,8 @@ function Avatar.spawn(player: Player, from: Vector3?)
 	pcall(function()
 		player:RequestStreamAroundAsync(spot, 8)
 	end)
-	local description = Instance.new("HumanoidDescription")
-	description.WidthScale, description.DepthScale, description.HeightScale = 0.8, 0.8, 1.04
 	local ok, err = pcall(function()
-		player:LoadCharacterWithHumanoidDescriptionAsync(description)
+		player:LoadCharacterWithHumanoidDescriptionAsync(Figure.description())
 	end)
 	spawning[player] = nil
 	if not ok then

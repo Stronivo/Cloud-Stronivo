@@ -20,7 +20,7 @@ import bpy
 import numpy as np
 import zstandard
 
-from kit import to_blender
+from kit import Mesh, to_blender
 import plants
 
 MODELS = dict(plants.PROPS)
@@ -31,6 +31,12 @@ try:
 except ModuleNotFoundError as missing:
     if missing.name != "creatures":
         raise
+
+import figure
+
+MODELS["figure"] = (figure.figure, {})
+LOOKS = {"figure-" + m: (figure.assembled, {"mask": m, "crest": c}) for m, c in (("round", "none"), ("tall", "reeds"), ("split", "handles"), ("brow", "fin"))}
+LOOKS |= {"head-" + m: (figure.assembled, {"mask": m, "crest": c, "only": "Head"}) for m, c in (("round", "none"), ("tall", "reeds"), ("split", "spout"), ("brow", "fin"))}
 
 args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 
@@ -54,18 +60,58 @@ def text(s):
     return struct.pack("<B", len(b)) + b
 
 
+def place(m, grain):
+    """Gives every corner a spot in the texture. Shapes without one get it
+    projected along the main axis their face looks to, `grain` studs a repeat."""
+    v, f, n, c, t = m.v, m.f, m.n, m.c, m.t.copy()
+    bare = np.isnan(t[:, 0])
+    todo = bare[f].any(1)
+    if not todo.any():
+        return v, f, n, c, t
+    axis = np.abs(n[f].mean(1)).argmax(1)
+    key = np.where(todo[:, None], f * 4 + axis[:, None] + 1, f * 4)
+    keys, f = np.unique(key, return_inverse=True)
+    old, side = keys // 4, keys % 4
+    f = f.reshape(-1, 3)
+    p, t = v[old] / grain, t[old]
+    for s, (a, b) in enumerate(((2, 1), (0, 2), (0, 1)), 1):
+        q = side == s
+        t[q] = np.stack([p[q, a], -p[q, b]], 1)
+    return v[old], f, n[old], c[old], t
+
+
+# creatures: coat by piece, the rest of a body as the first entry says
+COATS = {
+    "vellwing": ("fur", 1.6, {"Saddle": ("skin", 1.2)}),
+    "kilnram": ("fur", 2.4, {"Shell": ("rock", 5), "Chimney": ("rock", 3), "HornL": ("bark", 2), "HornR": ("bark", 2)}),
+    "brinewick": ("skin", 3.5, {}),
+    "snailhouse": ("skin", 5, {"Shell": ("bark", 5), "Door": ("bark", 4)}),
+    "clinkercrab": ("rock", 3, {}),
+    "slagmatron": ("rock", 9, {}),
+    "flintgoose": ("fur", 1.8, {}),
+    "burrhog": ("fur", 1.6, {}),
+    "stringless": ("fur", 5, {}),
+    "ribboneel": ("skin", 2.5, {}),
+    "unfired": ("rock", 3, {}),
+    "warden": ("rock", 12, {"Door": ("", 1)}),
+}
+COATS["goldwing"] = COATS["vellwing"]
+
+
 def pack(pieces):
     out = [struct.pack("<B", len(pieces))]
     for name, piece in pieces.items():
         m = piece.mesh
+        if piece.skin:
+            m = Mesh(*place(m, piece.grain))
         assert len(m.f) <= 20000 and len(m.v) < 65536, (name, len(m.f), len(m.v))
         assert np.isfinite(m.v).all() and np.isfinite(m.n).all(), name
         area = np.linalg.norm(np.cross(m.v[m.f[:, 1]] - m.v[m.f[:, 0]], m.v[m.f[:, 2]] - m.v[m.f[:, 0]]), axis=1)
         f = m.f[area > 1e-7]
         lo, hi = m.v[np.unique(f)].min(0), m.v[np.unique(f)].max(0)
         span = np.maximum(hi - lo, 0.02)
-        flags = piece.solid | piece.glow << 1 | (piece.light is not None) << 2
-        out += [text(name), text(piece.material), text(piece.rides), struct.pack("<BBB", flags, round(piece.shine * 100), round(piece.clear * 100))]
+        flags = piece.solid | piece.glow << 1 | (piece.light is not None) << 2 | bool(piece.skin) << 3
+        out += [text(name), text(piece.material), text(piece.rides), text(piece.skin), struct.pack("<BBB", flags, round(piece.shine * 100), round(piece.clear * 100))]
         if piece.light:
             at, color, reach = piece.light
             out.append(struct.pack("<3f3Bf", *at, *color, reach))
@@ -81,6 +127,10 @@ def pack(pieces):
         out.append(tone.reshape(-1).astype("<u2").tobytes())
         out.append(bend.reshape(-1).astype("<u2").tobytes())
         out.append(f.astype("<u2").T.tobytes())
+        if piece.skin:
+            low, size = m.t.min(0), np.maximum(np.ptp(m.t, axis=0), 1e-3)
+            out.append(struct.pack("<4f", *low, *size))
+            out.append(np.round((m.t - low) / size * 65535).astype("<u2").T.tobytes())
     return b"".join(out)
 
 
@@ -102,6 +152,7 @@ def surface(glow, shine):
 
 
 def picture(built, path, columns=4):
+    columns = min(columns, len(built))
     """All built models side by side, each scaled to the same height, seen from the front three-quarter."""
     s = bpy.context.scene
     for o in list(bpy.data.objects):
@@ -149,7 +200,7 @@ def picture(built, path, columns=4):
     s.world.node_tree.nodes["Background"].inputs[0].default_value = (0.42, 0.52, 0.6, 1)
     s.render.engine = "BLENDER_EEVEE_NEXT"
     s.eevee.taa_render_samples = 4
-    s.render.resolution_x, s.render.resolution_y = 440 * columns, 440 * rows
+    s.render.resolution_x, s.render.resolution_y = (440 if len(built) > 1 else 900) * columns, (440 if len(built) > 1 else 900) * rows
     s.view_settings.view_transform = "Standard"
     s.render.image_settings.file_format = "JPEG"
     s.render.filepath = os.path.abspath(path)
@@ -161,8 +212,16 @@ os.makedirs(out, exist_ok=True)
 built = {}
 for name in names:
     began = time.time()
-    fn, extra = MODELS[name]
+    fn, extra = MODELS.get(name) or LOOKS[name]
     pieces = fn(**extra)
+    if name in LOOKS:  # only for pictures
+        built[name] = pieces
+        continue
+    if name in COATS:
+        coat, grain, special = COATS[name]
+        for key, piece in pieces.items():
+            if not piece.glow and not piece.skin:
+                piece.skin, piece.grain = special.get(key, (coat, grain))
     raw = pack(pieces)
     body = base64.b64encode(zstandard.ZstdCompressor(level=19).compress(raw)).decode()
     for stale in os.listdir(out):

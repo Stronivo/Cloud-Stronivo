@@ -1,12 +1,15 @@
 --!strict
 return {
 	glaze = {
+		cobalt = { 48, 96, 130 },
+		skyglaze = { 98, 158, 188 },
+		midnight = { 36, 66, 104 },
 		celadon = { 143, 186, 164 },
 		terracotta = { 184, 104, 72 },
 		ivory = { 238, 228, 206 },
 		inkwash = { 62, 60, 72 },
 		oxblood = { 132, 40, 38 },
-		cobalt = { 58, 82, 140 },
+		umber = { 112, 74, 56 },
 		ochre = { 212, 156, 74 },
 	},
 	seam = {
@@ -17,11 +20,11 @@ return {
 	},
 	mask = { round = "Calm", tall = "Solemn", split = "Twice-mended", brow = "Stubborn" },
 	crest = {
-		none = "Bare",
-		spout = "Spout",
-		handles = "Twin Handles",
-		reeds = "Reed Bundle",
-		fin = "Tide Fin",
+		none = "Long Braids",
+		spout = "Bound Topknot",
+		handles = "Twin Coils",
+		reeds = "Reed Crown",
+		fin = "Tide Crest",
 	},
 	shawl = {
 		rust = { 170, 74, 44 },
@@ -31,5 +34,5 @@ return {
 		tide = { 62, 122, 128 },
 		soot = { 54, 50, 54 },
 	},
-	default = { glaze = "celadon", seam = "gold", mask = "round", crest = "spout", shawl = "rust" },
+	default = { glaze = "cobalt", seam = "gold", mask = "round", crest = "none", shawl = "rust" },
 }

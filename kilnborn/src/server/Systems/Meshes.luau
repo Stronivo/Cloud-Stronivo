@@ -4,12 +4,16 @@
 -- the place file, so nothing has to be uploaded.
 --
 -- Each module is base64 over zstd over: u8 pieces, then per piece
---   name, material, rides (u8 length + text), u8 flags (1 solid, 2 glow, 4 light),
+--   name, material, rides, skin (u8 length + text),
+--   u8 flags (1 solid, 2 glow, 4 light, 8 texture places),
 --   u8 shine %, u8 clear %, [light: 3 f32 position, 3 u8 colour, f32 range],
 --   6 f32 bounds, u16 vertices, faces, colours, normals,
 --   u16 x[], y[], z[] within the bounds, u8 colours, i8 normals / 31,
---   u16 colour of each vertex, u16 normal of each vertex, u16 a[], b[], c[] faces.
+--   u16 colour of each vertex, u16 normal of each vertex, u16 a[], b[], c[] faces,
+--   [texture places: 4 f32 low and size, u16 u[], v[]].
+-- `skin` names a texture; players' own machines put it on (client Surfaces).
 local AssetService = game:GetService("AssetService")
+local CollectionService = game:GetService("CollectionService")
 local EncodingService = game:GetService("EncodingService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerStorage = game:GetService("ServerStorage")
@@ -52,7 +56,7 @@ local function readPiece(b: buffer, at: number): (MeshPart, number)
 		return Vector3.new(float(), float(), float())
 	end
 
-	local name, material, rides = text(), text(), text()
+	local name, material, rides, skin = text(), text(), text(), text()
 	local flags, shine, clear = byte(), byte() / 100, byte() / 100
 	local solid, glow = bit32.btest(flags, 1), bit32.btest(flags, 2)
 	local light: { at: Vector3, color: Color3, range: number }? = nil
@@ -86,6 +90,22 @@ local function readPiece(b: buffer, at: number): (MeshPart, number)
 	breathe()
 	local tone, bend = at, at + vertices * 2
 	at += vertices * 4
+	local uvId: { number } = {}
+	if bit32.btest(flags, 8) then
+		local spot = at + faces * 6
+		local lowU, lowV = buffer.readf32(b, spot), buffer.readf32(b, spot + 4)
+		local sizeU, sizeV = buffer.readf32(b, spot + 8) / 65535, buffer.readf32(b, spot + 12) / 65535
+		spot += 16
+		for i = 0, vertices - 1 do
+			uvId[i + 1] = mesh:AddUV(
+				Vector2.new(
+					lowU + buffer.readu16(b, spot + i * 2) * sizeU,
+					lowV + buffer.readu16(b, spot + (vertices + i) * 2) * sizeV
+				)
+			)
+		end
+		breathe()
+	end
 	for i = 0, faces - 1 do
 		local offset = at + i * 2
 		local p = buffer.readu16(b, offset)
@@ -102,11 +122,14 @@ local function readPiece(b: buffer, at: number): (MeshPart, number)
 			normalId[buffer.readu16(b, bend + q * 2) + 1],
 			normalId[buffer.readu16(b, bend + r * 2) + 1],
 		})
+		if uvId[1] then
+			mesh:SetFaceUVs(face, { uvId[p + 1], uvId[q + 1], uvId[r + 1] })
+		end
 		if i % 500 == 0 then
 			breathe()
 		end
 	end
-	at += faces * 6
+	at += faces * 6 + (if uvId[1] then 16 + vertices * 4 else 0)
 
 	-- selene: allow(undefined_variable) -- newer than Selene's list of globals
 	local result, content = AssetService:CreateDataModelContentAsync(Content.fromObject(mesh))
@@ -130,6 +153,10 @@ local function readPiece(b: buffer, at: number): (MeshPart, number)
 	part.CanQuery = solid
 	part.CanTouch = false
 	part:SetAttribute("Center", center)
+	if skin ~= "" then
+		part:SetAttribute("Skin", skin)
+		CollectionService:AddTag(part, "Skin")
+	end
 	if rides ~= "" then
 		part:SetAttribute("Rides", rides)
 	end
