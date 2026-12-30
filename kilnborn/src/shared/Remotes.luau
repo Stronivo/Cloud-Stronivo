@@ -12,7 +12,8 @@ return table.freeze({
 	"Weather", -- (regionId, weather)
 	"Picked", -- (node, seconds until it can be gathered again)
 	-- client -> server
-	"Ready",
+	"Ready", -- the client listens and has its menu up
+	"Enter", -- leave the menu
 	"SetLook",
 	"Sprint",
 	"Attack",

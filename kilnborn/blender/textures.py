@@ -512,7 +512,16 @@ def foam():
 
 
 SHEETS = {"canopy": canopy, "under": under}
-PLAIN = {"foam": foam}
+def vista():
+    """The view behind the loading screen: a picture taken in the game."""
+    from PIL import Image
+
+    art = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "vista.jpg")).convert("RGB")
+    c = np.asarray(art.resize((1280, 640), Image.LANCZOS)) / 255
+    return c, None
+
+
+PLAIN = {"foam": foam, "vista": vista}
 TILES = {fn.__name__: fn for fn in (bark, rock, skin, fur, clay, glaze, gold, cloth, weave, wood, brick)}
 
 
@@ -528,8 +537,8 @@ def plane(kind, p, bits):
 
 def build(name, look):
     if name in PLAIN:
-        c, a = (q[::2, ::2] for q in PLAIN[name]())
-        n, rough = np.zeros((*a.shape, 2)), None
+        c, a = (q if q is None else q[::2, ::2] for q in PLAIN[name]())
+        n, rough = np.zeros((*c.shape[:2], 2)), None
     elif name in SHEETS:
         c, a, n = SHEETS[name]()
         n = np.clip(n, -0.9, 0.9)
@@ -538,7 +547,9 @@ def build(name, look):
     else:
         c, a, n, rough, *metal = TILES[name]()
         rough = np.clip(rough, 0, 1)[::2, ::2]
-    planes = [plane("r", c[..., 0], 6), plane("g", c[..., 1], 6), plane("b", c[..., 2], 6), plane("a", a, 5)]
+    planes = [plane("r", c[..., 0], 6), plane("g", c[..., 1], 6), plane("b", c[..., 2], 6)]
+    if a is not None:
+        planes.append(plane("a", a, 5))
     if name not in PLAIN:
         planes += [plane("x", n[..., 0] / 2 + 0.5, 7), plane("y", n[..., 1] / 2 + 0.5, 7), plane("s", rough, 5)]
     if name in TILES and metal:
@@ -553,7 +564,7 @@ def build(name, look):
         with open(os.path.join(OUT, file), "w", newline="\n") as out:
             out.write('-- Painted by blender/textures.py. Do not edit.\nreturn "' + body[i : i + 180000] + '"\n')
     print(f"TEXTURE {name} {len(body) // 1024} KB", flush=True)
-    if look:
+    if look and a is not None:
         from PIL import Image
 
         ground = np.array([0.42, 0.5, 0.4]) if name in SHEETS else np.array([0.45, 0.36, 0.28])

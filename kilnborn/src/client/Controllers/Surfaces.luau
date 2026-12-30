@@ -114,7 +114,8 @@ end
 
 local function unpack(name: string): (buffer, { [string]: Plane })
 	local folder = (ReplicatedStorage :: any):WaitForChild("Textures")
-	local packed, nextPart = require(folder:WaitForChild(name)) :: string, 2
+	local first = assert(folder:WaitForChild(name, 20), "not in the game")
+	local packed, nextPart = require(first) :: string, 2
 	while folder:FindFirstChild(name .. "." .. nextPart) do
 		packed ..= require(folder[name .. "." .. nextPart]) :: string
 		nextPart += 1
@@ -145,6 +146,17 @@ local function wear(part: Instance)
 	end
 end
 
+-- A plain picture by name, for screens and flat faces.
+function Surfaces.paint(name: string): Content
+	local made = Surfaces.pictures[name]
+	if not made then
+		local b, p = unpack(name)
+		made = picture(b, { p.r, p.g, p.b, p.a or 255 })
+		Surfaces.pictures[name] = made
+	end
+	return made
+end
+
 function Surfaces.start()
 	local began = os.clock()
 	for i, name in ORDER do
@@ -157,13 +169,8 @@ function Surfaces.start()
 		end
 		Surfaces.progress = i / #ORDER
 	end
-	local flowing, foam = pcall(function()
-		local b, p = unpack("foam")
-		return picture(b, { p.r, p.g, p.b, p.a })
-	end)
-	if flowing then
-		Surfaces.pictures.foam = foam
-	else
+	local flowing, foam = pcall(Surfaces.paint, "foam")
+	if not flowing then
 		warn("[Surfaces] foam: " .. tostring(foam))
 	end
 	CollectionService:GetInstanceAddedSignal("Skin"):Connect(wear)

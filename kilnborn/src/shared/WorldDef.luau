@@ -52,6 +52,9 @@ WorldDef.Regions = {
 	},
 } :: { Region }
 
+-- Where the main menu looks out from.
+WorldDef.Vista = { -250, 95, 150 }
+
 -- Flattened places. h is the ground height at the centre.
 WorldDef.Sites = {
 	{ id = "coolingbed", name = "The Cooling Bed", x = -820, z = 620, r = 46, h = 30, region = "paperwood" },

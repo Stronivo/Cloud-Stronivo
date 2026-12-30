@@ -15,7 +15,8 @@ local World = require(script.Parent.World)
 local Avatar = {}
 local RESPAWN = 4
 local HAVENS = { "coolingbed", "hearthloom", "clinkerrest", "highline", "hullhaven" }
-local ready: { [Player]: boolean } = {}
+local entered: { [Player]: boolean } = {}
+local vista: Part -- the land streams around it for players in the menu
 local spawning: { [Player]: boolean } = {}
 
 -- Nearest haven in a land the player has already reached.
@@ -64,6 +65,7 @@ function Avatar.spawn(player: Player, from: Vector3?)
 		warn(`[Avatar] spawn failed for {player.UserId}: {err}`)
 		return
 	end
+	player.ReplicationFocus = nil
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if not character or not humanoid then
@@ -90,13 +92,24 @@ function Avatar.spawn(player: Player, from: Vector3?)
 end
 
 function Avatar.init()
+	local at = WorldDef.Vista
+	vista = Instance.new("Part")
+	vista.Name = "Vista"
+	vista.Anchored, vista.CanCollide, vista.CanQuery, vista.CanTouch = true, false, false, false
+	vista.Transparency, vista.Size = 1, Vector3.one
+	vista.Position = Vector3.new(at[1], at[2], at[3])
+	vista.Parent = workspace
 	Net.on("Ready", 1, 3, {}, function(player)
-		if ready[player] then
-			return
+		if not entered[player] then
+			player.ReplicationFocus = vista
 		end
-		ready[player] = true
 		Profiles.changed(player)
-		Avatar.spawn(player)
+	end)
+	Net.on("Enter", 1, 3, {}, function(player)
+		if not entered[player] then
+			entered[player] = true
+			Avatar.spawn(player)
+		end
 	end)
 	Net.on("SetLook", 2, 4, { ProfileData.validLook }, function(player, look)
 		local profile = Profiles.get(player)
@@ -114,12 +127,12 @@ function Avatar.init()
 		end
 	end)
 	Profiles.onLoaded(function(player)
-		if ready[player] then
+		if entered[player] then
 			Avatar.spawn(player)
 		end
 	end)
 	Players.PlayerRemoving:Connect(function(player)
-		ready[player], spawning[player] = nil, nil
+		entered[player], spawning[player] = nil, nil
 	end)
 end
 
