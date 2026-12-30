@@ -32,11 +32,18 @@ except ModuleNotFoundError as missing:
     if missing.name != "creatures":
         raise
 
+import arms
+import buildings
 import figure
 
+MODELS.update(buildings.BUILDINGS)
+
 MODELS["figure"] = (figure.figure, {})
+MODELS["arms"] = (arms.arms, {})
 LOOKS = {"figure-" + m: (figure.assembled, {"mask": m, "crest": c}) for m, c in (("round", "none"), ("tall", "reeds"), ("split", "handles"), ("brow", "fin"))}
 LOOKS |= {"head-" + m: (figure.assembled, {"mask": m, "crest": c, "only": "Head"}) for m, c in (("round", "none"), ("tall", "reeds"), ("split", "spout"), ("brow", "fin"))}
+
+LOOKS |= {"arm-" + n: (arms.arms, {"only": n}) for n in arms.ARMS}
 
 args = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
 

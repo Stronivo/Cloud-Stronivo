@@ -4,7 +4,6 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
-local Arms = require(Shared.Arms)
 local Figure = require(Shared.Figure)
 local ModelBuilder = require(Shared.ModelBuilder)
 local ProfileData = require(Shared.Util.ProfileData)
@@ -40,13 +39,10 @@ end
 function Avatar.dress(player: Player)
 	local profile, character = Profiles.get(player), player.Character
 	if profile and character then
-		local pieces = {}
-		for _, slot in { profile.equipped.weapon, profile.equipped.bow } do
-			for _, piece in Arms[slot] or {} do
-				table.insert(pieces, piece)
-			end
-		end
-		ModelBuilder.dress(character, Figure.style(profile.look), pieces)
+		ModelBuilder.dress(character, Figure.style(profile.look), {
+			profile.equipped.weapon,
+			profile.equipped.bow,
+		})
 	end
 end
 

@@ -394,7 +394,7 @@ for _, file in fs.readDir("src/meshes") do
 		local pieces = piecesOf(name)
 		local creature = Models.Creatures[name]
 		check(
-			creature or name == "figure" or Models.Props[string.gsub(name, "_%d+$", "")],
+			creature or name == "figure" or name == "arms" or Models.Props[string.gsub(name, "_%d+$", "")],
 			"mesh without a model: " .. name
 		)
 		if creature then

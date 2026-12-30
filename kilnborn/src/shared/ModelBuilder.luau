@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local CollectionService = game:GetService("CollectionService")
 
+local Arms = require(script.Parent.Arms)
 local Figure = require(script.Parent.Figure)
 
 local ModelBuilder = {}
@@ -154,9 +155,9 @@ function ModelBuilder.prop(name: string, spec: any, at: CFrame, scale: number?):
 	return model
 end
 
--- Dresses a rig in the ceramic body, replacing any earlier one. `extra` are
--- shape pieces to add, such as weapons.
-function ModelBuilder.dress(rig: Model, style: Figure.Style, extra: { any }?)
+-- Dresses a rig in the ceramic body, replacing any earlier one, and hands it
+-- the named weapons.
+function ModelBuilder.dress(rig: Model, style: Figure.Style, weapons: { string }?)
 	local old = rig:FindFirstChild("Body")
 	if old then
 		old:Destroy()
@@ -202,9 +203,23 @@ function ModelBuilder.dress(rig: Model, style: Figure.Style, extra: { any }?)
 			put(piece.limb, part, offset)
 		end
 	end
-	for _, piece in extra or {} do
-		local part, offset = ModelBuilder.part(piece)
-		put(piece.limb, part, offset)
+	local armoury = meshes("arms")
+	for _, weapon in weapons or {} do
+		local shapes = Arms[weapon] or {}
+		if armoury and shapes[1] then
+			for _, source in armoury:GetChildren() do
+				if string.split(source.Name, ".")[1] == weapon then
+					local part = source:Clone() :: BasePart
+					part.Anchored, part.Massless = false, true
+					put(shapes[1].limb, part, CFrame.new(source:GetAttribute("Center") :: Vector3))
+				end
+			end
+		else
+			for _, piece in shapes do
+				local part, offset = ModelBuilder.part(piece)
+				put(piece.limb, part, offset)
+			end
+		end
 	end
 	for _, child in rig:GetChildren() do
 		if child:IsA("BasePart") then

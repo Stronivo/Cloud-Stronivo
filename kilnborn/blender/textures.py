@@ -499,7 +499,20 @@ def brick():
     return c, a, relief(h, 0.012), 0.9 + 0.05 * grit
 
 
+def foam():
+    """Falling water: torn white strands over thin green water."""
+    sway = 0.012 * cloud(3, 3, 131, 3)
+    strand = 0.6 * cloud(22, 2, 132, 3, gx + sway, gy) + 0.4 * cloud(60, 3, 133, 3, gx + sway, gy)
+    torn = cloud(9, 7, 134, 4, gx + sway, gy)
+    white = step(-0.75, 0.6, strand + 0.55 * torn)
+    lace = step(0.55, 1.0, cloud(40, 14, 135, 3, gx + sway, gy) + 0.4 * strand)
+    a = np.clip(0.34 + 0.66 * white + 0.35 * lace, 0, 1) * step(-1.7, -0.5, strand + torn)
+    c = mix(np.broadcast_to(rgb(116, 164, 164), (N, N, 3)), np.broadcast_to(rgb(248, 252, 250), (N, N, 3)), np.clip(white + lace * 0.5, 0, 1))
+    return c, a
+
+
 SHEETS = {"canopy": canopy, "under": under}
+PLAIN = {"foam": foam}
 TILES = {fn.__name__: fn for fn in (bark, rock, skin, fur, clay, glaze, gold, cloth, weave, wood, brick)}
 
 
@@ -514,7 +527,10 @@ def plane(kind, p, bits):
 
 
 def build(name, look):
-    if name in SHEETS:
+    if name in PLAIN:
+        c, a = (q[::2, ::2] for q in PLAIN[name]())
+        n, rough = np.zeros((*a.shape, 2)), None
+    elif name in SHEETS:
         c, a, n = SHEETS[name]()
         n = np.clip(n, -0.9, 0.9)
         n = (n[0::2, 0::2] + n[1::2, 0::2] + n[0::2, 1::2] + n[1::2, 1::2]) / 4
@@ -523,7 +539,8 @@ def build(name, look):
         c, a, n, rough, *metal = TILES[name]()
         rough = np.clip(rough, 0, 1)[::2, ::2]
     planes = [plane("r", c[..., 0], 6), plane("g", c[..., 1], 6), plane("b", c[..., 2], 6), plane("a", a, 5)]
-    planes += [plane("x", n[..., 0] / 2 + 0.5, 7), plane("y", n[..., 1] / 2 + 0.5, 7), plane("s", rough, 5)]
+    if name not in PLAIN:
+        planes += [plane("x", n[..., 0] / 2 + 0.5, 7), plane("y", n[..., 1] / 2 + 0.5, 7), plane("s", rough, 5)]
     if name in TILES and metal:
         planes.append(plane("m", metal[0][::8, ::8], 5))
     body = base64.b64encode(squeeze(struct.pack("<B", len(planes)) + b"".join(planes))).decode()
@@ -555,6 +572,6 @@ if __name__ == "__main__":
         i = args.index("--look")
         folder = args[i + 1]
         del args[i : i + 2]
-    for each in args or [*SHEETS, *TILES]:
+    for each in args or [*SHEETS, *TILES, *PLAIN]:
         rng = np.random.default_rng(sum(map(ord, each)))
         build(each, folder)

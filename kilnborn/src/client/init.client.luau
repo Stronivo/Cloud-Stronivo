@@ -6,6 +6,7 @@ local ORDER = {
 	"Vitals",
 	"Creatures",
 	"Tails",
+	"Falls",
 	"Combat",
 	"Mounts",
 	"Satchel",

@@ -17,7 +17,11 @@ local CollectionService = game:GetService("CollectionService")
 local EncodingService = game:GetService("EncodingService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local Surfaces = { ready = false, progress = 0 }
+local Surfaces = {
+	ready = false,
+	progress = 0,
+	pictures = {} :: { [string]: Content }, -- plain pictures, by name
+}
 
 local CUT = { canopy = true, under = true }
 local ORDER = {
@@ -108,14 +112,18 @@ local function picture(b: buffer, channels: { Plane | number }): Content
 	return Content.fromObject(image)
 end
 
-local function make(name: string): SurfaceAppearance
+local function unpack(name: string): (buffer, { [string]: Plane })
 	local folder = (ReplicatedStorage :: any):WaitForChild("Textures")
 	local packed, nextPart = require(folder:WaitForChild(name)) :: string, 2
 	while folder:FindFirstChild(name .. "." .. nextPart) do
 		packed ..= require(folder[name .. "." .. nextPart]) :: string
 		nextPart += 1
 	end
-	local b, p = decode(packed)
+	return decode(packed)
+end
+
+local function make(name: string): SurfaceAppearance
+	local b, p = unpack(name)
 	local maps = {
 		ColorMap = picture(b, { p.r, p.g, p.b, p.a }),
 		NormalMap = picture(b, { p.x, p.y, 255, 255 }),
@@ -148,6 +156,15 @@ function Surfaces.start()
 			warn("[Surfaces] " .. name .. ": " .. tostring(result))
 		end
 		Surfaces.progress = i / #ORDER
+	end
+	local flowing, foam = pcall(function()
+		local b, p = unpack("foam")
+		return picture(b, { p.r, p.g, p.b, p.a })
+	end)
+	if flowing then
+		Surfaces.pictures.foam = foam
+	else
+		warn("[Surfaces] foam: " .. tostring(foam))
 	end
 	CollectionService:GetInstanceAddedSignal("Skin"):Connect(wear)
 	for i, part in CollectionService:GetTagged("Skin") do

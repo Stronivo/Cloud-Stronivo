@@ -2,6 +2,7 @@
 -- The big shapes of the landscape that a height field cannot hold: islands in
 -- the air, waterfalls, bridges, the raft village and the plume over the kiln.
 -- Used by World; everything is placed from WorldDef, so every server matches.
+local CollectionService = game:GetService("CollectionService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Shared = ReplicatedStorage.Shared
@@ -136,38 +137,12 @@ local function pourFall(parent: Instance, lip: Vector3, foot: Vector3, width: nu
 		then Enum.ModelStreamingMode.Persistent
 		else Enum.ModelStreamingMode.Atomic
 	local top, bottom = ghost("Lip", lip), ghost("Foot", foot)
-	local out = (foot - lip) * Vector3.new(1, 0, 1)
-	local face = if out.Magnitude > 0.1 then out.Unit else Vector3.xAxis
-	local a, b = Instance.new("Attachment"), Instance.new("Attachment")
-	-- world frames only hold once the attachment has its part
-	a.Parent, b.Parent = top, bottom
-	-- beams leave along X: over the edge first, then straight down
-	a.WorldCFrame = CFrame.fromMatrix(lip, face, Vector3.yAxis)
-	b.WorldCFrame = CFrame.fromMatrix(foot, -Vector3.yAxis, face)
 	top.Parent, bottom.Parent = model, model
-	local drop = lip.Y - foot.Y
-	for layer = 1, 2 do
-		local beam = Instance.new("Beam")
-		beam.Attachment0, beam.Attachment1 = a, b
-		beam.FaceCamera = true
-		beam.Segments = 16
-		beam.CurveSize0, beam.CurveSize1 = out.Magnitude * 0.7 + 2, drop * 0.45
-		beam.Width0, beam.Width1 =
-			width * (if layer == 1 then 1 else 0.86), width * (if layer == 1 then 1.25 else 1.1)
-		beam.LightInfluence = 1
-		if layer == 1 then
-			beam.Color = ColorSequence.new(Color3.fromRGB(150, 208, 214), Color3.fromRGB(214, 238, 238))
-			beam.Transparency = NumberSequence.new(0.25)
-		else
-			beam.Texture = SMOKE
-			beam.TextureMode = Enum.TextureMode.Wrap
-			beam.TextureLength, beam.TextureSpeed = 90, 0.5
-			beam.Color = ColorSequence.new(Color3.new(1, 1, 1))
-			beam.Transparency = NumberSequence.new(0.1)
-			beam.ZOffset = 0.6
-		end
-		beam.Parent = model
-	end
+	-- the water itself is hung by every client (Controllers/Falls)
+	model:SetAttribute("Lip", lip)
+	model:SetAttribute("Foot", foot)
+	model:SetAttribute("Width", width)
+	CollectionService:AddTag(model, "Fall")
 	local mist = Instance.new("ParticleEmitter")
 	mist.Texture = SMOKE
 	mist.Rate, mist.Lifetime = 9, NumberRange.new(1.4, 2.4)
