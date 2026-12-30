@@ -176,7 +176,7 @@ function Stage.load(limit: number)
 	local drawn, since = 0, os.clock()
 	while os.clock() - since < STILL and os.clock() - started < limit do
 		local count = Stats.SceneTriangleCount
-		if count > drawn * 1.02 then
+		if math.abs(count - drawn) > drawn * 0.02 then -- either way: a resized window spikes
 			drawn, since = count, os.clock()
 		end
 		Stage.progress = math.min(0.99, Stage.progress + 0.005)

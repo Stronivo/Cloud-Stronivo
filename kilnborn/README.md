@@ -30,8 +30,8 @@ Stage 2, run in a Studio playtest:
   avoided four hits.
 - Bosses draw a warning ring before every hit. The Slag Matron was fought in a
   playtest but not to the end; the Warden and both second phases are untested.
-- Controls: left click strike, R bow, Q dodge, F block, Shift sprint. Touch
-  buttons and gamepad keys are bound but untested.
+- Controls: left click strike, R bow, Q dodge, F block, Shift sprint.
+  Gamepad keys are bound but untested; touch is covered below.
 
 Stage 3, run in a Studio playtest:
 - Taming: walk up holding the right treat and the animal settles and waits.
@@ -57,7 +57,7 @@ Stage 4, run in a Studio playtest:
   as plain data, all 16 story and side quests.
 - Keys: E talk and gather, B pack, J journal, X or B on a pad closes a panel.
 - Gathering: reeds, slag, salt fans, glass and pots rest 90 s per player.
-- Pad and touch use of the panels is untested.
+- Gamepad use of the panels is untested.
 
 Map rework, run in a Studio playtest:
 - `WorldDef` holds the layout: volcano with four lava rivers, green tablelands cut
@@ -76,8 +76,8 @@ Map rework, run in a Studio playtest:
 
 Blender models, run in a Studio playtest:
 - All plants, trees, rocks, crystals and the 14 creatures are meshes made by the
-  scripts in `blender/`: 45 models. Townspeople, houses and bridges are still
-  built from parts.
+  scripts in `blender/`: 45 models at that stage. Bridges are still built from
+  parts.
 - The mesh data is packed into `src/meshes` and travels inside the place file.
   `Meshes` (server) unpacks it when the server starts, so nothing is uploaded to
   a Roblox account. If a model cannot be read, the plain shapes are used.
@@ -89,12 +89,31 @@ Blender models, run in a Studio playtest:
   the Slag Matron, taming and flying a Vellwing.
 - The World folder went from 35,000 to 12,200 instances. A server is ready about
   8 s after it starts. 60 fps on the development PC in five places, but
-  the first 8 s or so after joining stutter (13 to 50 fps) and have no loading screen
-  yet. About 3.2 GB of memory in Studio. Phones and weaker machines have
+  the first 8 s or so after joining stutter (13 to 50 fps), which the loading screen
+  now covers. About 3.2 GB of memory in Studio. Phones and weaker machines have
   not been measured and will probably need lighter models.
 
-Not written yet: main menu, character creator, map, skills, bestiary, settings,
-full HUD, weather and audio.
+Look and front door, run in a Studio playtest:
+- `blender/textures.py` paints every surface; clients unpack them on arrival
+  (`Surfaces`), again without uploads. `blender/buildings.py` makes the towns,
+  `blender/arms.py` the weapons, and people are full figures with a beaded tail
+  (`Tails` moves it). 62 models in all.
+- `Falls` runs the waterfalls down the cliffs. Fires are particles (`Scenery.fire`).
+- `Menu`: painted loading screen, then a live view of the island. It opens once
+  the view has stopped changing, about 27 s after pressing Play in Studio, 25 s
+  at most after the world is ready. `Creator` shapes the clay and saves the look.
+  The character spawns only when the client sends "Enter".
+- Begin, Continue, Shape your clay, Surprise me and Back were all clicked. The
+  creator has not been tried on a gamepad.
+- `Pads` draws the touch buttons. In Studio's iPhone 13 simulator strike, block,
+  sprint, the satchel and "Begin" were tapped; the creator and a conversation were
+  only opened to see that they fit. Bow, dodge and the riding buttons were not tapped. No real phone has run the game, so its speed
+  and memory there are unknown.
+- 59 to 60 fps in five places on the development PC, 1.5 to 1.75 million triangles
+  in view.
+
+Not written yet: map, skills, bestiary, settings, full HUD, day and night,
+weather and audio.
 
 ## Architecture
 
