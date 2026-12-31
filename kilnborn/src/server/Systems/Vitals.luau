@@ -38,6 +38,8 @@ local SETTINGS: { [string]: Net.Check } =
 -- Combat fills these in: how a hit from `from` is met, and who moves slowly.
 Vitals.guard = nil :: ((Player, Vector3, number) -> string?)?
 Vitals.slowed = {} :: { [Player]: boolean }
+-- Company sets the pace of anyone with something in their arms.
+Vitals.burden = {} :: { [Player]: number }
 -- Mounts answers this: may this rider roll out of the way right now?
 Vitals.roll = nil :: ((Player) -> boolean)?
 -- Mounts sets the walking speed of anyone in the saddle here.
@@ -160,6 +162,8 @@ local function step(player: Player, state: State, dt: number)
 		speed = riding
 	elseif Vitals.slowed[player] then
 		speed = 8
+	elseif Vitals.burden[player] then
+		speed = Vitals.burden[player]
 	end
 	if humanoid.WalkSpeed ~= speed then
 		humanoid.WalkSpeed = speed
@@ -246,7 +250,7 @@ function Vitals.init()
 		states[player] = fresh(player)
 	end)
 	Players.PlayerRemoving:Connect(function(player)
-		states[player], Vitals.slowed[player] = nil, nil
+		states[player], Vitals.slowed[player], Vitals.burden[player] = nil, nil, nil
 	end)
 end
 

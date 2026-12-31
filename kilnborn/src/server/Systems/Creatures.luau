@@ -211,6 +211,13 @@ local function remove(beast: Beast, delay: number)
 	end
 end
 
+-- Sends one straight at somebody. It does not come back when it is beaten.
+function Creatures.ambush(kind: string, at: Vector3, target: Player)
+	local beast = create(kind, at, true)
+	beast.target = target
+	setState(beast, "chase")
+end
+
 -- Takes a tamed creature out of the wild; another one moves in later.
 function Creatures.release(beast: Beast)
 	if beasts[beast] then

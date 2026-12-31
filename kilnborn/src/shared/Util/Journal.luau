@@ -184,6 +184,13 @@ local function place(kind: string, target: string): (number?, number?)
 		local npc = Dialogue[target]
 		local site = WorldDef.site(npc.site)
 		return site.x + npc.offset[1], site.z + npc.offset[2]
+	elseif kind == "listen" then
+		local x, z = 0, 0
+		for _, shell in WorldDef.Trail.shells do
+			x += shell[1] / #WorldDef.Trail.shells
+			z += shell[2] / #WorldDef.Trail.shells
+		end
+		return x, z
 	elseif kind == "race" then
 		local ring = WorldDef.Course.rings[1]
 		return ring[1], ring[3]
@@ -250,6 +257,10 @@ function Journal.guide(profile: Types.Profile): Guide?
 		return nil
 	end
 	local x, z = place(step.kind, step.target)
+	if step.kind == "escort" then
+		local fire = WorldDef.Trail.fires[profile.quests[pick].count + 1]
+		x, z = fire[1], fire[2]
+	end
 	return {
 		id = pick,
 		title = Quests[pick].title,

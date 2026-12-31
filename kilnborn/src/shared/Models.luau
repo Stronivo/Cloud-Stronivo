@@ -704,6 +704,53 @@ end
 Models.Creatures.unfired = { ground = 3, parts = husk(1, C.raw, false) }
 Models.Creatures.warden = { ground = 18, parts = husk(6, C.brick, true) }
 
+-- The unfinished child. Not a wild creature: drawn by Controllers/Company.
+do
+	local l: { Part } = {
+		p("Torso", "Ball", { 0, -0.15, 0 }, { 1.1, 1.3, 1 }, C.bone, "SmoothPlastic"),
+		p(
+			"Head",
+			"Ball",
+			{ 0, 0.95, 0 },
+			{ 1.3, 1.2, 1.2 },
+			C.bone,
+			"SmoothPlastic",
+			{ anim = "head", hinge = { 0, 0.45, 0 } }
+		),
+		p(
+			"Hat",
+			"Cylinder",
+			{ 0, 1.45, 0 },
+			{ 1.4, 0.3, 1.4 },
+			C.clay,
+			"SmoothPlastic",
+			{ anim = "head", hinge = { 0, 0.45, 0 } }
+		),
+		p("Shawl", "Cylinder", { 0, 0.3, 0 }, { 1.2, 0.4, 1.1 }, C.rust, "Fabric"),
+	}
+	pair(
+		l,
+		"Arm",
+		"Ball",
+		{ 0.55, 0, 0 },
+		{ 0.25, 0.7, 0.25 },
+		C.bone,
+		"SmoothPlastic",
+		{ anim = "claw", hinge = { 0.42, 0.24, 0 }, phase = 0 }
+	)
+	pair(
+		l,
+		"Leg",
+		"Ball",
+		{ 0.25, -0.85, 0 },
+		{ 0.36, 0.7, 0.4 },
+		C.bone,
+		"SmoothPlastic",
+		{ anim = "leg", hinge = { 0.23, -0.6, 0 }, phase = 0 }
+	)
+	Models.Creatures.nib = { ground = 1.17, parts = l }
+end
+
 -- Props ---------------------------------------------------------------------
 local P = Models.Props
 

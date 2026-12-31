@@ -2,7 +2,7 @@
 local Types = require("./Types")
 
 local Quests: { [string]: Types.Quest } = {
-	-- Chapter 1: Still Warm
+	-- Chapters 1 to 3: Still Warm
 	c1_wake = {
 		title = "Still Warm",
 		category = "Main",
@@ -22,7 +22,7 @@ local Quests: { [string]: Types.Quest } = {
 	c1_burrs = {
 		title = "Things That Roll",
 		category = "Main",
-		chapter = 1,
+		chapter = 2,
 		giver = "teasel",
 		requires = { "c1_wake" },
 		xp = 70,
@@ -38,7 +38,7 @@ local Quests: { [string]: Types.Quest } = {
 	c1_letter = {
 		title = "A Letter for Nobody",
 		category = "Main",
-		chapter = 1,
+		chapter = 3,
 		giver = "teasel",
 		requires = { "c1_burrs" },
 		xp = 90,
@@ -56,13 +56,30 @@ local Quests: { [string]: Types.Quest } = {
 			{ kind = "talk", target = "teasel", amount = 1, text = "Read it with Teasel" },
 		},
 	},
-	-- Chapter 2: The Slagmarch
+	-- Chapter 4: The Small One
+	n_small = {
+		title = "The Small One",
+		category = "Main",
+		chapter = 4,
+		giver = "pell",
+		requires = { "c1_letter" },
+		xp = 120,
+		shards = 40,
+		items = { wet_shawl = 1 },
+		desc = "Something is crying in the wood south of the Cooling Bed. Pell says it sounds like a snailhouse. Pell also says snailhouses don't cry.",
+		steps = {
+			{ kind = "listen", target = "nib", amount = 1, text = "Listen at the sleeping snailhouses" },
+			{ kind = "escort", target = "nib", amount = 4, text = "Walk the small one from fire to fire" },
+			{ kind = "talk", target = "pell", amount = 1, text = "Bring it in to Pell" },
+		},
+	},
+	-- Chapters 5 and 6: The Slagmarch
 	c2_march = {
 		title = "What Already Cooled",
 		category = "Main",
-		chapter = 2,
+		chapter = 5,
 		giver = "teasel",
-		requires = { "c1_letter" },
+		requires = { "n_small" },
 		xp = 120,
 		shards = 50,
 		gives = { ash_shawl = 1 },
@@ -80,7 +97,7 @@ local Quests: { [string]: Types.Quest } = {
 	c2_geese = {
 		title = "The Second Verse",
 		category = "Main",
-		chapter = 2,
+		chapter = 5,
 		giver = "cinnabar",
 		requires = { "c2_march" },
 		xp = 160,
@@ -96,7 +113,7 @@ local Quests: { [string]: Types.Quest } = {
 	c2_ram = {
 		title = "Keep Your Fingers Flat",
 		category = "Main",
-		chapter = 2,
+		chapter = 6,
 		giver = "ferrous",
 		requires = { "c2_geese" },
 		xp = 160,
@@ -113,11 +130,11 @@ local Quests: { [string]: Types.Quest } = {
 			{ kind = "talk", target = "ferrous", amount = 1, text = "Show Ferrous your ram" },
 		},
 	},
-	-- Chapter 3: Three Hands
+	-- Chapters 7 to 9: Three Hands
 	c3_council = {
 		title = "Three Hands on One Pot",
 		category = "Main",
-		chapter = 3,
+		chapter = 7,
 		giver = "cinnabar",
 		requires = { "c2_ram" },
 		xp = 200,
@@ -136,7 +153,7 @@ local Quests: { [string]: Types.Quest } = {
 	c3_bell = {
 		title = "Eleven Quiet Years",
 		category = "Main",
-		chapter = 3,
+		chapter = 8,
 		giver = "brack",
 		requires = { "c3_council" },
 		xp = 260,
@@ -169,7 +186,7 @@ local Quests: { [string]: Types.Quest } = {
 	c3_side = {
 		title = "Whose Fire",
 		category = "Main",
-		chapter = 3,
+		chapter = 9,
 		giver = "teasel",
 		requires = { "c3_bell" },
 		xp = 240,
@@ -177,11 +194,11 @@ local Quests: { [string]: Types.Quest } = {
 		desc = "The council sat until morning and agreed on nothing. They want you to say something. You were in there last.",
 		steps = { { kind = "talk", target = "teasel", amount = 1, text = "Choose what to tell the council" } },
 	},
-	-- Chapter 4: The Mouth
+	-- Chapters 10 and 11: The Mouth
 	c4_matron = {
 		title = "The Matron's Toll",
 		category = "Main",
-		chapter = 4,
+		chapter = 10,
 		giver = "ferrous",
 		requires = { "c3_side" },
 		xp = 420,
@@ -196,7 +213,7 @@ local Quests: { [string]: Types.Quest } = {
 	c4_mouth = {
 		title = "Cold Hands",
 		category = "Main",
-		chapter = 4,
+		chapter = 11,
 		giver = "cinnabar",
 		requires = { "c4_matron" },
 		xp = 420,
@@ -214,11 +231,11 @@ local Quests: { [string]: Types.Quest } = {
 			},
 		},
 	},
-	-- Chapter 5: The Door
+	-- Chapter 12: The Door
 	c5_door = {
 		title = "The Warden of the Door",
 		category = "Main",
-		chapter = 5,
+		chapter = 12,
 		giver = "cinnabar",
 		requires = { "c4_mouth" },
 		xp = 900,

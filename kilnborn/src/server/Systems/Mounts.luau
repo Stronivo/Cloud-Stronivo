@@ -373,6 +373,10 @@ function Mounts.init()
 			return
 		end
 		local name = Defs[kind].name
+		if Vitals.burden[player] then
+			Net.fire(player, "Notify", "Not with your arms full.", "info")
+			return
+		end
 		if now < (called[player] or 0) then
 			Net.fire(player, "Notify", `The {name} is still on its way back.`, "info")
 			return

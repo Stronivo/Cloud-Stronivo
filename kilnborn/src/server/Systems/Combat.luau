@@ -47,7 +47,7 @@ end
 
 local function attack(player: Player)
 	local profile, state, root = ready(player)
-	if not profile or not state or not root or state.blocking then
+	if not profile or not state or not root or state.blocking or Vitals.burden[player] then
 		return
 	end
 	local weapon = Items[profile.equipped.weapon]
@@ -73,7 +73,7 @@ end
 
 local function shoot(player: Player, aim: Vector3)
 	local profile, state, root = ready(player)
-	if not profile or not state or not root or state.blocking then
+	if not profile or not state or not root or state.blocking or Vitals.burden[player] then
 		return
 	end
 	local bow = Items[profile.equipped.bow]

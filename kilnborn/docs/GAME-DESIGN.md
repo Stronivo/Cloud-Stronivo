@@ -91,14 +91,15 @@ mięknie i wraca do błota.
 - Zdarzenie: list ma jedną linię: *"Ask the Choir why it is so quiet in there."*
 - Związek: autora poznajemy dopiero w rozdziale 22.
 
-**4. The Small One [nowe]**
+**4. The Small One [jest: `n_small`]**
 - Paperwood nocą, Pell: *"Something is crying in a snailhouse. Snailhouses don't."*
 - Obraz i dźwięk: pierwsza noc gracza, świetliki, deszcz bębniący o skorupę.
 - Misje:
   1. *Listen.* Znajdź właściwy snailhouse po dźwięku (płacz cichnie i rośnie).
   2. *Four Fires.* Przeprowadź Nib, niedopalone dziecko, między czterema
      ogniskami. W deszczu Nib mięknie: pasek ciepła spada, przy ogniu rośnie.
-     Można okryć Nib szalem i oddać mu własną ochronę przed deszczem.
+     Nib idzie sam, szybciej lub wolniej zależnie od ciepła, albo na rękach: wtedy
+     marznie mniej, ale gracz idzie wolniej i nie może walczyć.
   3. *Someone Else's Bed.* Pell oddaje Nib łóżko, na którym się obudziłeś.
 - Przeciwnicy: 2 burrhogi przy drugim ognisku. Walka przerywa marsz, nie jest celem.
 - Koniec: *"It has no stamp,"* mówi Pell. *"So nobody has finished it. Good. Neither am I."*
@@ -162,9 +163,9 @@ mięknie i wraca do błota.
 
 **12. The Warden of the Door [część: `c5_door`]**
 - Firing Floor. Stopiony kamień, trzy kominy, olbrzym oparty plecami o drzwi.
-- Walka: Warden, 3200 hp **[jest]**. Do dodania **[nowe]**: nie odchodzi od drzwi dalej
+- Walka: Warden, 3200 hp **[jest]**. Nie odchodzi od drzwi dalej
   niż 60 studów i nie uderza kogoś, kto stoi z opuszczoną bronią. Uważny gracz to zauważy.
-- Zmiana wobec obecnej wersji **[nowe]**: Warden nie ginie. Po walce siada.
+- Warden nie ginie **[jest]**. Po walce siada.
   Pod żelazem widać lewą dłoń z odciśniętym kciukiem, taką jak na stemplach.
 
 **13. Let Them Out [jest: wybór przy drzwiach]**
@@ -265,7 +266,7 @@ Wszyscy mówią krótko i konkretnie. Humor jest suchy, uczucia widać w tym, co
 | Postać | Charakter i głos | Wygląd | Rola i zmiana | Ruch i animacje własne | Misje osobiste |
 | --- | --- | --- | --- | --- | --- |
 | **Pell** [jest] | cierpliwa osoba, która żartuje, gdy się boi | wyblakły błękit, szal oliwkowy | dom; uczy się prosić o pomoc | odkurza łóżko, grzeje dłonie | *Signed Work*, wieczory w domu |
-| **Nib** [nowe] | pyta o wszystko, nie kończy zdań | niepomalowana biel, bez stempla, miękkie krawędzie | przybrana rodzina; samo decyduje, kim jest | drepcze śladem gracza, chowa się w koszach | rozdziały 4, 11, 19 |
+| **Nib** [jest] | pyta o wszystko, nie kończy zdań | niepomalowana biel, bez stempla, miękkie krawędzie | przybrana rodzina; samo decyduje, kim jest | drepcze śladem gracza, chowa się w koszach | rozdziały 4, 11, 19 |
 | **Teasel** [jest] | spokój, za którym stoi zmęczenie | kobalt, szal miodowy | głos Loom; z rezygnacji do działania | wyplata podczas rozmowy | *Morning Baskets*, rozdział 14 |
 | **Osier** [jest] | melancholia, latawce ważniejsze niż ludzie | jasny błękit, szal śliwkowy | traci obóz i zaczyna od nowa | patrzy w górę, zwija linę | *Loose Ends*, rozdział 15 |
 | **Mother Cinnabar** [jest] | duma, która pęka po cichu | granat, szal sadzy, dużo złota | wiara w piec wystawiona na próbę | dyryguje, zasłania usta | rozdziały 5, 11, 20 |
@@ -328,7 +329,7 @@ Czternaście istnieje w grze **[jest]**, z modelem, ruchem i zachowaniem. Pięć
 | **Mudlark** [nowe] | Underglaze | płochliwy | kradnie drobiazgi i prowadzi do skrytki |
 | **The Long Wet** [nowe] | rozdział 21 | żywioł | finał bez paska życia |
 
-**Bestiariusz [nowe]:** trzy stopnie wiedzy. *Seen* po zobaczeniu z bliska, *Known* po
+**Bestiariusz [jest]:** trzy stopnie wiedzy. *Seen* po zobaczeniu z bliska, *Known* po
 obserwowaniu jednego zachowania (karmienie, sen, walka), *Understood* po oswojeniu albo
 po pięciu spotkaniach. Każdy stopień odsłania rysunek i jedno zdanie Pell. Liczy się
 patrzenie, nie liczba zabitych.
@@ -338,8 +339,9 @@ patrzenie, nie liczba zabitych.
 
 ## 7. Lot
 
-**Jest:** wezwanie (H), zmiana wierzchowca (G), wznoszenie (spacja), opadanie (C),
-przyspieszenie (Shift), stamina. Vellwing 38 i 62 studów/s, goldwing do 86.
+**Jest wszystko z tabeli poza trzema rzeczami:** nie ma jeszcze pasażera, omijania
+skał ani spowolnienia celownika. Sterowanie: wezwanie (H), zmiana wierzchowca (G), wznoszenie (spacja), opadanie (C),
+przyspieszenie (Shift), beczka (Q), stamina. Vellwing 38 i 62 studów/s, goldwing do 86.
 Zmęczony tylko szybuje. Serwer pilnuje prędkości.
 
 **Cel:** zwierzę, które współpracuje, a nie pojazd.
@@ -356,7 +358,7 @@ Zmęczony tylko szybuje. Serwer pilnuje prędkości.
 | Więź | 5 stopni: przylatuje szybciej, sam omija skały, ostrzega przed stringless, przyjmuje pasażera, nurkuje po spadającego gracza |
 | Walka | łuk z siodła z lekkim spowolnieniem celownika, unik w beczce |
 
-**Tor nauki:** *Osier's Line*, siedem pierścieni między filarami, trzy czasy do pobicia.
+**Tor nauki:** *Osier's Line*, osiem pierścieni między filarami, trzy medale **[jest]**.
 
 **Technicznie:** `Util/Riding` (czysta matematyka lotu, testowana poza Studio), `Mounts`
 na serwerze (więź, stamina, limity), `Mounts` u klienta (ruch, kamera, dźwięk).
@@ -411,7 +413,7 @@ nagroda, związek z fabułą. Test sprawdza, że każde da się przyjąć i uko�
 | **One Star Too Many** [nowe] | Saltmirror nocą, Brack | odbicie ma dodatkową gwiazdę | wypłyń, zgaś lampion, nurkuj za światłem | to lampa brinewicka, który czeka na zatopioną załogę | goldwing feather | rozdz. 17 |
 | **The Ninth Voice** [nowe] | Clinker Rest, Cinnabar | chór ma puste miejsce | nagraj 4 dźwięki świata (`listen`) | Cinnabar układa z nich głos zmarłej siostry | nowa pieśń przy ognisku | rada |
 | **House, Moving** [nowe] | Paperwood, mieszkaniec | *"I only went in to check."* | dogoń snailhouse, zatrzymaj smakołykiem | lokator postanawia zostać | klucz do snailhouse, szybki nocleg | rozdz. 4 |
-| **Osier's Line** [nowe] | Stacks, Osier | wyścig, którego nikt nie wygrał | 7 pierścieni, 3 czasy | po utracie obozu tor zmienia trasę | malowanie skrzydeł | lot |
+| **Osier's Line** [jest] | Stacks, Osier | wyścig, którego nikt nie wygrał | 8 pierścieni, 3 medale | po utracie obozu tor zmienia trasę | wstęga za skrzydłami | lot |
 | **Standing Still** [nowe] | wszędzie, Pell | *"Draw me something that did not run away."* | uchwyć 10 zwierząt w kadrze w trakcie zachowania | Pell wiesza rysunki w domu | wpisy bestiariusza | dom |
 | **The Unfinished Orchestra** [nowe] | nowa dzielnica, Unfired | nie mają imion, mają rytm | pomóż 5 osobom wybrać imię | koncert w deszczu, nikt nie ucieka pod dach | instrument | rozdz. 14 |
 
@@ -421,7 +423,7 @@ każdy z imieniem).
 
 ## 10. Dom i więzi
 
-- **Cooling Bed jako dom [nowe]:** ognisko, łóżko Nib, półka na pamiątki, ściana na
+- **Cooling Bed jako dom [część: ognisko, Nib i 9 wieczorów]:** ognisko, łóżko Nib, półka na pamiątki, ściana na
   rysunki. Miejsce zmienia się po każdym rozdziale.
 - **Wieczory:** po zmroku przy ogniu siedzą dwie lub trzy osoby. Rozmowa toczy się sama,
   gracz może się dosiąść, dorzucić drewno, zagrać albo milczeć. Milczenie też
@@ -435,7 +437,7 @@ każdy z imieniem).
 - **Poziomy:** do 40, próg `60 * poziom^1,45` **[jest]**. Sama kampania w obecnym
   kształcie daje poziom 8; pełna ma prowadzić do ok. 24.
 - **Umiejętności:** 12 w czterech gałęziach: Exploration, Combat, Creatures, Survival.
-  Dane i wzory **[jest]**, ekran wydawania punktów **[nowe]**.
+  Dane i wzory **[jest]**, ekran wydawania punktów **[jest]**.
 - **Piąta gałąź, Craft [nowe]:** lepsze szkliwo, własne wzory, naprawa w terenie.
 - **Źródła xp:** fabuła 45%, odkrywanie 20%, zadania poboczne 20%, walka i zbieranie 15%.
   Zabijanie tego samego gatunku daje coraz mniej po dziesiątym razie na dobę gry.
@@ -446,7 +448,10 @@ każdy z imieniem).
 
 ## 12. Gra wieloosobowa
 
-- 12 osób na serwerze, wspólna pogoda, erupcje i świat **[jest: wspólny zegar]**.
+- Najpierw poczekalnia z 4 kwadratami. Do każdego wchodzą 1–4 osoby, po 30 sekundach
+  albo przy komplecie grupa trafia na własną wyspę **[jest w Studio, przeniesienie między
+  serwerami wymaga prywatnej publikacji]**.
+- Pokonane zwierzę zalicza się wszystkim, którzy stoją blisko **[jest]**.
 - Postęp fabuły jest osobisty. Drużyna do 4 osób może iść razem: krok liczy się
   każdemu, kto ma go aktywnego i jest w promieniu 80 studów.
 - Skutki wyborów (dzielnica, piec na niebie) widzi się według własnego zapisu, a
@@ -552,19 +557,19 @@ Output jest czysty, testy przechodzą, jest zrzut ekranu i commit.
 | Etap | Zakres | Gotowe, gdy |
 | --- | --- | --- |
 | **0. Fundament** [jest] | świat, zapis, walka, zadania, jazda, modele, menu, niebo, dźwięk, mapa, ustawienia | commit `ea44768` |
-| **1. Domknięcie obecnej kampanii** | ekran umiejętności, bestiariusz, większe przyciski na telefonie, walki z Matron i Wardenem do końca | ktoś przechodzi 12 istniejących misji głównych bez pomocy testowej |
+| **1. Domknięcie obecnej kampanii** [zrobione, przeszedł ją skrypt] | ekran umiejętności, bestiariusz, większe przyciski na telefonie, walki z Matron i Wardenem do końca | ktoś przechodzi 12 istniejących misji głównych bez pomocy testowej |
 | **2. Telefon** | lżejsze modele, budżety z części 16 | 30 kl./s na prawdziwym telefonie |
-| **3. Lot** | nurkowanie, kominy, kamera, więź, tor Osiera | pięć osób z rzędu chce powtórzyć tor |
+| **3. Lot** [zrobione, bez próby z graczami] | nurkowanie, kominy, kamera, więź, tor Osiera | pięć osób z rzędu chce powtórzyć tor |
 | **4. Sceny i twarze** | moduł scen, sześć min, dzwon, Warden siada | rozdziały 8, 12 i 13 mają swoje ujęcia |
-| **5. Rozdział 4 i dom** | Nib, ciepło, wieczory | gracz może nie zdążyć, ale nie może utknąć |
+| **5. Rozdział 4 i dom** [zrobione] | Nib, ciepło, wieczory | gracz może nie zdążyć, ale nie może utknąć |
 | **6. Akt IV** | budowanie, Slaking, slake, śledztwo, Underglaze | rozdziały 14–18 od początku do końca |
 | **7. Akt V** | wypalanie, przygotowania, finał, epilog | trzy zakończenia przy drzwiach dają trzy różne epilogi |
 | **8. Drużyna** | wspólne kroki, naprawianie, pasażer | dwie osoby przechodzą rozdziały 10–13 razem |
 | **9. Zadania i aktywności** | 7 nowych zadań, wyścigi, kubki | każde przechodzi test przyjęcia i ukończenia |
 | **10. Wydanie** | muzyka ludów, dostępność, prywatny test, DataStore, zgody w Studio | osobna zgoda właściciela na publikację |
 
-**Najbliższy krok:** etap 1. Zamyka rzeczy, które są zaczęte, i pokazuje na żywych
-graczach, czy obecne 12 misji niesie historię, zanim powstanie dziewięć kolejnych rozdziałów.
+**Najbliższy krok:** etap 2, telefon, i pierwsza prywatna publikacja. Dopiero ona pokaże,
+czy grupa naprawdę trafia na własny serwer i czy zapis przechodzi razem z nią.
 
 **Ryzyka**
 

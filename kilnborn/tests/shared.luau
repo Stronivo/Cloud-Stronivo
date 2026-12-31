@@ -56,6 +56,8 @@ for id, q in Quests do
 			collect = Items,
 			craft = Items,
 			race = { line = true },
+			listen = { nib = true },
+			escort = { nib = true },
 		})[s.kind]
 		check(pool and pool[s.target], `{id}: {s.kind} {s.target}`)
 	end
@@ -289,7 +291,7 @@ for _ = 1, 30 do
 		end
 	end
 end
-check(#order == 17, `campaign and side quests finish, {#order}`)
+check(#order == 18, `campaign and side quests finish, {#order}`)
 check(
 	hero.inventory.bell_tongue == nil and hero.inventory.maker_mark == nil,
 	"handed-in things leave the pack"
@@ -322,7 +324,7 @@ check(
 
 -- loot from the last kill counts once, although the kill itself moves the quest on
 local hunter = Data.new()
-for _, id in { "c1_wake", "c1_burrs", "c1_letter", "c2_march" } do
+for _, id in { "c1_wake", "c1_burrs", "c1_letter", "n_small", "c2_march" } do
 	hunter.done[id] = true
 end
 Journal.start(hunter, "c2_geese")
@@ -393,6 +395,52 @@ for i, ring in rings do
 end
 for i, medal in World.Course.medals do
 	check(i == 1 or medal.time > World.Course.medals[i - 1].time, "medals go from fast to slow")
+end
+
+-- the walk home: hurrying is enough, dawdling is not, and arms help
+local Warmth, C2 = require("../src/shared/Util/Warmth"), require("../src/shared/Config").Company
+local function leg(from, gap, how, wait, dry)
+	local warmth, left, time = from, gap, 0
+	while left > 0 or wait > 0 do
+		warmth = Warmth.step(warmth, { fire = left, owner = 5, carried = how == "carry", dry = dry }, 0.1)
+		if left > 0 then
+			left -= (if how == "carry" then C2.CarryPace else Warmth.speed(warmth)) * 0.1
+		else
+			wait -= 0.1
+		end
+		time += 0.1
+		if warmth <= 0 then
+			return 0, time
+		end
+	end
+	return warmth, time
+end
+local fires, longest = World.Trail.fires, 0
+for i = 2, #fires do
+	local gap = math.sqrt((fires[i][1] - fires[i - 1][1]) ^ 2 + (fires[i][2] - fires[i - 1][2]) ^ 2)
+	longest = math.max(longest, gap)
+	local walked, carried = leg(100, gap - C2.FireReach, "walk", 0), leg(100, gap - C2.FireReach, "carry", 0)
+	check(walked > 25, `a warm child can walk to fire {i}, {walked} left`)
+	check(carried > walked, `and arrives warmer in somebody's arms, {carried}`)
+	check(World.heightAt(fires[i][1], fires[i][2]) > 3, `fire {i} is dry`)
+end
+check(leg(100, longest * 2.2, "walk", 0) == 0, "wandering about is too much rain")
+check(leg(C2.Revived, longest - C2.FireReach, "carry", 0) > 0, "nobody gets stuck: carrying always works")
+for _, i in World.Trail.crying do
+	local shell = World.Trail.shells[i]
+	check(World.heightAt(shell[1], shell[2]) > 3, `shell {i} is dry`)
+	local gap = math.sqrt((shell[1] - fires[1][1]) ^ 2 + (shell[2] - fires[1][2]) ^ 2)
+	check(leg(100, gap - C2.FireReach, "walk", 0, true) > 25, `one can walk to the first fire from shell {i}`)
+	check(leg(C2.Revived, gap - C2.FireReach, "carry", 0, true) > 0, `or be carried from shell {i}`)
+end
+local Evenings = require("../src/shared/Evenings")
+local heard = {}
+for _, evening in Evenings do
+	check(Quests[evening.after] and not heard[evening.id], "evening " .. evening.id)
+	heard[evening.id] = true
+	for _, line in evening.lines do
+		check(line.who == "Pell" or line.who == "Nib", "only those at home talk by the fire")
+	end
 end
 
 -- bonds grow, never shrink, and stop at the top
@@ -553,7 +601,11 @@ for _, file in fs.readDir("src/meshes") do
 		local pieces = piecesOf(name)
 		local creature = Models.Creatures[name]
 		check(
-			creature or name == "figure" or name == "arms" or Models.Props[string.gsub(name, "_%d+$", "")],
+			creature
+				or name == "figure"
+				or name == "nib"
+				or name == "arms"
+				or Models.Props[string.gsub(name, "_%d+$", "")],
 			"mesh without a model: " .. name
 		)
 		if creature then

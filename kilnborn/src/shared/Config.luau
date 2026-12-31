@@ -54,6 +54,21 @@ return table.freeze({
 		TrustEvery = 22, -- studs ridden for one point of trust
 		CatchSpeed = 70, -- how fast a friend must be falling to be caught
 	},
+	Company = { -- walking with the small one
+		Full = 100,
+		RainLoss = 6, -- warmth a second, alone in the rain
+		NearShare = 0.8, -- of that loss with somebody within NearReach
+		NearReach = 9,
+		CarriedShare = 0.42,
+		DryShare = 0.5, -- before the first fire the shawl is still dry
+		FireGain = 24,
+		FireReach = 13,
+		Speed = 13,
+		CarryPace = 10.5, -- how fast you walk with it in your arms
+		Follow = 5.5, -- it stops this close to you
+		Lost = 60, -- further than this it sits down and waits
+		Revived = 60, -- warmth it starts again with at the last fire
+	},
 	Economy = {
 		NodeRest = 90, -- seconds before the same plant or rock gives again
 		GatherXp = 2,

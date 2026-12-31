@@ -707,3 +707,58 @@ def warden():
     return {"Torso": Piece(join(wall + [core] + bands)), "Door": Piece(join([ringd] + bars + rivets), "Metal"), "Hollow": Piece(fire, glow=True, light=((0, 4, -8), (255, 120, 48), 44)),
             "Head": Piece(join(skull + [inner, brow])), "Eyes": Piece(eyes, glow=True, rides="Head"), "Crown": Piece(join(pot)), "Flame": Piece(flame, glow=True, rides="Head", light=((0, 27, 0), (255, 130, 54), 34)),
             **sides("Arm", join(arm + [pad, fist, cuff])), **sides("Leg", join(leg + [foot]))}
+
+
+@creature("nib")
+def nib():
+    """A child nobody finished: soft white clay, thumb dents, a pot lid for a hat."""
+    kit.seed(520)
+    white, shade_, blush = rgb((232, 226, 212)), rgb((186, 176, 162)), rgb((222, 166, 144))
+    dents = [(0.42, 0.1, -0.5), (-0.5, -0.25, -0.35), (0.3, -0.45, 0.5), (-0.35, 0.3, 0.5)]
+    press = lambda p: -0.05 * sum(np.exp(-(((p - np.array(d)) ** 2).sum(-1)) / 0.03) for d in dents) + 0.025 * noise(p, 0.4)
+
+    def clay(p, n):
+        c = mix(np.tile(white, (len(p), 1)), shade_, step(0.1, -0.9, n[:, 1]) * 0.55 + 0.25 * np.clip(fbm(p, 0.7), 0, 1))
+        return c * (1 + 0.05 * noise(p, 0.12)[:, None])
+
+    body = carved(rough(blend(0.22, ell((0, -0.28, 0), (0.56, 0.56, 0.5)), ell((0, 0.18, 0), (0.38, 0.4, 0.34))), press, 0.1), 900, 46).paint(clay)
+    sockets = [ell((s * 0.25, 0.98, -0.6), (0.1, 0.13, 0.12)) for s in (-1, 1)]
+    skull = blend(0.12, ell((0, 0.98, 0.0), (0.66, 0.6, 0.6)), ell((0, 0.78, -0.12), (0.55, 0.42, 0.5)), ell((0, 0.88, -0.6), (0.06, 0.05, 0.06)), *[ell((s * 0.64, 0.92, 0.02), (0.08, 0.13, 0.1)) for s in (-1, 1)])
+    mouth = ell((0.0, 0.69, -0.61), (0.075, 0.028, 0.07))
+    face = carved(rough(carve(0.03, skull, *sockets, mouth), lambda p: 0.02 * noise(p, 0.35), 0.05), 2600, 84)
+
+    def tint(p, n):
+        c = clay(p, n)
+        for s in (-1, 1):
+            c = mix(c, blush, (1 - step(0.05, 0.2, np.linalg.norm(p - np.array([s * 0.38, 0.8, -0.5]), axis=1))) * 0.6)
+        return mix(c, INK * 1.3, (1 - step(0.02, 0.06, np.linalg.norm((p - np.array([0, 0.69, -0.58])) * V(0.6, 1.7, 1), axis=1))) * 0.8)
+
+    face.paint(tint)
+    # the lid of some pot, put on a little crooked, with a chip out of the rim
+    tilt = rot(-7, 0, 9)
+    q = np.linspace(0, 2 * math.pi, 41)
+    prof = [(0.02, 0.5), (0.3, 0.47), (0.55, 0.36), (0.7, 0.2), (0.76, 0.1), (0.74, 0.04), (0.66, 0.05), (0.5, 0.2)]
+    v = np.concatenate([np.stack([np.cos(q) * r, np.full(41, y), np.sin(q) * r], 1) for r, y in prof])
+    v[:, 1] += 0.05 * np.exp(-((np.arctan2(v[:, 2], v[:, 0]) - 0.9) ** 2) / 0.02) * (np.hypot(v[:, 0], v[:, 2]) > 0.6)
+    f = [t for i in range(len(prof) - 1) for k in range(40) for t in ([i * 41 + k, (i + 1) * 41 + k + 1, (i + 1) * 41 + k], [i * 41 + k, i * 41 + k + 1, (i + 1) * 41 + k + 1])]
+    lid = Mesh(v, f).smooth()
+    knob = carved(blend(0.05, ell((0, 0.66, 0), (0.13, 0.11, 0.13)), cone((0, 0.46, 0), (0, 0.6, 0), 0.08, 0.07)), 220, 24)
+    hat = join([lid, knob])
+    band = np.abs
+    hat.paint(lambda p, n: mix(mix(np.tile(CLAY, (len(p), 1)), RUST, 0.4 * np.clip(fbm(p, 0.5) + 0.4, 0, 1)), CREAM, (1 - step(0.012, 0.03, band(np.hypot(p[:, 0], p[:, 2]) - 0.6))) * 0.9))
+    hat.v = hat.v @ tilt.T + np.array([0.03, 1.22, 0.04])
+    hat.n = hat.n @ tilt.T
+    eyes = join([eye((s * 0.25, 0.98, -0.52), 0.115, (s * 0.1, 0.05, -1), rgb((86, 52, 34))) for s in (-1, 1)])
+    arm = carved(blend(0.07, cone((0.42, 0.24, 0), (0.62, -0.18, -0.06), 0.13, 0.11), ell((0.65, -0.3, -0.09), (0.13, 0.14, 0.13)), cone((0.6, -0.28, -0.12), (0.52, -0.34, -0.22), 0.05, 0.045)), 320, 34).paint(clay)
+    leg = carved(blend(0.07, cone((0.23, -0.6, 0), (0.25, -0.98, 0), 0.19, 0.16), ell((0.25, -1.08, -0.07), (0.18, 0.1, 0.25))), 300, 34).paint(clay)
+
+    # somebody else's shawl, wound twice and dragging
+    def wrap(p, n):
+        fold = np.sin(p[:, 1] * 26 + 2 * np.sin(np.arctan2(p[:, 2], p[:, 0]) * 2)) * 0.5 + 0.5
+        return mix(np.tile(RUST * 0.72, (len(p), 1)), RUST * 1.15, fold)
+
+    turns = [tube([(math.cos(a) * (0.5 + 0.05 * k), 0.36 - 0.14 * k + 0.05 * math.sin(a * 2 + k), math.sin(a) * (0.46 + 0.05 * k)) for a in np.linspace(0, 2 * math.pi, 31)], np.full(31, 0.125), 8, lambda b, u, p: 1 + 0.18 * np.sin(b * 3 + u * 20), cap=False) for k in range(2)]
+    tail = tube(curve([(0.3, 0.2, 0.42), (0.36, -0.2, 0.62), (0.3, -0.7, 0.74), (0.34, -1.08, 0.98)], 14), np.linspace(0.13, 0.17, 14), 7, lambda b, u, p: 1 + 0.35 * np.abs(np.cos(b)))
+    shawl = join(turns + [tail]).paint(wrap)
+    shade([body, face, hat, arm, leg, shawl], 0.35, 0.5, 16)
+    return {"Torso": Piece(body), "Head": Piece(face), "Hat": Piece(hat, rides="Head"), "Eyes": Piece(eyes, rides="Head"), "Shawl": Piece(shawl), **sides("Arm", arm), **sides("Leg", leg)}

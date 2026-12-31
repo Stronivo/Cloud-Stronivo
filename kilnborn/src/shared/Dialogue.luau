@@ -14,6 +14,8 @@ export type Npc = {
 	offers: { [string]: { string } },
 	ends: { [string]: { string } },
 	shop: { string }?,
+	after: string?, -- only there once this quest is done
+	greet: string?, -- what the prompt says instead of "Talk"
 }
 return {
 	pell = {
@@ -34,17 +36,47 @@ return {
 				"Nothing has come out of the Kiln since before I had grey glaze. And then, last night: you.",
 				"Pick some reeds and get your hands used to being hands. Then follow the lanterns to Hearthloom.",
 			},
+			n_small = {
+				"Hush. Hear that? South of here, in the wood. Something is crying in a snailhouse.",
+				"Snailhouses don't cry. I have lived next to them for eleven years. They snore.",
+				"Four of them sleep out there. Put your ear to the wall. And take the old fires home, it is going to rain.",
+			},
 			s_marks = {
 				"Look at your heel. There is a stamp. A maker's mark.",
 				"I have seen the same mark on loose tiles. Somebody signed the world and then hid the signatures.",
 			},
 		},
 		ends = {
+			n_small = {
+				"Oh. Oh, look at you. Come in, come in, mind the step.",
+				"It has no stamp. So nobody has finished it. Good. Neither am I.",
+				"It can have your bed. You were never going to sleep in it anyway.",
+			},
 			s_marks = {
 				"Five tiles. Same hand, same slip of the thumb on every one.",
 				"Whoever made us was left-handed, and in a hurry.",
 			},
 		},
+	},
+	nib = {
+		name = "Nib",
+		title = "Not finished yet",
+		site = "coolingbed",
+		offset = { 23, -13 },
+		glaze = { 232, 226, 212 },
+		shawl = { 170, 74, 44 },
+		after = "n_small",
+		greet = "Sit down on the ground",
+		idle = {
+			"You came back. You keep doing that.",
+			"I counted the lanterns. There are more than I have numbers.",
+			"Pell says I am drying nicely.",
+			"Is rain angry, or is it only wet?",
+			"I made a pot. It is a flat pot.",
+		},
+		night = "The dark is just the lid.",
+		offers = {},
+		ends = {},
 	},
 	teasel = {
 		name = "Teasel",

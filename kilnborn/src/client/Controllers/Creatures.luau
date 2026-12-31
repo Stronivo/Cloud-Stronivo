@@ -23,6 +23,7 @@ type View = {
 	swing: number,
 	diedAt: number?,
 	satAt: number?, -- a boss that gave up
+	seated: number, -- 1 when a companion sits on the ground
 	folded: number, -- 1 when wings rest
 	tucked: number, -- 1 when they are swept back in a dive
 }
@@ -120,7 +121,10 @@ local function add(root: Instance)
 		return
 	end
 	local model, pieces = build(kind, root.CFrame)
-	local bar, fill = healthBar(kind, root)
+	local bar: BillboardGui?, fill: Frame? = nil, nil
+	if Defs[kind] then
+		bar, fill = healthBar(kind, root)
+	end
 	model.Parent = holder
 	local view: View = {
 		root = root,
@@ -133,6 +137,7 @@ local function add(root: Instance)
 		swing = 0,
 		diedAt = nil,
 		satAt = nil,
+		seated = 0,
 		folded = 0,
 		tucked = 0,
 	}
@@ -155,9 +160,11 @@ local function add(root: Instance)
 		end
 	end)
 	root:GetAttributeChangedSignal("Hp"):Connect(function()
-		local ratio = (root:GetAttribute("Hp") or 0) / Defs[kind].hp
-		bar.Enabled = ratio < 1 and ratio > 0
-		fill.Size = UDim2.fromScale(math.clamp(ratio, 0, 1), 1)
+		if bar and fill then
+			local ratio = (root:GetAttribute("Hp") or 0) / Defs[kind].hp
+			bar.Enabled = ratio < 1 and ratio > 0
+			fill.Size = UDim2.fromScale(math.clamp(ratio, 0, 1), 1)
+		end
 	end)
 end
 
@@ -188,6 +195,14 @@ local function pose(view: View, piece: Piece): CFrame
 		elseif anim == "head" then
 			turn = CFrame.Angles(ease * -0.42 + wave * 0.012, 0, 0)
 		end
+	elseif view.seated > 0 then
+		if anim == "leg" then
+			turn = CFrame.Angles(view.seated * 1.4, piece.side * -0.25 * view.seated, 0)
+		elseif anim == "claw" then
+			turn = CFrame.Angles(view.seated * 0.7, 0, 0)
+		elseif anim == "head" then
+			turn = CFrame.Angles(wave * 0.04, math.sin(view.clock * 0.9) * 0.25 * view.seated, 0)
+		end
 	elseif anim == "wing" then
 		turn = CFrame.Angles(
 			0,
@@ -207,6 +222,43 @@ local function pose(view: View, piece: Piece): CFrame
 		turn = CFrame.Angles(wave * 0.08 + view.swing * 1.5, 0, 0)
 	end
 	return CFrame.new(piece.hinge) * turn * CFrame.new(-piece.hinge) * piece.offset
+end
+
+-- Companions sit down, and ride in the arms of whoever carries them.
+function Creatures.settle(view: View, dt: number): CFrame
+	local state, owner = view.root:GetAttribute("State"), view.root:GetAttribute("Owner")
+	local down = state == "sit" or state == "carried"
+	view.seated += ((if down then 1 else 0) - view.seated) * math.min(1, dt * 6)
+	if view.seated < 0.01 then
+		view.seated = 0
+	end
+	if state == "carried" and type(owner) == "number" then
+		local player = Players:GetPlayerByUserId(owner)
+		local body = player and player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		if body and body:IsA("BasePart") then
+			-- on the right arm, against the shoulder, looking ahead
+			view.at = body.CFrame
+				* CFrame.new(1.05, 0.55, -0.75)
+				* CFrame.Angles(0.08, math.rad(24), math.rad(-7))
+			return view.at
+		end
+	end
+	local hop = math.abs(math.sin(view.clock * math.pi * 2)) * math.clamp(view.speed / 12, 0, 1) * 0.16
+	return view.at * CFrame.new(0, hop - view.seated * Models.Creatures[view.kind].ground * 0.42, 0)
+end
+
+-- Draws a body around any root part that carries a Kind.
+function Creatures.adopt(root: BasePart)
+	add(root)
+end
+
+function Creatures.forget(root: BasePart)
+	drop(root)
+end
+
+function Creatures.bodyOf(root: BasePart): Model?
+	local view = views[root]
+	return if view then view.model else nil
 end
 
 local function draw(dt: number)
@@ -230,12 +282,17 @@ local function draw(dt: number)
 		view.speed += (moved - view.speed) * math.min(1, dt * 8)
 		local resting = if root:GetAttribute("State") == "settle" then 1 else 0
 		view.folded += (resting - view.folded) * math.min(1, dt * 3)
-		local rate = if Defs[view.kind].realm == "air"
+		local def = Defs[view.kind]
+		local rate = if def and def.realm == "air"
 			then 1.1 + view.speed * 0.02
-			else 0.35 + view.speed * 0.09
+			elseif def then 0.35 + view.speed * 0.09
+			else 0.3 + view.speed * 0.2 -- short legs
 		view.clock += dt * rate
 		view.swing = math.max(0, view.swing - dt * 2.4)
 		local at = view.at
+		if not def then
+			at = Creatures.settle(view, dt)
+		end
 		if view.satAt then
 			local t = math.clamp((os.clock() - view.satAt) / 2.6, 0, 1)
 			at *= CFrame.new(0, -t * t * Models.Creatures[view.kind].ground * 0.68, 0)
@@ -371,6 +428,7 @@ local function saddle(player: Player, character: Model)
 			swing = 0,
 			diedAt = nil,
 			satAt = nil,
+			seated = 0,
 			folded = 1,
 			tucked = 0,
 		},

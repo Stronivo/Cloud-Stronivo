@@ -221,6 +221,12 @@ local Items: { [string]: Types.Item } = {
 		rarity = 5,
 		desc = "It fits a door nobody admits exists.",
 	},
+	wet_shawl = {
+		name = "Wet Shawl",
+		kind = "collectible",
+		rarity = 2,
+		desc = "Yours. It has small thumbprints in it now, and it never quite dries.",
+	},
 	line_ribbon = {
 		name = "Line Ribbon",
 		kind = "collectible",

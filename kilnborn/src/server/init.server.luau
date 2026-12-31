@@ -21,6 +21,8 @@ local ORDER = {
 	"Races",
 	"Talk",
 	"Satchel",
+	"Company",
+	"Hearth",
 }
 local systems = {}
 for _, name in ORDER do

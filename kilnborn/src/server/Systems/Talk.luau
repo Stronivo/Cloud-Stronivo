@@ -271,7 +271,12 @@ function Talk.start()
 		local rig = npcs:FindFirstChild(id)
 		local part = rig and rig:FindFirstChild("HumanoidRootPart") or marker(id, at)
 		spots[id] = (part :: BasePart).Position
-		invite(part :: BasePart, person.name, if rig then "Talk" else "Touch the door", function(player)
+		local greet = person.greet or if rig then "Talk" else "Touch the door"
+		invite(part :: BasePart, person.name, greet, function(player)
+			local profile = Profiles.get(player)
+			if person.after and not (profile and profile.done[person.after]) then
+				return
+			end
 			home(player, id)
 		end)
 	end

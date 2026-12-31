@@ -42,6 +42,9 @@ local CLIPS: { [string]: Clip } = {
 	wood = { ids = { 9114523345 }, level = 0.05, loose = 0.14 },
 	sand = { ids = { 9113480004 }, level = 0.02, from = 0.57, to = 0.95, loose = 0.18 },
 	puddle = { ids = { 9117947974 }, level = 0.006, loose = 0.18 },
+	-- the small one: a clay child rings instead of speaking
+	ping = { ids = { 9117040377, 9117042092, 9117041278 }, level = 0.03, loose = 0.1 },
+	sniff = { ids = { 9119308485, 9119308503 }, level = 0.02, loose = 0.08 },
 	-- interface
 	click = { ids = { 9114775311 }, level = 0.06, loose = 0.06 },
 	page = { ids = { 9118835420 }, level = 0.016, from = 0.15, to = 1, loose = 0.06 },

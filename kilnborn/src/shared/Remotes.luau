@@ -10,6 +10,7 @@ return table.freeze({
 	"Hit", -- (position, amount, crit, targetWasPlayer)
 	"Cinematic", -- (id)
 	"Cinder", -- (position, seconds until it lands)
+	"Say", -- ({ who, text, seconds } | nil) spoken nearby, shown as a subtitle
 	"Race", -- ({ next, began, best } | { time, medal } | nil)
 	"Travel", -- ({ names } | nil) off to the island, or not after all
 	"Picked", -- (node, seconds until it can be gathered again)
@@ -32,6 +33,7 @@ return table.freeze({
 	"SpendSkill",
 	"Watch", -- (root of the animal in view)
 	"CallMount",
+	"StandUp", -- from the fire
 	"Dismount",
 	"SetSetting",
 	"TrackQuest",

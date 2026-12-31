@@ -180,6 +180,21 @@ local function facing(from: Vector3, x: number, z: number): CFrame
 	return if (target - from).Magnitude > 1 then CFrame.lookAt(from, target) else CFrame.new(from)
 end
 
+-- Old fires in the wood; the last one of the trail stands at the Cooling Bed.
+local function lightTrail(parent: Instance)
+	local fires = WorldDef.Trail.fires
+	for i = 1, #fires - 1 do
+		place(parent, "firepit", CFrame.new(ground(fires[i][1], fires[i][2])), 0.8)
+	end
+	for i, shell in WorldDef.Trail.shells do
+		local spec = Models.Creatures.snailhouse
+		local at = ground(shell[1], shell[2]) + Vector3.yAxis * (spec.ground - 0.4)
+		local model = ModelBuilder.prop("snailhouse", spec, CFrame.new(at) * CFrame.Angles(0, i * 1.9, 0))
+		model.Name = "Sleeper" .. i
+		model.Parent = parent
+	end
+end
+
 local function buildSettlements(parent: Instance)
 	for siteId, entries in Settlements.Sites do
 		local site = WorldDef.site(siteId)
@@ -226,6 +241,17 @@ end
 
 World.nearSite = nearSite
 
+local function onTrail(x: number, z: number): boolean
+	for _, list in { WorldDef.Trail.fires, WorldDef.Trail.shells } do
+		for _, spot in list do
+			if (x - spot[1]) ^ 2 + (z - spot[2]) ^ 2 < 144 then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 local function scatterProps(parent: Instance)
 	local random = Random.new(Config.World.Seed)
 	local regions = {}
@@ -264,7 +290,14 @@ local function scatterProps(parent: Instance)
 			end
 			if ok then
 				table.insert(placed, Vector3.new(x, h, z))
-				place(parent, rule.prop, CFrame.new(x, h - 0.6 * scale, z) * CFrame.Angles(0, turn, 0), scale)
+				if not onTrail(x, z) then
+					place(
+						parent,
+						rule.prop,
+						CFrame.new(x, h - 0.6 * scale, z) * CFrame.Angles(0, turn, 0),
+						scale
+					)
+				end
 			end
 			breathe()
 		end
@@ -376,6 +409,7 @@ function World.start()
 	local poured = os.clock()
 	Meshes.waitUntilReady()
 	buildSettlements(group("Settlements"))
+	lightTrail(group("Trail"))
 	hideFinds(group("Finds"))
 	settleTownspeople(group("Npcs"))
 	lightLava(group("Lights"))

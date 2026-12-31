@@ -132,7 +132,7 @@ Sky, sound, map and settings, run in a Studio playtest:
 - In the iPhone 13 simulator the new buttons fit and the map opened by tapping.
   Settings were not tried there, and no gamepad has been.
 
-Not written yet: full HUD, bond gifts. The plan for the whole game is in
+Not written yet: full HUD. The plan for the whole game is in
 `docs/GAME-DESIGN.md`.
 
 The Waiting Yard and groups of up to four, run in a Studio playtest:
@@ -150,9 +150,28 @@ The Waiting Yard and groups of up to four, run in a Studio playtest:
 The campaign was played from start to finish by a script through the game's own
 remotes (talking, gathering, crafting, taming, fighting; only long walks were
 jumps): 12 of 12 main quests, level 10, both bosses beaten in a fight.
-Skills (L), the field book (N) and bonds are pages of the satchel. Spending a
-skill point and the later bond gifts have not been tried in play; of the gifts,
-only the text exists so far.
+That was before chapter 4 joined the main line. Skills (L), the field book (N) and
+bonds are pages of the satchel. Spending a skill point has not been tried in play.
+
+Flight and Osier's Line, run in a Studio playtest:
+- The rules are in `Util/Riding` (momentum, turn rate, bonds) and `WorldDef.Drafts`;
+  the rider's client steers, the server owns stamina, trust, rolls and limits.
+- A script flew all eight rings with real controls in 18.7 s (gold is 25 s). A dive
+  went from 62 to 84 studs/s. Landing, a draft, and being caught in a fall at bond 5
+  were each tried. The roll was pressed, but not against an attack.
+- `tools/course` looks for clear air when the rings are moved.
+
+Chapter 4, "The Small One", run in a Studio playtest:
+- `Company` walks Nib home, `Util/Warmth` holds the numbers, `Hearth` the evenings
+  at the Cooling Bed (`shared/Evenings`, nine of them; one was heard in play).
+- A script walked it from Pell's words to the fire at home, in two sessions: the
+  wrong snailhouses, the ambush, freezing and starting again, carrying, the talk.
+- The rainy night belongs to whoever is on the walk; others keep the shared sky.
+- Nib's voice and crying were not judged by ear.
+- `tools/trail` finds ground for the fires.
+
+59 to 60 fps in five places and in flight on the development PC, about 4.1 GB in
+Studio.
 
 ## Architecture
 

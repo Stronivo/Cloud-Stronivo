@@ -18,6 +18,8 @@ local ORDER = {
 	"Races",
 	"Satchel",
 	"Talk",
+	"Subtitles",
+	"Company",
 	"Watching",
 	"Gather",
 	"Chart",

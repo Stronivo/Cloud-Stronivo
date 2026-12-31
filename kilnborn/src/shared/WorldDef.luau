@@ -222,6 +222,14 @@ WorldDef.Drafts = {
 	{ x = -700, z = 480, r = 30, top = 230 },
 } :: { { x: number, z: number, r: number, top: number } }
 
+-- Chapter 4: snailhouses asleep in the wood, and the fires that lead home from
+-- there. tools/trail finds ground a child can walk on.
+WorldDef.Trail = {
+	shells = { { -658, 813 }, { -728, 754 }, { -552, 818 }, { -489, 797 } },
+	crying = { 1, 3, 4 }, -- those near enough to the first fire
+	fires = { { -606, 843 }, { -685, 765 }, { -732, 672 }, { -804, 610 } }, -- the last one is home
+} :: { shells: { { number } }, crying: { number }, fires: { { number } } }
+
 -- Osier's Line: rings to fly through in order. tools/course finds clear air.
 WorldDef.Course = {
 	reach = 17, -- how near the middle counts as through
