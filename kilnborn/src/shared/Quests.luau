@@ -280,6 +280,20 @@ local Quests: { [string]: Types.Quest } = {
 			{ kind = "talk", target = "osier", amount = 1, text = "Return to Osier" },
 		},
 	},
+	s_line = {
+		title = "Osier's Line",
+		category = "Exploration",
+		giver = "osier",
+		requires = { "c3_bell" },
+		xp = 220,
+		shards = 80,
+		items = { line_ribbon = 1 },
+		desc = "Osier hung rings of kite cane between the pillars years ago. Nobody has flown them all.",
+		steps = {
+			{ kind = "race", target = "line", amount = 1, text = "Fly through every ring of Osier's Line" },
+			{ kind = "talk", target = "osier", amount = 1, text = "Tell Osier how it went" },
+		},
+	},
 	s_crabs = {
 		title = "Rocks That Walk",
 		category = "Tribe",

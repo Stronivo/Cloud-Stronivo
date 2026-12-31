@@ -47,6 +47,12 @@ return table.freeze({
 		FlyCost = 3,
 		BoostCost = 8,
 		Regen = 16,
+		DiveGain = 0.35, -- extra speed a long dive can build up
+		GlideRegen = 6, -- wings folded, falling: the animal rests
+		RollCost = 14,
+		RollCooldown = 1.1,
+		TrustEvery = 22, -- studs ridden for one point of trust
+		CatchSpeed = 70, -- how fast a friend must be falling to be caught
 	},
 	Economy = {
 		NodeRest = 90, -- seconds before the same plant or rock gives again

@@ -20,6 +20,7 @@ local SLOTS: { [string]: { number } } = {
 	Sprint = { 127, 2.28, 0.84 },
 	Whistle = { 103, 2.34, 0.84 },
 	NextMount = { 146, 3.2, 0.78 },
+	Roll = { 146, 3.2, 0.78 },
 }
 local FAST = TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 

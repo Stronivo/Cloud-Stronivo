@@ -55,6 +55,7 @@ for id, q in Quests do
 			visit = sites,
 			collect = Items,
 			craft = Items,
+			race = { line = true },
 		})[s.kind]
 		check(pool and pool[s.target], `{id}: {s.kind} {s.target}`)
 	end
@@ -288,7 +289,7 @@ for _ = 1, 30 do
 		end
 	end
 end
-check(#order == 16, `campaign and side quests finish, {#order}`)
+check(#order == 17, `campaign and side quests finish, {#order}`)
 check(
 	hero.inventory.bell_tongue == nil and hero.inventory.maker_mark == nil,
 	"handed-in things leave the pack"
@@ -352,6 +353,47 @@ check(Riding.speed("kilnram", "ground", true, 0) == 40, "kilnram gallops at 40")
 check(Riding.treatsNeeded(0) == 3 and Riding.treatsNeeded(1) == 2 and Riding.treatsNeeded(9) == 1, "treats")
 check(Riding.effort("air", false, false, 0) < 0 and Riding.effort("ground", true, false, 0) > 0, "effort")
 check(Riding.effort("air", true, true, 0.5) == Riding.effort("air", true, true, 0) / 2, "deep lungs")
+
+-- flight: a dive gives speed, a climb takes it, and the course is flyable
+local store = 0
+for _ = 1, 40 do
+	store = Riding.momentum(store, -0.8, 0.1)
+end
+check(store == 1 and Riding.airSpeed(60, 1) == 60 * 1.35, "a long dive fills the store")
+local level = Riding.momentum(store, 0, 1)
+check(level < 1 and level > 0.7, "level flight leaks slowly")
+check(Riding.momentum(store, 0.8, 1) < level, "a climb spends it faster")
+check(Riding.momentum(0, 0.5, 1) == 0, "never below nothing")
+check(Riding.turnRate(20) > Riding.turnRate(80), "fast means wide turns")
+check(
+	Riding.effort("air", true, true, 0, "lift") > 0 and Riding.effort("air", true, true, 0, "dive") > 0,
+	"free air"
+)
+check(Riding.effort("ground", true, true, 0, "dive") < 0, "but not on the ground")
+check(Riding.callWait(2) < Riding.callWait(1) and Riding.stamina("vellwing", 3) == 120, "gifts of trust")
+for i, draft in World.Drafts do
+	local ground = World.heightAt(draft.x, draft.z)
+	check(draft.top > math.max(ground, 0) + 60, `draft {i} rises above the ground`)
+	check(World.draftAt(draft.x, ground + 5, draft.z) == 1, `draft {i} lifts in the middle`)
+	check(World.draftAt(draft.x, draft.top + 1, draft.z) == 0, `draft {i} ends at its top`)
+end
+local rings = World.Course.rings
+for i, ring in rings do
+	check(ring[2] - World.heightAt(ring[1], ring[3]) > 17, `ring {i} hangs clear`)
+	local before = rings[i - 1]
+	if before then
+		for t = 0, 1, 0.05 do
+			local x, z = before[1] + (ring[1] - before[1]) * t, before[3] + (ring[3] - before[3]) * t
+			check(
+				before[2] + (ring[2] - before[2]) * t - World.heightAt(x, z) > 9,
+				`the way to ring {i} is open`
+			)
+		end
+	end
+end
+for i, medal in World.Course.medals do
+	check(i == 1 or medal.time > World.Course.medals[i - 1].time, "medals go from fast to slow")
+end
 
 -- bonds grow, never shrink, and stop at the top
 local lastBond = 0

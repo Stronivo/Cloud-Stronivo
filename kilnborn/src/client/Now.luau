@@ -18,6 +18,7 @@ local Now = {
 	eruption = 0,
 	since = 0, -- seconds into the eruption
 	number = 0, -- of the eruption
+	rush = 0, -- how fast this player flies, 0 to 1
 	Yard = { hour = 17.3, weather = Sky.Kinds.clear } :: Scene,
 }
 local scene: Scene? = nil

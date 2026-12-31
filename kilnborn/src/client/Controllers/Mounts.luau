@@ -14,6 +14,9 @@ local Riding = require(Shared.Util.Riding)
 local WorldDef = require(Shared.WorldDef)
 local Net = require(script.Parent.Parent.Net)
 local Pads = require(script.Parent.Parent.UI.Pads)
+local Now = require(script.Parent.Parent.Now)
+local Sound = require(script.Parent.Parent.Sound)
+local Store = require(script.Parent.Parent.Store)
 local Toasts = require(script.Parent.Toasts)
 
 type Rig = {
@@ -30,21 +33,33 @@ type Rig = {
 	facing: Vector3,
 	bank: number,
 	tookOff: number,
+	way: Vector3, -- where the flight path points
+	pace: number, -- and how fast it runs
+	store: number, -- speed saved up in a dive
+	crouch: number?, -- when the jump into the air began
+	falling: number?,
+	roll: number, -- 0 to 1 through a barrel roll, 0 when not rolling
+	rollSide: number,
 }
 
-local Mounts = {}
+local Mounts = { dip = 0 } -- how low the mount crouches before a leap
 local player = Players.LocalPlayer
 local SIT = "rbxassetid://2506281703"
 local CEILING = 460
+local CROUCH, LEAP = 0.16, 34
+local ROLL_TIME = 0.62
+local LEAN = math.rad(50)
 local FLAT = Vector3.new(1, 0, 1)
 local rig: Rig? = nil
 local owned: { string } = {}
 local choice = ""
 local jumpAsked, sinking = 0, false
+local nextRoll = 0
 
 local function unseat()
 	local old = rig
 	rig = nil
+	Mounts.dip = 0
 	if not old then
 		return
 	end
@@ -108,6 +123,13 @@ local function seat(character: Model, kind: string)
 		facing = (root.CFrame.LookVector * FLAT).Unit,
 		bank = 0,
 		tookOff = 0,
+		way = root.CFrame.LookVector,
+		pace = 0,
+		store = 0,
+		crouch = nil,
+		falling = nil,
+		roll = 0,
+		rollSide = 1,
 	}
 end
 
@@ -122,6 +144,8 @@ local function setGliding(r: Rig, on: boolean)
 		r.velocity = r.root.AssemblyLinearVelocity
 		r.facing = (r.root.CFrame.LookVector * FLAT).Unit
 		r.tookOff = os.clock()
+		r.pace, r.store, r.roll = r.velocity.Magnitude, 0, 0
+		r.way = if r.pace > 4 then r.velocity.Unit else r.facing
 	else
 		r.root.CFrame = CFrame.lookAlong(r.root.Position, r.facing)
 		r.humanoid:ChangeState(Enum.HumanoidStateType.Freefall)
@@ -134,6 +158,116 @@ local function floorUnder(r: Rig, reach: number): number?
 	params.IgnoreWater = true
 	local hit = workspace:Raycast(r.root.Position, Vector3.new(0, -reach, 0), params)
 	return if hit then hit.Distance else nil
+end
+
+-- Bends one direction toward another, no further than `most` radians.
+local function bend(from: Vector3, to: Vector3, most: number): Vector3
+	local angle = from:Angle(to)
+	if angle <= most or angle < 0.001 then
+		return to
+	end
+	local axis = from:Cross(to)
+	if axis.Magnitude < 0.001 then
+		axis = Vector3.yAxis -- straight behind: turn round level
+	end
+	return CFrame.fromAxisAngle(axis.Unit, most):VectorToWorldSpace(from).Unit
+end
+
+-- One moment of flight. The animal keeps its way and its speed; the rider only
+-- asks for a direction.
+local function fly(r: Rig, wish: Vector3, dt: number)
+	local position = r.root.Position
+	local above, high = Riding.perch(r.kind)
+	local depth = WorldDef.heightAt(position.X, position.Z)
+	local tired = player:GetAttribute("MountTired") == true
+	local will = math.min(1, wish.Magnitude)
+	local base = player:GetAttribute("MountSpeed") or 20
+	r.store = Riding.momentum(r.store, if r.pace > 8 then r.way.Y else 0, dt)
+	local target = Riding.airSpeed(base * will, r.store)
+	-- wings need a moment to gather speed and longer to lose it
+	r.pace += (target - r.pace) * (1 - math.exp(
+		-(if target > r.pace then 1.7 else 0.9 + (1 - will) * 0.9) * dt
+	))
+	if will > 0.05 then
+		-- hardly moving, it can turn on the spot
+		r.way = if r.pace < 9 then wish.Unit else bend(r.way, wish.Unit, Riding.turnRate(r.pace) * dt)
+	end
+	local velocity = r.way * r.pace
+	velocity += Vector3.yAxis * 24 * WorldDef.draftAt(position.X, position.Y, position.Z)
+
+	if tired then
+		velocity = Vector3.new(velocity.X, math.min(velocity.Y, -12), velocity.Z)
+	end
+	if position.Y > CEILING then
+		velocity = Vector3.new(velocity.X, math.min(velocity.Y, CEILING - position.Y), velocity.Z)
+	end
+	local gap = floorUnder(r, high + 20)
+	local flare = 0
+	if depth < 0 and position.Y - above < 5 then
+		velocity = Vector3.new(velocity.X, math.max(velocity.Y, 5 - (position.Y - above)), velocity.Z)
+	elseif gap and velocity.Y < 0 and os.clock() - r.tookOff > 0.7 then
+		-- the last few studs: wings open, speed bleeds off
+		local room = math.max(0, gap - high)
+		if room < 13 then
+			flare = 1 - room / 13
+			velocity = Vector3.new(velocity.X, math.max(velocity.Y, -(5 + room * 2.4)), velocity.Z)
+			if will < 0.3 or wish.Y < -0.35 then
+				r.pace *= math.exp(-2.4 * flare * dt)
+			end
+			if room < 0.8 and wish.Y <= 0.02 then
+				setGliding(r, false)
+				return
+			end
+		end
+	end
+	r.velocity = r.velocity:Lerp(velocity, 1 - math.exp(-11 * dt))
+	r.drive.VectorVelocity = r.velocity
+
+	local flat = r.velocity * FLAT
+	local before = r.facing
+	if flat.Magnitude > 3 then
+		local blend = r.facing:Lerp(flat.Unit, 1 - math.exp(-9 * dt)) * FLAT
+		if blend.Magnitude > 0.01 then
+			r.facing = blend.Unit
+		end
+	end
+	local turn = before:Cross(r.facing).Y / math.max(dt, 0.001)
+	local lean = math.clamp(turn * 0.62 * math.clamp(r.pace / 30, 0.4, 1.3), -LEAN, LEAN)
+	r.bank += (lean - r.bank) * math.min(1, dt * 5)
+	local pitch = math.clamp(math.atan2(r.velocity.Y, math.max(flat.Magnitude, 12)), -1.05, 0.7)
+		+ flare * 0.35
+	local spin = 0
+	if r.roll > 0 then
+		r.roll = math.min(1, r.roll + dt / ROLL_TIME)
+		local t = r.roll
+		spin = r.rollSide * math.pi * 2 * t * t * (3 - 2 * t)
+		if t >= 1 then
+			r.roll = 0
+		end
+	end
+	r.aim.Responsiveness = if r.roll > 0 then 90 else 22
+	r.aim.CFrame = CFrame.lookAlong(Vector3.zero, r.facing) * CFrame.Angles(pitch, 0, r.bank + spin)
+end
+
+-- Out of the way sideways, all the way round. The server decides if it counted.
+function Mounts.roll()
+	local r = rig
+	if not r or not r.gliding or r.roll > 0 or os.clock() < nextRoll or Riding.limits(r.kind).fly == 0 then
+		return
+	elseif
+		(player:GetAttribute("MountStamina") or 0) < Config.Mount.RollCost
+		or player:GetAttribute("MountTired")
+	then
+		return
+	end
+	nextRoll = os.clock() + Config.Mount.RollCooldown
+	local right = r.facing:Cross(Vector3.yAxis)
+	local side = r.humanoid.MoveDirection:Dot(right)
+	side = if math.abs(side) > 0.15 then math.sign(side) elseif r.bank > 0 then -1 else 1
+	r.roll, r.rollSide = 0.001, -side
+	r.velocity += right * side * 46
+	Net.fire("Dodge")
+	Sound.play("lunge", { volume = 0.9, pitch = 0.8 })
 end
 
 local function step(dt: number)
@@ -159,9 +293,27 @@ local function step(dt: number)
 	if not r.gliding then
 		if swims and depth < -6 and position.Y - above < 0.5 then
 			setGliding(r, true)
-		elseif mount.fly > 0 and rising and not tired then
-			setGliding(r, true)
-			r.velocity = Vector3.new(r.velocity.X, 26, r.velocity.Z)
+		elseif mount.fly > 0 then
+			local now = os.clock()
+			local loose = r.humanoid:GetState() == Enum.HumanoidStateType.Freefall
+			r.falling = if loose then r.falling or now else nil
+			if r.crouch and now - r.crouch > CROUCH then
+				r.crouch, Mounts.dip = nil, 0
+				setGliding(r, true)
+				local run = r.velocity * FLAT
+				r.velocity = run * 1.1 + Vector3.new(0, LEAP, 0)
+				r.pace, r.way = math.max(run.Magnitude, 16), (r.facing + Vector3.yAxis * 0.7).Unit
+				Sound.play("lunge", { volume = 0.6, pitch = 0.7 })
+			elseif r.falling and now - r.falling > 0.3 and not tired and not floorUnder(r, high + 9) then
+				-- over an edge: the wings open by themselves
+				r.crouch, Mounts.dip = nil, 0
+				setGliding(r, true)
+			elseif r.crouch then
+				Mounts.dip = math.sin(math.min(1, (now - r.crouch) / CROUCH) * math.pi * 0.5) * 1.3
+			elseif rising and not tired then
+				r.crouch = now
+			end
+			return
 		else
 			return
 		end
@@ -183,35 +335,24 @@ local function step(dt: number)
 	if wish.Magnitude > 1 then
 		wish = wish.Unit
 	end
+	if not swims then
+		fly(r, wish, dt)
+		return
+	end
 	local target = wish * (player:GetAttribute("MountSpeed") or 20)
 	local gap = floorUnder(r, high + 10)
 
-	if swims then
-		-- the back stays above the surface, the bed stays below the belly
-		local top = Config.World.WaterLevel - 0.6 + above
-		if position.Y > top then
-			target = Vector3.new(target.X, math.min(target.Y, (top - position.Y) * 4), target.Z)
-		end
-		if gap and gap < high + 1 then
-			target = Vector3.new(target.X, math.max(target.Y, (high + 1 - gap) * 4), target.Z)
-		end
-		if depth > -4 and position.Y > -2 then
-			setGliding(r, false)
-			return
-		end
-	else
-		if tired then
-			target = Vector3.new(target.X, math.min(target.Y, -12), target.Z)
-		end
-		if position.Y > CEILING then
-			target = Vector3.new(target.X, math.min(target.Y, CEILING - position.Y), target.Z)
-		end
-		if depth < 0 and position.Y - above < 5 then
-			target = Vector3.new(target.X, math.max(target.Y, 5 - (position.Y - above)), target.Z)
-		elseif gap and gap < high + 0.8 and target.Y <= 0.5 and os.clock() - r.tookOff > 0.6 then
-			setGliding(r, false)
-			return
-		end
+	-- the back stays above the surface, the bed stays below the belly
+	local top = Config.World.WaterLevel - 0.6 + above
+	if position.Y > top then
+		target = Vector3.new(target.X, math.min(target.Y, (top - position.Y) * 4), target.Z)
+	end
+	if gap and gap < high + 1 then
+		target = Vector3.new(target.X, math.max(target.Y, (high + 1 - gap) * 4), target.Z)
+	end
+	if depth > -4 and position.Y > -2 then
+		setGliding(r, false)
+		return
 	end
 
 	r.velocity = r.velocity:Lerp(target, 1 - math.exp(-3.2 * dt))
@@ -301,6 +442,8 @@ function Mounts.start()
 			-- nobody dodges in the saddle, so the two share a place
 			Pads.show("Descend", kind ~= nil)
 			Pads.show("Dodge", kind == nil)
+			Pads.show("Roll", type(kind) == "string" and Riding.limits(kind).fly > 0)
+			Pads.show("NextMount", kind == nil and #owned > 1)
 			if type(kind) == "string" then
 				choice = kind
 				seat(character, kind)
@@ -333,8 +476,32 @@ function Mounts.start()
 	end, Enum.KeyCode.C, Enum.KeyCode.ButtonX)
 	Pads.show("Whistle", #owned > 0)
 	Pads.show("NextMount", #owned > 1)
+	bind("Roll", "Roll", function(down)
+		if down then
+			Mounts.roll()
+		end
+	end, Enum.KeyCode.Q, Enum.KeyCode.ButtonB)
+	Pads.show("Roll", rig ~= nil)
 	Pads.show("Descend", rig ~= nil)
 	RunService.PreSimulation:Connect(step)
+
+	-- the view opens and falls back with speed, and leans a little into turns
+	local rush, tilt = 0, 0
+	RunService:BindToRenderStep("Flight", Enum.RenderPriority.Camera.Value + 2, function(dt)
+		local r, camera = rig, workspace.CurrentCamera
+		local aloft = r ~= nil and r.gliding and Riding.limits(r.kind).fly > 0
+		local goal = if r and aloft then math.clamp((r.velocity.Magnitude - 26) / 52, 0, 1) else 0
+		rush += (goal - rush) * (1 - math.exp(-2.6 * dt))
+		Now.rush = if aloft then rush else 0
+		local steady = Store.profile ~= nil and not Store.profile.settings.shake
+		tilt += ((if r and aloft and not steady then r.bank * 0.2 else 0) - tilt) * (1 - math.exp(-4 * dt))
+		if camera.CameraType == Enum.CameraType.Custom and (rush > 0.002 or math.abs(tilt) > 0.002) then
+			camera.FieldOfView = 70 + 12 * rush
+			camera.CFrame *= CFrame.new(0, 0.6 * rush, 4.5 * rush) * CFrame.Angles(0, 0, tilt)
+		elseif camera.FieldOfView > 70 and camera.FieldOfView < 71 then
+			camera.FieldOfView = 70
+		end
+	end)
 end
 
 return Mounts

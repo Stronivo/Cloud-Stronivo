@@ -184,6 +184,9 @@ local function place(kind: string, target: string): (number?, number?)
 		local npc = Dialogue[target]
 		local site = WorldDef.site(npc.site)
 		return site.x + npc.offset[1], site.z + npc.offset[2]
+	elseif kind == "race" then
+		local ring = WorldDef.Course.rings[1]
+		return ring[1], ring[3]
 	elseif kind == "visit" then
 		local site = WorldDef.site(target)
 		return site.x, site.z

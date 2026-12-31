@@ -104,8 +104,16 @@ return {
 				"I flew them for years. Then the wind changed and the lines went slack and the kites kept flying.",
 				"Bring down three. Bring me the silk. I owe them a proper burial, or a better frame.",
 			},
+			s_line = {
+				"See the rings? Kite cane. I hung them when my knees still agreed with me.",
+				"Start at the post by my fire. The clock is honest. The wind is not.",
+			},
 		},
 		ends = {
+			s_line = {
+				"I watched the whole way with one eye shut.",
+				"Here, a ribbon. Now everyone can see where you have been.",
+			},
 			s_silk = { "This one had a patch I sewed. Thank you. Take the bow, I am done with strings." },
 		},
 		shop = { "honey_wick", "arrow", "salt_tea" },

@@ -27,6 +27,10 @@ type Ride = {
 	max: number,
 	tired: boolean,
 	tiredAt: number,
+	bond: number,
+	ridden: number, -- studs since the last point of trust
+	at: Vector3?,
+	rolled: number,
 }
 type Pace = { at: Vector3?, since: number, strikes: number, good: Vector3? }
 
@@ -37,6 +41,7 @@ local M = Config.Mount
 local rides: { [Player]: Ride } = {}
 local called: { [Player]: number } = {}
 local paces: { [Player]: Pace } = {}
+local warned: { [Player]: number } = {}
 local tameable: { [string]: boolean } = {}
 local bonded: { (Player, string) -> () } = {}
 
@@ -68,6 +73,12 @@ local function floorBelow(character: Model, root: BasePart, reach: number): bool
 	return workspace:Raycast(root.Position, Vector3.new(0, -reach, 0), params) ~= nil
 end
 
+-- What this player rides right now, for the races.
+function Mounts.riding(player: Player): string?
+	local ride = rides[player]
+	return if ride then ride.kind else nil
+end
+
 function Mounts.dismount(player: Player)
 	local ride = rides[player]
 	if not ride then
@@ -94,20 +105,27 @@ local function mount(player: Player, kind: string)
 	if not character or not humanoid or not root or rides[player] then
 		return
 	end
-	local limits = Riding.limits(kind)
+	local profile = Profiles.get(player)
+	local bond = Riding.bond(if profile then profile.mounts[kind] or 1 else 1)
+	local stamina = Riding.stamina(kind, bond)
 	local _, high = Riding.perch(kind)
 	local ride: Ride = {
 		kind = kind,
 		character = character,
 		hip = humanoid.HipHeight,
-		stamina = limits.stamina,
-		max = limits.stamina,
+		stamina = stamina,
+		max = stamina,
 		tired = false,
 		tiredAt = 0,
+		bond = bond,
+		ridden = 0,
+		at = nil,
+		rolled = 0,
 	}
 	rides[player] = ride
 	humanoid.HipHeight = high - root.Size.Y / 2
 	character:SetAttribute("MountMode", "ground")
+	player:SetAttribute("Ribbon", profile ~= nil and (profile.inventory.line_ribbon or 0) > 0)
 	character:SetAttribute("Mount", kind)
 end
 
@@ -200,7 +218,14 @@ local function step(player: Player, ride: Ride, dt: number)
 	local boost = Vitals.wantsSprint(player) and not ride.tired
 	local flying = mode == "air" and limits.fly > 0
 	local effortMode: Riding.Mode = if mode == "air" and not flying then "ground" else mode
-	local change = Riding.effort(effortMode, boost, moving, Rules.skill(profile, "deep_lungs"))
+	local velocity = root.AssemblyLinearVelocity
+	local air: Riding.Air = nil
+	if flying and WorldDef.draftAt(position.X, position.Y, position.Z) > 0.35 then
+		air = "lift"
+	elseif flying and velocity.Magnitude > 20 and velocity.Y < -0.3 * velocity.Magnitude then
+		air = "dive"
+	end
+	local change = Riding.effort(effortMode, boost, moving, Rules.skill(profile, "deep_lungs"), air)
 	ride.stamina = math.clamp(ride.stamina + change * dt, 0, ride.max)
 	if ride.stamina <= 0 and not ride.tired then
 		ride.tired, ride.tiredAt = true, position.Y
@@ -216,6 +241,37 @@ local function step(player: Player, ride: Ride, dt: number)
 		ride.tiredAt = math.min(ride.tiredAt, position.Y)
 	end
 
+	-- trust grows with the way covered together
+	if ride.at then
+		ride.ridden += math.min((position - ride.at).Magnitude, 14)
+	end
+	ride.at = position
+	if ride.ridden >= M.TrustEvery then
+		ride.ridden -= M.TrustEvery
+		profile.mounts[ride.kind] += 1
+		local level = Riding.bond(profile.mounts[ride.kind])
+		if level > ride.bond then
+			ride.bond = level
+			ride.max = Riding.stamina(ride.kind, level)
+			Net.fire(player, "Notify", `{Defs[ride.kind].name}, bond {level}. {Riding.Gifts[level]}`, "level")
+			Profiles.changed(player)
+		end
+	end
+	if ride.bond >= 4 and mode == "air" and os.clock() > (warned[player] or 0) then
+		for beast in Creatures.all() do
+			if beast.kind == "stringless" and (beast.pos - position).Magnitude < 130 then
+				warned[player] = os.clock() + 25
+				Net.fire(
+					player,
+					"Notify",
+					`Your {Defs[ride.kind].name} flattens its antennae. Stringless.`,
+					"danger"
+				)
+				break
+			end
+		end
+	end
+
 	local reins = Rules.skill(profile, "true_reins")
 	local glide: Riding.Mode = if limits.fly > 0 then "air" else "water"
 	Vitals.pace[player] = Riding.speed(ride.kind, "ground", boost, reins)
@@ -224,6 +280,31 @@ local function step(player: Player, ride: Ride, dt: number)
 	player:SetAttribute("MountMax", ride.max)
 	player:SetAttribute("MountTired", ride.tired)
 	player:SetAttribute("MountSpeed", Riding.speed(ride.kind, glide, boost, reins))
+end
+
+-- An old friend comes for a falling rider without being called.
+local function catch(player: Player)
+	local profile = Profiles.get(player)
+	local character, _, root = body(player)
+	if not profile or not character or not root or not Place.onIsland(player) then
+		return
+	end
+	if root.AssemblyLinearVelocity.Y > -M.CatchSpeed or os.clock() < (called[player] or 0) then
+		return
+	end
+	for kind, trust in profile.mounts do
+		if Riding.limits(kind).fly > 0 and Riding.bond(trust) >= 5 then
+			local _, high = Riding.perch(kind)
+			if
+				not floorBelow(character, root, high + 14)
+				and not (deepAt(root.Position) and root.Position.Y < 14)
+			then
+				mount(player, kind)
+				Net.fire(player, "Notify", `The {Defs[kind].name} was already on its way.`, "level")
+			end
+			return
+		end
+	end
 end
 
 -- Anyone who keeps covering ground faster than they could is put back.
@@ -308,12 +389,27 @@ function Mounts.init()
 			)
 			return
 		end
-		called[player] = now + M.CallCooldown
+		called[player] = now + Riding.callWait(Riding.bond(profile.mounts[kind]))
 		mount(player, kind)
 	end)
+	Vitals.roll = function(player)
+		local ride = rides[player]
+		if
+			not ride
+			or ride.tired
+			or ride.stamina < M.RollCost
+			or os.clock() < ride.rolled
+			or ride.character:GetAttribute("MountMode") ~= "air"
+		then
+			return false
+		end
+		ride.stamina -= M.RollCost
+		ride.rolled = os.clock() + M.RollCooldown - 0.05
+		return true
+	end
 	Net.on("Dismount", 3, 3, {}, function(player)
 		if rides[player] then
-			called[player] = os.clock() + M.CallCooldown
+			called[player] = os.clock() + Riding.callWait(rides[player].bond)
 			Mounts.dismount(player)
 		end
 	end)
@@ -322,6 +418,7 @@ function Mounts.init()
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		rides[player], called[player], paces[player], Vitals.pace[player] = nil, nil, nil, nil
+		warned[player] = nil
 	end)
 end
 
@@ -337,6 +434,9 @@ function Mounts.start()
 		end
 		for player in paces do
 			watchPace(player, now)
+			if not rides[player] then
+				catch(player)
+			end
 		end
 	end
 end

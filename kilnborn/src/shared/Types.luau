@@ -47,7 +47,7 @@ export type Item = {
 	heatWard: number?,
 }
 export type Step = {
-	kind: string, -- talk | kill | collect | visit | bond | craft
+	kind: string, -- talk | kill | collect | visit | bond | craft | race | listen | escort
 	target: string,
 	amount: number,
 	text: string,

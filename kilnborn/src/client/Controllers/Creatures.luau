@@ -24,9 +24,11 @@ type View = {
 	diedAt: number?,
 	satAt: number?, -- a boss that gave up
 	folded: number, -- 1 when wings rest
+	tucked: number, -- 1 when they are swept back in a dive
 }
 
 local Kit = require(script.Parent.Parent.UI.Kit)
+local Mounts = require(script.Parent.Mounts)
 
 local Creatures = {}
 local DRAW = 380
@@ -34,7 +36,13 @@ local views: { [Instance]: View } = {}
 local holder: Folder
 
 -- Mounts are drawn under their riders, from the rider's own position.
-type Steed = { view: View, character: Model, below: CFrame, came: number }
+type Steed = {
+	view: View,
+	character: Model,
+	below: CFrame,
+	came: number,
+	tips: { { part: BasePart, trail: Trail, offset: Vector3 } },
+}
 local steeds: { [Player]: Steed } = {}
 
 local function healthBar(kind: string, parent: BasePart): (BillboardGui, Frame)
@@ -126,6 +134,7 @@ local function add(root: Instance)
 		diedAt = nil,
 		satAt = nil,
 		folded = 0,
+		tucked = 0,
 	}
 	views[root] = view
 	root:GetAttributeChangedSignal("State"):Connect(function()
@@ -183,8 +192,9 @@ local function pose(view: View, piece: Piece): CFrame
 		turn = CFrame.Angles(
 			0,
 			0,
-			piece.side * (0.12 + wave * (0.42 + stride * 0.22) * (1 - view.folded * 0.88))
-		)
+			piece.side
+				* (0.12 + wave * (0.42 + stride * 0.22) * (1 - view.folded * 0.88) * (1 - view.tucked * 0.92))
+		) * CFrame.Angles(0, piece.side * -0.75 * view.tucked, 0)
 	elseif anim == "leg" then
 		turn = CFrame.Angles(wave * 0.7 * stride, 0, 0)
 	elseif anim == "tail" then
@@ -242,7 +252,7 @@ local function draw(dt: number)
 			table.insert(frames, at * pose(view, piece))
 		end
 	end
-	for _, steed in steeds do
+	for player, steed in steeds do
 		local view = steed.view
 		local rider = steed.character:FindFirstChild("HumanoidRootPart")
 		if not rider or not rider:IsA("BasePart") then
@@ -250,16 +260,25 @@ local function draw(dt: number)
 		end
 		-- it trots in from behind when called
 		local late = math.clamp(1 - (os.clock() - steed.came) / 0.45, 0, 1)
-		local at = rider.CFrame * steed.below * CFrame.new(0, 0, late * late * 22)
+		local dip = if player == Players.LocalPlayer then Mounts.dip else 0
+		local at = rider.CFrame * steed.below * CFrame.new(0, -dip, late * late * 22)
 		view.speed += (rider.AssemblyLinearVelocity.Magnitude - view.speed) * math.min(1, dt * 8)
 		local aloft = steed.character:GetAttribute("MountMode") == "air"
 		view.folded += ((if aloft then 0 else 1) - view.folded) * math.min(1, dt * 5)
+		local velocity = rider.AssemblyLinearVelocity
+		local diving = aloft and velocity.Magnitude > 24 and velocity.Y < -0.42 * velocity.Magnitude
+		view.tucked += ((if diving then 1 else 0) - view.tucked) * math.min(1, dt * 4)
 		local flies = aloft and Defs[view.kind].realm == "air"
 		view.clock += dt * (if flies then 1.2 + view.speed * 0.012 else 0.35 + view.speed * 0.07)
 		view.at = at
 		for _, piece in view.pieces do
 			table.insert(parts, piece.part)
 			table.insert(frames, at * pose(view, piece))
+		end
+		for _, tip in steed.tips do
+			tip.trail.Enabled = aloft and view.speed > 44
+			table.insert(parts, tip.part)
+			table.insert(frames, at * CFrame.new(tip.offset * Vector3.new(1 - view.tucked * 0.3, 1, 1)))
 		end
 	end
 	if #parts > 0 then
@@ -271,8 +290,59 @@ local function unsaddle(player: Player)
 	local steed = steeds[player]
 	if steed then
 		steeds[player] = nil
+		for _, tip in steed.tips do
+			tip.part:Destroy()
+		end
 		steed.view.model:Destroy()
 	end
+end
+
+-- Thin lines of air behind the wings; a ribbon for whoever flew Osier's Line.
+local function wingTips(
+	player: Player,
+	pieces: { Piece }
+): { { part: BasePart, trail: Trail, offset: Vector3 } }
+	local span, back = 0, 0
+	for _, piece in pieces do
+		if piece.anim == "wing" then
+			local reach = math.abs(piece.offset.Position.X) + piece.part.Size.X / 2
+			if reach > span then
+				span, back = reach, piece.offset.Position.Z + piece.part.Size.Z * 0.2
+			end
+		end
+	end
+	local tips = {}
+	if span == 0 then
+		return tips
+	end
+	local ribbon = player:GetAttribute("Ribbon") == true
+	for _, side in { -1, 1 } do
+		local part = Instance.new("Part")
+		part.Name = "WingTip"
+		part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch = true, false, false, false
+		part.Transparency, part.Size = 1, Vector3.one * 0.2
+		local a, b = Instance.new("Attachment"), Instance.new("Attachment")
+		a.Position, b.Position = Vector3.new(0, 0.16, 0), Vector3.new(0, -0.16, 0)
+		a.Parent, b.Parent = part, part
+		local trail = Instance.new("Trail")
+		trail.Attachment0, trail.Attachment1 = a, b
+		trail.Lifetime = if ribbon then 2.2 else 0.7
+		trail.LightEmission, trail.LightInfluence = 0.4, 0.4
+		trail.Color = ColorSequence.new(
+			if ribbon then Color3.fromRGB(240, 178, 74) else Color3.fromRGB(246, 244, 236),
+			if ribbon then Color3.fromRGB(196, 74, 44) else Color3.fromRGB(226, 238, 244)
+		)
+		trail.Transparency = NumberSequence.new(if ribbon then 0.15 else 0.6, 1)
+		trail.WidthScale = NumberSequence.new(if ribbon then 2.4 else 1, 0)
+		trail.Enabled = false
+		trail.Parent = part
+		part.Parent = holder
+		table.insert(
+			tips,
+			{ part = part, trail = trail, offset = Vector3.new(side * span * 0.92, 0.6, back) }
+		)
+	end
+	return tips
 end
 
 local function saddle(player: Player, character: Model)
@@ -289,6 +359,7 @@ local function saddle(player: Player, character: Model)
 		character = character,
 		below = CFrame.new(0, -above, 0),
 		came = os.clock(),
+		tips = wingTips(player, pieces),
 		view = {
 			root = pieces[1].part,
 			kind = kind,
@@ -301,6 +372,7 @@ local function saddle(player: Player, character: Model)
 			diedAt = nil,
 			satAt = nil,
 			folded = 1,
+			tucked = 0,
 		},
 	}
 end

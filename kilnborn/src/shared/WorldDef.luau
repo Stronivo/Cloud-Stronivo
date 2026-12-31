@@ -206,6 +206,42 @@ WorldDef.DeckLinks = {
 	{ deck = 6, shore = { 341, 385 } },
 }
 
+-- Rising air: over lava and along sunny rock. x, z, radius, height it reaches.
+WorldDef.Drafts = {
+	{ x = 130, z = -350, r = 34, top = 330 },
+	{ x = 300, z = -150, r = 38, top = 300 },
+	{ x = 560, z = -250, r = 34, top = 320 },
+	{ x = 40, z = -20, r = 28, top = 250 },
+	{ x = 350, z = 60, r = 28, top = 240 },
+	{ x = 330, z = -450, r = 30, top = 400 },
+	{ x = -352, z = -352, r = 30, top = 330 },
+	{ x = -560, z = -400, r = 30, top = 360 },
+	{ x = -760, z = -680, r = 32, top = 390 },
+	{ x = -520, z = -700, r = 30, top = 390 },
+	{ x = -250, z = -120, r = 28, top = 260 },
+	{ x = -700, z = 480, r = 30, top = 230 },
+} :: { { x: number, z: number, r: number, top: number } }
+
+-- Osier's Line: rings to fly through in order. tools/course finds clear air.
+WorldDef.Course = {
+	reach = 17, -- how near the middle counts as through
+	rings = {
+		{ -400, 118, -372 },
+		{ -465, 185, -443 },
+		{ -640, 190, -470 },
+		{ -760, 230, -590 },
+		{ -690, 278, -740 },
+		{ -540, 235, -790 },
+		{ -440, 180, -640 },
+		{ -424, 120, -429 },
+	} :: { { number } },
+	medals = { -- seconds, best first
+		{ id = "gold", name = "Gold", time = 25, shards = 200 },
+		{ id = "silver", name = "Silver", time = 32, shards = 100 },
+		{ id = "copper", name = "Copper", time = 50, shards = 60 },
+	},
+}
+
 -- Where the light trees grow.
 WorldDef.Grove = { x = -770, z = 200, r = 150 }
 
@@ -239,6 +275,17 @@ function WorldDef.bridgeDistance(x: number, z: number): number
 		best = math.min(best, segmentDistance(x, z, WorldDef.Decks[link.deck], link.shore))
 	end
 	return best
+end
+
+-- How strongly the air rises here, 0 to 1.
+function WorldDef.draftAt(x: number, y: number, z: number): number
+	for _, draft in WorldDef.Drafts do
+		local d = dist(x, z, draft.x, draft.z)
+		if d < draft.r and y < draft.top then
+			return (1 - smooth(draft.r * 0.55, draft.r, d)) * (1 - smooth(draft.top - 40, draft.top, y))
+		end
+	end
+	return 0
 end
 
 function WorldDef.riverDistance(x: number, z: number): number

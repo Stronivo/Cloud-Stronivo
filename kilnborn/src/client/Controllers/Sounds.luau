@@ -223,7 +223,9 @@ function Sounds.start()
 		local close = math.clamp(1.1 - crater / 1300, 0, 1)
 		local goals = {
 			rain = w.rain * (if Weather.covered then 0.75 else 1.5),
-			wind = (0.15 + w.wind * 0.8) * windy + math.clamp((eye.Y - 120) / 260, 0, 0.6),
+			wind = (0.15 + w.wind * 0.8) * windy
+				+ math.clamp((eye.Y - 120) / 260, 0, 0.6)
+				+ Now.rush ^ 2 * 2.6,
 			birds = green * dry * (1 - Now.night) * 0.9,
 			insects = green * dry * Now.night,
 			surf = if region == "saltmirror" or edge > 860
@@ -238,7 +240,8 @@ function Sounds.start()
 			goals = { rain = 0, wind = 0.45, birds = 0.4, insects = 0.15, surf = 0, lava = 0, quake = 0 }
 		end
 		for name, bed in beds do
-			level[name] += math.clamp(goals[name] - level[name], -dt / 2, dt / 2)
+			local quick = if name == "wind" and Now.rush > 0 then dt * 2 else dt / 2
+			level[name] += math.clamp(goals[name] - level[name], -quick, quick)
 			bed.set(level[name])
 		end
 		Sound.underwater(eye.Y < -0.5 and WorldDef.heightAt(eye.X, eye.Z) < eye.Y)

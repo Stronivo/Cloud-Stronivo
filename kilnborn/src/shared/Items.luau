@@ -221,6 +221,12 @@ local Items: { [string]: Types.Item } = {
 		rarity = 5,
 		desc = "It fits a door nobody admits exists.",
 	},
+	line_ribbon = {
+		name = "Line Ribbon",
+		kind = "collectible",
+		rarity = 4,
+		desc = "Osier tied it to your mount. It draws your path on the air.",
+	},
 	-- collectibles
 	maker_mark = {
 		name = "Maker's Mark",

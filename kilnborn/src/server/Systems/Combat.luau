@@ -118,10 +118,17 @@ end
 local function dodge(player: Player)
 	local profile, state = ready(player)
 	local now = os.clock()
+	if profile and state and Vitals.pace[player] ~= nil then
+		-- in the saddle it is the animal that rolls, and only in the air
+		if now >= state.dodge - LAG and Vitals.roll and Vitals.roll(player) then
+			state.dodge = now + Config.Mount.RollCooldown
+			state.safe = now + C.DodgeIFrames + 0.1
+		end
+		return
+	end
 	if
 		not profile
 		or not state
-		or Vitals.pace[player] ~= nil -- nobody rolls out of a saddle
 		or now < state.dodge - LAG
 		or not Vitals.spend(player, Config.Vitals.DodgeCost)
 	then

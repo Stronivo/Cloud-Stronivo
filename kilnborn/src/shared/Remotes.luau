@@ -10,6 +10,7 @@ return table.freeze({
 	"Hit", -- (position, amount, crit, targetWasPlayer)
 	"Cinematic", -- (id)
 	"Cinder", -- (position, seconds until it lands)
+	"Race", -- ({ next, began, best } | { time, medal } | nil)
 	"Travel", -- ({ names } | nil) off to the island, or not after all
 	"Picked", -- (node, seconds until it can be gathered again)
 	-- client -> server

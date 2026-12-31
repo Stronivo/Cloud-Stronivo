@@ -24,7 +24,7 @@ function Toasts.start()
 	gui.ResetOnSpawn = false
 	local column = Instance.new("Frame")
 	column.AnchorPoint = Vector2.new(0.5, 0)
-	column.Position = UDim2.new(0.5, 0, 0, 70)
+	column.Position = UDim2.new(0.5, 0, 0, 124)
 	column.Size = UDim2.new(0.9, 0, 0, 160)
 	column.BackgroundTransparency = 1
 	column.Parent = gui

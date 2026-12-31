@@ -92,7 +92,7 @@ end
 
 local function dodge()
 	local humanoid, root = body()
-	if not humanoid or not root or os.clock() < nextDodge or player:GetAttribute("MountStamina") then
+	if not humanoid or not root or os.clock() < nextDodge or player:GetAttribute("MountStamina") then -- riders roll instead
 		return
 	end
 	if (player:GetAttribute("Stamina") or 0) < Config.Vitals.DodgeCost then

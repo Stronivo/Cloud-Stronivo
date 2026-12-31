@@ -18,6 +18,7 @@ local ORDER = {
 	"Combat",
 	"Mounts",
 	"Learning",
+	"Races",
 	"Talk",
 	"Satchel",
 }
