@@ -32,8 +32,12 @@ local HEAT_EVERY, HEAT_DAMAGE = 0.5, 9
 local WORLD_EDGE = Config.World.Size / 2 - 24
 local states: { [Player]: State } = {}
 -- what a player may set for themselves, and to what
-local SETTINGS: { [string]: Net.Check } =
-	{ music = Net.number(0, 1), sfx = Net.number(0, 1), shake = Net.boolean }
+local SETTINGS: { [string]: Net.Check } = {
+	music = Net.number(0, 1),
+	sfx = Net.number(0, 1),
+	shake = Net.boolean,
+	detail = Net.keyOf({ auto = true, full = true, light = true }),
+}
 
 -- Combat fills these in: how a hit from `from` is met, and who moves slowly.
 Vitals.guard = nil :: ((Player, Vector3, number) -> string?)?

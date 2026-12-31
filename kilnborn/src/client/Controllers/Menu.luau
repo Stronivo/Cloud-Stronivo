@@ -10,10 +10,12 @@ local TweenService = game:GetService("TweenService")
 
 local Cover = require(script.Parent.Parent.UI.Cover)
 local Creator = require(script.Parent.Parent.UI.Creator)
+local Detail = require(script.Parent.Detail)
 local Kit = require(script.Parent.Parent.UI.Kit)
 local Net = require(script.Parent.Parent.Net)
 local Options = require(script.Parent.Parent.UI.Options)
 local Now = require(script.Parent.Parent.Now)
+local Quality = require(script.Parent.Parent.Quality)
 local Stage = require(script.Parent.Parent.Stage)
 local Store = require(script.Parent.Parent.Store)
 local Surfaces = require(script.Parent.Surfaces)
@@ -102,7 +104,8 @@ function Menu.land(cover: Cover.Travel)
 	repeat
 		task.wait(0.2)
 		local under = workspace:Raycast((character :: Model):GetPivot().Position, Vector3.yAxis * -40, params)
-	until (under and os.clock() - since > 1.2) or os.clock() - since > 8
+		local drawn = Detail.settled or not Quality.light
+	until (under and drawn and os.clock() - since > 1.2) or os.clock() - since > 20
 	cover.mend(1)
 	Now.still = false
 	local camera = workspace.CurrentCamera

@@ -1,7 +1,9 @@
 --!strict
 -- Unpacks the Blender models in ServerStorage.Meshes into ready MeshParts under
 -- ReplicatedStorage.Assets, one folder per model. The geometry travels inside
--- the place file, so nothing has to be uploaded.
+-- the place file, so nothing has to be uploaded. The same models with a fifth of
+-- the triangles (ServerStorage.Lite) follow into ReplicatedStorage.Light; which
+-- of the two a player sees is up to their own machine (client Detail).
 --
 -- Each module is base64 over zstd over: u8 pieces, then per piece
 --   name, material, rides, skin (u8 length + text),
@@ -176,10 +178,10 @@ local function readPiece(b: buffer, at: number): (MeshPart, number)
 	return part, at
 end
 
-local function load(assets: Instance, name: string)
-	local packed, nextPart = require((ServerStorage :: any).Meshes[name]) :: string, 2
+local function load(source: any, assets: Instance, name: string)
+	local packed, nextPart = require(source[name]) :: string, 2
 	while true do
-		local more = (ServerStorage :: any).Meshes:FindFirstChild(name .. "." .. nextPart)
+		local more = source:FindFirstChild(name .. "." .. nextPart)
 		if not more then
 			break
 		end
@@ -193,6 +195,12 @@ local function load(assets: Instance, name: string)
 	for _ = 1, buffer.readu8(b, 0) do
 		local part
 		part, at = readPiece(b, at)
+		if source.Name == "Meshes" then
+			part:SetAttribute("Model", name)
+			part:AddTag("Detail")
+		else
+			part:RemoveTag("Skin")
+		end
 		part.Parent = folder
 	end
 	folder.Parent = assets
@@ -230,10 +238,13 @@ function Meshes.start()
 	local began = os.clock()
 	sliceStart = began
 	local assets = ReplicatedStorage:WaitForChild("Assets")
-	local count, waiting, variants = 0, 0, {}
-	local function batch(wanted: (boolean) -> boolean)
+	local full, lite = (ServerStorage :: any).Meshes, (ServerStorage :: any).Lite
+	local light = ReplicatedStorage:WaitForChild("Light")
+	local count, variants = 0, {}
+	local function batch(source: any, target: Instance, wanted: (boolean) -> boolean)
+		local waiting = 0
 		-- publishing a mesh yields, so the models are worked on side by side
-		for _, module in (ServerStorage :: any).Meshes:GetChildren() do
+		for _, module in source:GetChildren() do
 			if string.find(module.Name, ".", 1, true) then
 				continue
 			end
@@ -242,12 +253,12 @@ function Meshes.start()
 			end
 			waiting += 1
 			task.spawn(function()
-				local ok, problem = pcall(load, assets, module.Name)
+				local ok, problem = pcall(load, source, target, module.Name)
 				waiting -= 1
 				if ok then
-					count += 1
+					count += if target == assets then 1 else 0
 					local base = string.match(module.Name, "^(.+)_%d+$")
-					if base then
+					if base and target == assets then
 						variants[base] = (variants[base] or 0) + 1
 					end
 				else
@@ -264,14 +275,23 @@ function Meshes.start()
 		end
 	end
 	if Place.hasLobby then
-		batch(function(basic)
+		batch(full, assets, function(basic)
 			return basic
 		end)
 		Meshes.basics = true
 		assets:SetAttribute("Basics", true)
 	end
+	-- the light ones come along at the same time: a phone should not have to
+	-- draw the full island first
+	task.spawn(function()
+		batch(lite, light, function(basic)
+			return basic or Place.hasIsland
+		end)
+		light:SetAttribute("Ready", true)
+		print(string.format("[Meshes] light ones after %.1fs", os.clock() - began))
+	end)
 	if Place.hasIsland then
-		batch(function(basic)
+		batch(full, assets, function(basic)
 			return not (basic and Place.hasLobby)
 		end)
 	end

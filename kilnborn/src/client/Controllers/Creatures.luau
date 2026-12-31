@@ -30,9 +30,10 @@ type View = {
 
 local Kit = require(script.Parent.Parent.UI.Kit)
 local Mounts = require(script.Parent.Mounts)
+local Quality = require(script.Parent.Parent.Quality)
 
 local Creatures = {}
-local DRAW = 380
+local DRAW, DRAW_LIGHT = 380, 210
 local views: { [Instance]: View } = {}
 local holder: Folder
 
@@ -267,13 +268,14 @@ local function draw(dt: number)
 		return
 	end
 	local eye = camera.CFrame.Position
+	local far = if Quality.light then DRAW_LIGHT else DRAW
 	local parts, frames = {}, {}
 	for root, view in views do
-		if (root :: BasePart).Position ~= view.at.Position and (eye - view.at.Position).Magnitude > DRAW then
+		if (root :: BasePart).Position ~= view.at.Position and (eye - view.at.Position).Magnitude > far then
 			view.at = (root :: BasePart).CFrame
 			continue
 		end
-		if (eye - view.at.Position).Magnitude > DRAW then
+		if (eye - view.at.Position).Magnitude > far then
 			continue
 		end
 		local before = view.at.Position

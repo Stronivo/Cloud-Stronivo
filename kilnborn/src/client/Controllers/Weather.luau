@@ -9,6 +9,7 @@ local WorldDef = require(ReplicatedStorage:WaitForChild("Shared").WorldDef)
 local Heavens = require(script.Parent.Heavens)
 local Motes = require(script.Parent.Parent.Motes)
 local Now = require(script.Parent.Parent.Now)
+local Quality = require(script.Parent.Parent.Quality)
 local Shake = require(script.Parent.Parent.Shake)
 local Sound = require(script.Parent.Parent.Sound)
 
@@ -158,12 +159,13 @@ function Weather.start()
 		local fall = workspace.GlobalWind * -0.3 -- the wind carries drops along on their way down
 		Weather.covered = workspace:Raycast(eye, Vector3.yAxis * 45, params) ~= nil
 		local wet = if eye.Y < 0 then 0 else w.rain
+		local share = if Quality.light then 0.4 else 1
 		local ahead = camera.CFrame.LookVector * Vector3.new(1, 0, 1)
 		near.part.CFrame = CFrame.new(eye + ahead * 9 + Vector3.new(0, 26, 0) + fall)
 		far.part.CFrame = CFrame.new(eye + ahead * 52 + Vector3.new(0, 34, 0) + fall)
-		near.drops.Rate = if Weather.covered then 0 else near.rate * wet
-		far.drops.Rate = far.rate * wet
-		veil.Rate = 26 * wet
+		near.drops.Rate = if Weather.covered then 0 else near.rate * wet * share
+		far.drops.Rate = far.rate * wet * share
+		veil.Rate = 26 * wet * share
 
 		if wet > 0.05 then
 			for _, splash in splashes do
@@ -185,7 +187,7 @@ function Weather.start()
 		local kind = DRIFT[Players.LocalPlayer:GetAttribute("Region") or ""]
 		if kind then
 			lights.Color = ColorSequence.new(kind[1])
-			lights.Rate = (kind[2] + (kind[3] - kind[2]) * Now.night) * (1 - wet)
+			lights.Rate = (kind[2] + (kind[3] - kind[2]) * Now.night) * (1 - wet) * share
 			local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 			drift.CFrame = CFrame.new((if root then root.Position else eye) + ahead * 25 + Vector3.yAxis * 4)
 		end

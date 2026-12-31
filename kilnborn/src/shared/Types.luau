@@ -29,7 +29,7 @@ export type Profile = {
 	lore: { [string]: { [string]: boolean } }, -- what each animal was seen doing
 	records: { [string]: number }, -- best times on the courses
 	regions: { [string]: boolean },
-	settings: { music: number, sfx: number, shake: boolean },
+	settings: { music: number, sfx: number, shake: boolean, detail: string }, -- detail: auto | full | light
 	dailyDay: number,
 }
 export type Item = {

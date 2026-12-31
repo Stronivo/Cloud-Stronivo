@@ -12,11 +12,18 @@
       "Assets": {
         "$className": "Folder",
         "$ignoreUnknownInstances": true
+      },
+      "Light": {
+        "$className": "Folder",
+        "$ignoreUnknownInstances": true
       }
     },
     "ServerStorage": {
       "Meshes": {
         "$path": "src/meshes"
+      },
+      "Lite": {
+        "$path": "src/lite"
       }
     },
     "ServerScriptService": {

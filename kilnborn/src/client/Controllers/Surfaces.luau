@@ -17,6 +17,8 @@ local CollectionService = game:GetService("CollectionService")
 local EncodingService = game:GetService("EncodingService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local Quality = require(script.Parent.Parent.Quality)
+
 local Surfaces = {
 	ready = false,
 	progress = 0,
@@ -71,9 +73,31 @@ local function breathe()
 end
 
 -- Undoes the differences and writes one channel of an RGBA picture.
-local function fill(b: buffer, plane: Plane, out: buffer, channel: number)
+-- `skip` keeps every second or fourth pixel only.
+local function fill(b: buffer, plane: Plane, out: buffer, channel: number, skip: number)
 	local width, from, scale = plane.width, plane.at, plane.scale
 	local above = 0
+	if skip > 1 then
+		local across = width // skip
+		for y = 0, plane.height - 1 do
+			local row = from + y * width
+			above = bit32.band(above + buffer.readu8(b, row), 255)
+			if y % skip == 0 then
+				local value, to = above, (y // skip) * across * 4 + channel
+				buffer.writeu8(out, to, value * scale)
+				for x = 1, width - 1 do
+					value = bit32.band(value + buffer.readu8(b, row + x), 255)
+					if x % skip == 0 then
+						buffer.writeu8(out, to + x // skip * 4, value * scale)
+					end
+				end
+			end
+			if y % 16 == 15 then
+				breathe()
+			end
+		end
+		return
+	end
 	for y = 0, plane.height - 1 do
 		local row = from + y * width
 		above = bit32.band(above + buffer.readu8(b, row), 255)
@@ -89,11 +113,12 @@ local function fill(b: buffer, plane: Plane, out: buffer, channel: number)
 	end
 end
 
-local function picture(b: buffer, channels: { Plane | number }): Content
+local function picture(b: buffer, channels: { Plane | number }, shrink: number?): Content
+	local skip = shrink or 1
 	local size: Vector2? = nil
 	for _, channel in channels do
 		if type(channel) == "table" then
-			size = Vector2.new(channel.width, channel.height)
+			size = Vector2.new(channel.width // skip, channel.height // skip)
 		end
 	end
 	assert(size, "a picture needs a plane")
@@ -101,7 +126,7 @@ local function picture(b: buffer, channels: { Plane | number }): Content
 	buffer.fill(out, 0, 255)
 	for i, channel in channels do
 		if type(channel) == "table" then
-			fill(b, channel, out, i - 1)
+			fill(b, channel, out, i - 1, skip)
 		end
 	end
 	local image = AssetService:CreateEditableImage({ Size = size })
@@ -123,13 +148,16 @@ local function unpack(name: string): (buffer, { [string]: Plane })
 	return decode(packed)
 end
 
-local function make(name: string): SurfaceAppearance
+local function make(name: string, light: boolean): SurfaceAppearance
 	local b, p = unpack(name)
-	local maps = {
-		ColorMap = picture(b, { p.r, p.g, p.b, p.a }),
-		NormalMap = picture(b, { p.x, p.y, 255, 255 }),
-		RoughnessMap = picture(b, { p.s, p.s, p.s, 255 }),
+	local maps: { [string]: Content } = {
+		ColorMap = picture(b, { p.r, p.g, p.b, p.a }, if light then 2 else 1),
 	}
+	if not light then
+		-- relief and shine are three quarters of the memory
+		maps.NormalMap = picture(b, { p.x, p.y, 255, 255 })
+		maps.RoughnessMap = picture(b, { p.s, p.s, p.s, 255 })
+	end
 	if p.m then
 		maps.MetalnessMap = picture(b, { p.m, p.m, p.m, 255 })
 	end
@@ -158,9 +186,10 @@ function Surfaces.paint(name: string): Content
 end
 
 function Surfaces.start()
+	local light = Quality.settled() -- a later change of mind counts from the next visit
 	local began = os.clock()
 	for i, name in ORDER do
-		local ok, result = pcall(make, name)
+		local ok, result = pcall(make, name, light)
 		if ok then
 			looks[name] = result
 		else
@@ -183,7 +212,13 @@ function Surfaces.start()
 		end
 	end
 	Surfaces.ready = true
-	print(string.format("[Surfaces] textures in %.1fs", os.clock() - began))
+	print(
+		string.format(
+			"[Surfaces] %s textures in %.1fs",
+			if light then "light" else "full",
+			os.clock() - began
+		)
+	)
 end
 
 return Surfaces

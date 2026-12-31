@@ -173,6 +173,21 @@ Chapter 4, "The Small One", run in a Studio playtest:
 59 to 60 fps in five places and in flight on the development PC, about 4.1 GB in
 Studio.
 
+Light models for phones, run in Studio's iPhone 13 simulator (not on a real phone):
+- `blender/lite.py` makes a twin of every model with about a fifth of the triangles
+  in the same box (`src/lite`). `lune run tools/weights` lists the full ones.
+- `Quality` decides: light on touch screens, and on a machine that stays under 28 fps
+  for 20 s once loading is over. Settings > Picture sets Automatic, Full or Light.
+- `Detail` swaps the meshes; on a strong machine only those far away. Light textures
+  are half size and colour only, with no shadows, less rain and a shorter reach for
+  wild plants.
+- Triangles at four places, full then light: 1671k/722k, 1263k/434k, 1325k/379k,
+  2668k/947k. On the PC the frame rate stayed the same as before (50 and 46 fps with
+  two more Roblox windows open), and a server takes about 6 s longer to get ready.
+- A mesh never drawn before leaves a hole for a moment, so the light ones are shown
+  tiny first; in the simulator that took 20 to 27 s after the island was ready.
+- Scripts may not switch terrain grass off, so it stays.
+
 ## Architecture
 
 - One server Script and one LocalScript; everything else is a ModuleScript with

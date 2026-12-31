@@ -7,6 +7,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Kit = require(script.Parent.Kit)
 local Net = require(script.Parent.Parent.Net)
+local Quality = require(script.Parent.Parent.Quality)
 local Shake = require(script.Parent.Parent.Shake)
 local Sound = require(script.Parent.Parent.Sound)
 local Store = require(script.Parent.Parent.Store)
@@ -15,7 +16,9 @@ local Options = {}
 local WIDE, BAR = 460, 214
 local gui: ScreenGui?, pop: UIScale?, first: GuiObject?
 local whenClosed: (() -> ())? = nil
-local now = { music = 0.6, sfx = 0.8, shake = true }
+local now = { music = 0.6, sfx = 0.8, shake = true, detail = "auto" }
+local DETAIL = { auto = "Automatic", full = "Full", light = "Light" }
+local NEXT = { auto = "full", full = "light", light = "auto" }
 local redraw: { () -> () } = {}
 
 local function send(name: string)
@@ -172,6 +175,23 @@ local function build()
 	toggle.Parent = row
 	table.insert(redraw, function()
 		toggle.Text = if now.shake then "On" else "Off"
+	end)
+	local looks = line("Picture", "Light runs better on phones", 4, page)
+	local detail: TextButton
+	detail = Kit.button("Automatic", { size = UDim2.fromOffset(130, 36) }, function()
+		now.detail = (NEXT :: any)[now.detail] or "auto"
+		for _, draw in redraw do
+			draw()
+		end
+		Quality.try(now.detail)
+		send("detail")
+	end)
+	detail.Name = "detail"
+	detail.AnchorPoint = Vector2.new(1, 0)
+	detail.Position = UDim2.new(1, 0, 0, 12)
+	detail.Parent = looks
+	table.insert(redraw, function()
+		detail.Text = (DETAIL :: any)[now.detail] or DETAIL.auto
 	end)
 	Kit.button("Done", { order = 9, primary = true, size = UDim2.new(1, 0, 0, 44) }, Options.close).Parent =
 		page

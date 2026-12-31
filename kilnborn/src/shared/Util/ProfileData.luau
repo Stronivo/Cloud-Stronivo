@@ -45,7 +45,7 @@ function ProfileData.new(): Types.Profile
 		lore = {},
 		records = {},
 		regions = {},
-		settings = { music = 0.6, sfx = 0.8, shake = true },
+		settings = { music = 0.6, sfx = 0.8, shake = true, detail = "auto" },
 		dailyDay = 0,
 	}
 end
@@ -82,6 +82,12 @@ function ProfileData.repair(data: any): Types.Profile?
 	for key, default in ProfileData.new() :: any do
 		if type(data[key]) ~= type(default) then
 			data[key] = copy(default)
+		end
+	end
+	-- settings added later take their default
+	for key, default in ProfileData.new().settings :: any do
+		if type(data.settings[key]) ~= type(default) then
+			data.settings[key] = default
 		end
 	end
 	if not ProfileData.validLook(data.look) then

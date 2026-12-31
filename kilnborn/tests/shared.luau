@@ -131,6 +131,14 @@ check(fixed.equipped.weapon == "rib_knife" and fixed.look.glaze == "cobalt", "ba
 check(type(fixed.skills) == "table" and odd.skills == nil, "repair fills gaps on a copy")
 check(not Data.validLook({ glaze = "celadon" }) and not Data.validLook(5), "partial looks are refused")
 
+local old = Data.new()
+old.settings = { music = 0.2, sfx = 5 }
+local mended = Data.repair(old)
+check(
+	mended.settings.music == 0.2 and mended.settings.detail == "auto" and mended.settings.shake == true,
+	"new settings join old saves"
+)
+
 -- every look builds, and every settlement prop exists
 local Figure, Settlements = require("../src/shared/Figure"), require("../src/shared/Settlements")
 local shapes = { Ball = true, Block = true, Cylinder = true, Wedge = true }
@@ -564,14 +572,15 @@ local function base64(text)
 	end
 	return buffer.readstring(out, 0, size)
 end
-local function piecesOf(name)
-	local packed, i = require("../src/meshes/" .. name), 2
-	while fs.isFile(`src/meshes/{name}.{i}.luau`) do
-		packed ..= require(`../src/meshes/{name}.{i}`)
+local function piecesOf(name, folder)
+	folder = folder or "meshes"
+	local packed, i = require(`../src/{folder}/{name}`), 2
+	while fs.isFile(`src/{folder}/{name}.{i}.luau`) do
+		packed ..= require(`../src/{folder}/{name}.{i}`)
 		i += 1
 	end
 	local b = buffer.fromstring(serde.decompress("zstd", base64(packed)))
-	local at, pieces = 1, {}
+	local at, pieces, sizes, total = 1, {}, {}, 0
 	local function text()
 		local length = buffer.readu8(b, at)
 		at += 1 + length
@@ -581,7 +590,12 @@ local function piecesOf(name)
 		local piece, _, rides, skin = text(), text(), text(), text()
 		check(skin == "" or fs.isFile(`src/textures/{skin}.luau`), `{name}.{piece} wears {skin}`)
 		local places = bit32.btest(buffer.readu8(b, at), 8)
-		at += 3 + (if bit32.btest(buffer.readu8(b, at), 4) then 19 else 0) + 24
+		at += 3 + (if bit32.btest(buffer.readu8(b, at), 4) then 19 else 0)
+		local box = {}
+		for k = 0, 5 do
+			box[k + 1] = string.format("%.2f", buffer.readf32(b, at + k * 4))
+		end
+		at += 24
 		local vertices, faces = buffer.readu16(b, at), buffer.readu16(b, at + 2)
 		local colors, normals = buffer.readu16(b, at + 4), buffer.readu16(b, at + 6)
 		check(faces > 0 and faces <= 20000, `{name}.{piece} has {faces} triangles`)
@@ -589,16 +603,28 @@ local function piecesOf(name)
 			then 16 + vertices * 4
 			else 0)
 		pieces[piece] = rides
+		total += faces
+		sizes[piece] = table.concat(box, " ")
 	end
 	check(at == buffer.len(b), name .. " mesh data has the right length")
-	return pieces
+	return pieces, sizes, total
 end
 -- drawn as part of a neighbour that moves the same way
 local MERGED = { Beak = true, EyeL = true, EyeR = true }
 for _, file in fs.readDir("src/meshes") do
 	local name = string.match(file, "^([^.]+)%.luau$")
 	if name then
-		local pieces = piecesOf(name)
+		local pieces, sizes, total = piecesOf(name)
+		-- the light twin has the same pieces in the same boxes, and far less in them
+		local few, fewSizes, less = piecesOf(name, "lite")
+		for piece in pieces do
+			check(few[piece], `the light {name} has no {piece}`)
+			check(fewSizes[piece] == sizes[piece], `the light {name}.{piece} has another size`)
+		end
+		check(
+			less <= total and (total < 800 or less < total * 0.55),
+			`the light {name} is not light: {less} of {total}`
+		)
 		local creature = Models.Creatures[name]
 		check(
 			creature

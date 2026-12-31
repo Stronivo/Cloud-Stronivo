@@ -7,6 +7,7 @@ Output: src/meshes/<model>.luau, packed strings (format: see
 src/server/Systems/Meshes.luau).
 """
 import base64
+import copy
 import math
 import os
 import re
@@ -35,6 +36,7 @@ except ModuleNotFoundError as missing:
 import arms
 import buildings
 import figure
+import lite
 
 MODELS.update(buildings.BUILDINGS)
 
@@ -57,6 +59,8 @@ def option(flag, default):
     return value
 
 
+only_lite = "--lite" in args  # leaves the full models as they are
+args = [a for a in args if a != "--lite"]
 look = option("--look", None)
 turn, tilt = (math.radians(float(a)) for a in option("--view", "-38:18").split(":"))
 names = args or list(MODELS)
@@ -214,8 +218,21 @@ def picture(built, path, columns=4):
     bpy.ops.render.render(write_still=True)
 
 
-out = os.path.join(HERE, "..", "src", "meshes")
-os.makedirs(out, exist_ok=True)
+def write(folder, name, pieces):
+    out = os.path.join(HERE, "..", "src", folder)
+    os.makedirs(out, exist_ok=True)
+    body = base64.b64encode(zstandard.ZstdCompressor(level=19).compress(pack(pieces))).decode()
+    for stale in os.listdir(out):
+        if re.fullmatch(re.escape(name) + r"(\.\d+)?\.luau", stale):
+            os.remove(os.path.join(out, stale))
+    # a script holds at most 200,000 characters, so long models continue in name.2, name.3 ...
+    for i in range(0, len(body), 180000):
+        file_name = name + (f".{i // 180000 + 1}" if i else "") + ".luau"
+        with open(os.path.join(out, file_name), "w", newline="\n") as file:
+            file.write("-- Built by blender/build.py. Do not edit.\nreturn " + '"' + body[i : i + 180000] + '"\n')
+    return len(body) // 1024
+
+
 built = {}
 for name in names:
     began = time.time()
@@ -229,18 +246,16 @@ for name in names:
         for key, piece in pieces.items():
             if not piece.glow and not piece.skin:
                 piece.skin, piece.grain = special.get(key, (coat, grain))
-    raw = pack(pieces)
-    body = base64.b64encode(zstandard.ZstdCompressor(level=19).compress(raw)).decode()
-    for stale in os.listdir(out):
-        if re.fullmatch(re.escape(name) + r"(\.\d+)?\.luau", stale):
-            os.remove(os.path.join(out, stale))
-    # a script holds at most 200,000 characters, so long models continue in name.2, name.3 ...
-    for i in range(0, len(body), 180000):
-        file_name = name + (f".{i // 180000 + 1}" if i else "") + ".luau"
-        with open(os.path.join(out, file_name), "w", newline="\n") as file:
-            file.write("-- Built by blender/build.py. Do not edit.\nreturn " + '"' + body[i : i + 180000] + '"\n')
+    size = 0 if only_lite else write("meshes", name, pieces)
+    light = {k: copy.copy(p) for k, p in pieces.items()}
+    for k, p in light.items():
+        p.mesh = lite.lighten(name, k, p)
+    small = write("lite", name, light)
     tris = {k: len(p.mesh.f) for k, p in pieces.items()}
     built[name] = pieces
-    print(f"MODEL {name} {sum(tris.values())} tris {tris} {len(body) // 1024} KB {time.time() - began:.1f}s", flush=True)
+    if only_lite:
+        built[name + " lite"] = light
+    few = sum(len(p.mesh.f) for p in light.values())
+    print(f"MODEL {name} {sum(tris.values())} tris, lite {few}, {size} + {small} KB {time.time() - began:.1f}s", flush=True)
 if look:
     picture(built, look)

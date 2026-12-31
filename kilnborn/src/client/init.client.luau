@@ -4,6 +4,7 @@ local ORDER = {
 	"Menu",
 	"Yard",
 	"Surfaces",
+	"Detail",
 	"Heavens",
 	"Weather",
 	"Volcano",
