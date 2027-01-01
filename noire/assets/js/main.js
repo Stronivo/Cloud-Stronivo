@@ -331,7 +331,7 @@ $('[data-again]').addEventListener('click', () => {
 
 /* ── Kontakt ── */
 $(`[data-hours] [data-d="${new Date().getDay()}"]`).classList.add('is-today');
-$('[data-map-load]').addEventListener('click', (e) => {
+$('[data-map-load]')?.addEventListener('click', (e) => {
   const f = document.createElement('iframe');
   f.title = 'Mapa Google: centrum Katowic'; f.referrerPolicy = 'no-referrer-when-downgrade';
   f.src = 'https://www.google.com/maps?q=Rynek,+Katowice&z=16&hl=pl&output=embed';
