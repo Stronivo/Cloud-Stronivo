@@ -55,16 +55,16 @@ export type Project = {
  */
 export const PROJECTS: Project[] = [
   {
-    slug: 'easy-busy',
-    name: 'Easy Busy',
-    industry: 'Budownictwo · roboty ziemne',
+    slug: 'noire',
+    name: 'NOIRÉ',
+    industry: 'Uroda · studio kosmetyczne',
     summary:
-      'Mocna, techniczna identyfikacja dla firmy zajmującej się stabilizacją gruntu. Pełnoekranowe zdjęcia maszyn, jasna oferta i szybka ścieżka do wyceny.',
-    url: 'https://easybusy.lovable.app',
-    domain: 'easybusy.lovable.app',
-    accent: '#D9A23A',
-    subject: 'firmy budowlanej Easy Busy',
-    image: '/work/easybusy',
+      'Spokojna, elegancka strona studia beauty. Ciepłe brązy, duża szeryfowa typografia, usługi z cenami i przycisk „Umów wizytę” zawsze pod ręką.',
+    url: 'https://noire-beauty-studio-swart.vercel.app',
+    domain: 'noire-beauty-studio-swart.vercel.app',
+    accent: '#8A6A55',
+    subject: 'studia kosmetycznego NOIRÉ',
+    image: '/work/noire',
   },
   {
     slug: 'bella-italia',
