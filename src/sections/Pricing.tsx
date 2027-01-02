@@ -1,6 +1,15 @@
 import { PRICING } from '../data/site'
 import { Reveal, SplitText } from '../components/Reveal'
 import { MagneticLink } from '../components/Magnetic'
+import type { LandingPath } from '../pages/landingPaths'
+
+/** Price list rows that have their own page. */
+const MORE: Record<string, LandingPath> = {
+  'Strona wizytówka': '/strona-wizytowka',
+  'Strona restauracji / kawiarni': '/strona-dla-restauracji',
+  'Strona remontowo-budowlana': '/strona-dla-firmy-budowlanej',
+  'Sklep internetowy': '/tani-sklep-internetowy',
+}
 
 const fmt = (n: number) => `${n} zł`
 
@@ -37,7 +46,15 @@ export function Pricing({ limit }: { limit?: number }) {
               {rows.map((p) => (
                 <tr key={p.name} className="price-row border-b border-line/70 align-top">
                   <th scope="row" className="py-4 pr-6 text-left font-normal md:py-5">
-                    <span className="block text-[1.05rem] font-bold tracking-[-0.015em] text-paper md:text-lg">{p.name}</span>
+                    <span className="block text-[1.05rem] font-bold tracking-[-0.015em] text-paper md:text-lg">
+                      {MORE[p.name] ? (
+                        <a href={MORE[p.name]} className="underline decoration-lime/40 decoration-2 underline-offset-4 transition-colors hover:text-lime">
+                          {p.name}
+                        </a>
+                      ) : (
+                        p.name
+                      )}
+                    </span>
                     <span className="mt-1 block text-sm leading-relaxed text-mist">{p.desc}</span>
                   </th>
                   <td className="whitespace-nowrap py-4 text-right text-[1.05rem] font-bold tabular-nums text-paper md:py-5 md:text-xl">

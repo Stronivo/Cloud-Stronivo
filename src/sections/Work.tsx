@@ -152,6 +152,9 @@ function ProjectItem({ project: p, index }: { project: Project; index: number })
         <div className="md:col-span-7 md:pt-10">
           <p className="text-sm font-semibold text-ink/70">Branża: {detail ?? category}</p>
           <p className="mt-3 max-w-xl text-lg leading-relaxed text-ink/85">{p.summary}</p>
+          <p className="mt-4 max-w-xl leading-relaxed text-ink/70">
+            <span className="font-semibold text-ink">Zakres:</span> {p.scope}
+          </p>
           <a
             href={p.url}
             target="_blank"

@@ -1,4 +1,6 @@
 import { SITE_PAGES } from './pages/sitePages'
+import { LANDING_PATHS, type LandingPath } from './pages/landingPaths'
+import { LANDINGS } from './data/landings'
 import { PRICING, COMPANY, CONTACT, FAQ, SOCIALS } from './data/site'
 
 /**
@@ -125,6 +127,55 @@ export const ROUTES: RouteMeta[] = [
       ],
     },
   })),
+  ...(Object.keys(LANDINGS) as LandingPath[]).map((path) => {
+    const l = LANDINGS[path]
+    const url = `${SITE_URL}${path}`
+    return {
+      path,
+      file: `${path.slice(1)}.html`,
+      title: l.title,
+      description: l.description,
+      canonical: url,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@graph': [
+          organization,
+          page(path, l.title, { breadcrumb: { '@id': `${url}#breadcrumb` }, about: { '@id': `${url}#service` } }),
+          {
+            '@type': 'BreadcrumbList',
+            '@id': `${url}#breadcrumb`,
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Strona główna', item: `${SITE_URL}/` },
+              { '@type': 'ListItem', position: 2, name: LANDING_PATHS[path].crumb, item: url },
+            ],
+          },
+          {
+            '@type': 'Service',
+            '@id': `${url}#service`,
+            name: l.h1,
+            serviceType: 'Tworzenie stron internetowych',
+            description: l.description,
+            provider: { '@id': `${SITE_URL}/#organization` },
+            areaServed: l.city
+              ? { '@type': 'City', name: l.city }
+              : { '@type': 'AdministrativeArea', name: 'Województwo śląskie' },
+            offers: PRICING.filter((p) => l.prices.includes(p.name)).map((p) => ({
+              '@type': 'Offer',
+              name: p.name,
+              price: p.price,
+              priceCurrency: 'PLN',
+              url: `${url}#ceny`,
+            })),
+          },
+          {
+            '@type': 'FAQPage',
+            '@id': `${url}#faq`,
+            mainEntity: l.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+          },
+        ],
+      },
+    }
+  }),
   {
     path: '/polityka-prywatnosci',
     file: 'polityka-prywatnosci.html',

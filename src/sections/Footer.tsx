@@ -2,6 +2,7 @@ import { COMPANY, CONTACT, NAV, SOCIALS } from '../data/site'
 import { Logo } from '../components/Logo'
 import { Wave } from '../components/Wave'
 import { Stagger } from '../components/Reveal'
+import { landingLinks } from '../pages/landingPaths'
 
 const YEAR = new Date().getFullYear()
 
@@ -83,6 +84,28 @@ export function Footer() {
             </ul>
           </div>
         </Stagger>
+
+        <nav aria-label="Stopka — miasta i rodzaje stron" className="mt-14 grid gap-10 border-t border-ink/15 pt-10 md:grid-cols-2">
+          {(
+            [
+              ['Strony internetowe w miastach', 'city'],
+              ['Rodzaje stron', 'type'],
+            ] as const
+          ).map(([label, group]) => (
+            <div key={group}>
+              <p className="text-sm font-semibold text-ink/55">{label}</p>
+              <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2.5">
+                {landingLinks(group).map((l) => (
+                  <li key={l.href}>
+                    <a href={l.href} className="link-u text-ink/75 transition-colors hover:text-gold">
+                      {l.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
       </div>
 
 

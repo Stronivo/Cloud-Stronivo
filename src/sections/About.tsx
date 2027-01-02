@@ -56,8 +56,11 @@ export function About({ compact = false }: { compact?: boolean }) {
             Strony internetowe i strony WWW — Żory i Śląsk
           </h3>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-mist">
-            Świadczymy usługi na terenie Żor i całego Śląska — projektujemy strony internetowe i strony WWW dla firm z
-            Żor, Rybnika, Jastrzębia-Zdroju, Katowic i okolic. Pracujemy dla małych firm usługowych, restauracji, kawiarni i
+            Świadczymy usługi na terenie Żor i całego Śląska — projektujemy strony internetowe i strony WWW dla firm z{' '}
+            <a href="/strony-internetowe-zory" className="text-paper underline decoration-line underline-offset-4 transition-colors hover:text-lime hover:decoration-lime">Żor</a>,{' '}
+            <a href="/strony-internetowe-rybnik" className="text-paper underline decoration-line underline-offset-4 transition-colors hover:text-lime hover:decoration-lime">Rybnika</a>,{' '}
+            <a href="/strony-internetowe-jastrzebie-zdroj" className="text-paper underline decoration-line underline-offset-4 transition-colors hover:text-lime hover:decoration-lime">Jastrzębia-Zdroju</a>,{' '}
+            <a href="/strony-internetowe-katowice" className="text-paper underline decoration-line underline-offset-4 transition-colors hover:text-lime hover:decoration-lime">Katowic</a> i okolic. Pracujemy dla małych firm usługowych, restauracji, kawiarni i
             wszystkich, którym zależy na tym, żeby klienci z okolicy łatwo znaleźli ich w internecie.
           </p>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-mist">

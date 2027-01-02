@@ -40,6 +40,8 @@ export type Project = {
   name: string
   industry: string
   summary: string
+  /** what the site contains */
+  scope: string
   url: string
   domain: string
   accent: string
@@ -60,6 +62,7 @@ export const PROJECTS: Project[] = [
     industry: 'Uroda · studio kosmetyczne',
     summary:
       'Spokojna, elegancka strona studia beauty. Ciepłe brązy, duża szeryfowa typografia, usługi z cenami i przycisk „Umów wizytę” zawsze pod ręką.',
+    scope: 'Strona główna, usługi z cenami, produkty, galeria, opinie i umawianie wizyty.',
     url: 'https://noire-beauty-studio-swart.vercel.app',
     domain: 'noire-beauty-studio-swart.vercel.app',
     accent: '#8A6A55',
@@ -72,6 +75,7 @@ export const PROJECTS: Project[] = [
     industry: 'Gastronomia · restauracja',
     summary:
       'Ciepły, elegancki klimat włoskiej restauracji. Szeryfowa typografia, nastrojowe wnętrza i rezerwacja stolika zawsze pod ręką.',
+    scope: 'Strona główna, menu, o restauracji, galeria, opinie i rezerwacja stolika.',
     url: 'https://bellaitaliaweb.lovable.app',
     domain: 'bellaitaliaweb.lovable.app',
     accent: '#B4532F',
@@ -146,7 +150,7 @@ export const FAQ = [
   },
   {
     q: 'Jak długo trwa realizacja?',
-    a: 'Prosty landing page powstaje szybciej niż rozbudowana strona firmowa. Dokładny termin ustalamy na początku współpracy, zanim zaczniemy pracę, więc od razu wiesz, kiedy strona będzie gotowa.',
+    a: 'Prosta strona, czyli wizytówka albo One Page, powstaje do 7 dni. Większe strony trwają dłużej. Dokładny termin ustalamy na początku współpracy, zanim zaczniemy pracę, więc od razu wiesz, kiedy strona będzie gotowa.',
   },
   {
     q: 'Czy strona będzie działać na telefonie?',
@@ -154,7 +158,11 @@ export const FAQ = [
   },
   {
     q: 'Czy pomagacie z domeną i hostingiem?',
-    a: 'Tak. Pomagamy wybrać i podłączyć domenę oraz hosting, a po zakończeniu prac uruchamiamy gotową stronę, żeby wszystko działało od pierwszego dnia.',
+    a: 'Tak. Hosting jest w cenie strony. Domenę kupujesz osobno na swoje dane, a my pomagamy ją wybrać i podłączyć, żeby wszystko działało od pierwszego dnia.',
+  },
+  {
+    q: 'Jak wygląda płatność i czy dostanę rachunek?',
+    a: 'Sposób płatności ustalamy indywidualnie przed rozpoczęciem pracy. Na życzenie wystawiamy rachunek. Stronivo działa jako działalność nierejestrowana, więc nie wystawiamy faktur z VAT.',
   },
   {
     q: 'Czy mogę później rozbudować stronę?',

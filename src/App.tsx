@@ -14,7 +14,8 @@ import { Pricing } from './sections/Pricing'
 import { Faq } from './sections/Faq'
 import { Footer } from './sections/Footer'
 import { isLegalPath } from './pages/legalPaths'
-import { LegalPage } from './lazy'
+import { isLandingPath } from './pages/landingPaths'
+import { LandingPage, LegalPage } from './lazy'
 import { SITE_PAGES, isSitePath, type SitePath } from './pages/sitePages'
 import { PageIntro } from './components/PageIntro'
 import { PageHeadingContext } from './components/headingLevel'
@@ -27,7 +28,8 @@ const Lazy = ({ children }: { children: ReactNode }) => <Suspense fallback={null
 export default function App({ path }: { path: string }) {
   const legal = isLegalPath(path) ? path : null
   const sub = isSitePath(path) ? path : null
-  const notFound = !legal && !sub && path !== '/'
+  const landing = isLandingPath(path) ? path : null
+  const notFound = !legal && !sub && !landing && path !== '/'
 
   const introDone = useCallback(() => document.documentElement.classList.add('intro-done'), [])
 
@@ -66,6 +68,10 @@ export default function App({ path }: { path: string }) {
         {legal ? (
           <Lazy>
             <LegalPage path={legal} />
+          </Lazy>
+        ) : landing ? (
+          <Lazy>
+            <LandingPage path={landing} />
           </Lazy>
         ) : notFound ? (
           <section className="container-x flex min-h-[80svh] flex-col justify-center pt-32">

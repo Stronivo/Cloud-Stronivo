@@ -1,5 +1,7 @@
 import { CONTACT, FAQ, PRICING, PROJECTS, SERVICES, SOCIALS, STEPS } from './data/site'
 import { SITE_PAGES } from './pages/sitePages'
+import { LANDING_PATHS, type LandingPath } from './pages/landingPaths'
+import { LANDINGS } from './data/landings'
 import { SITE_URL } from './seo'
 
 /**
@@ -44,6 +46,7 @@ export function llmsTxt(): string {
     '',
     link('/', 'Strona główna', 'kim jesteśmy i co robimy'),
     ...Object.entries(SITE_PAGES).map(([path, p]) => link(path, p.crumb, p.description)),
+    ...(Object.keys(LANDINGS) as LandingPath[]).map((path) => link(path, LANDING_PATHS[path].crumb, LANDINGS[path].description)),
     '',
     '## Opcjonalnie',
     '',
